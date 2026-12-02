@@ -136,20 +136,6 @@
             box-shadow: inset 0 1px 3px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.2);
             border-radius: 4px;
         }
-        /* 楓之谷 BUFF 小圖示與倒數動畫框 */
-        @keyframes buffPulse {
-            0%, 100% { box-shadow: 0 0 8px rgba(250, 204, 21, 0.55), inset 0 1px 0 rgba(255,255,255,0.45); }
-            50% { box-shadow: 0 0 14px rgba(251, 146, 60, 0.85), inset 0 1px 0 rgba(255,255,255,0.65); }
-        }
-        .ms-buff-badge {
-            background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
-            border: 1.5px solid #facc15;
-            border-radius: 7px;
-            animation: buffPulse 1.3s infinite ease-in-out;
-        }
-        .ms-buff-bar-fill {
-            transition: width 0.08s linear;
-        }
 
         .ms-slot {
             background: linear-gradient(135deg, #334155 0%, #0f172a 100%);
@@ -304,7 +290,6 @@
                 <div id="uiWaveProgress" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-200" style="width: 0%;"></div>
             </div>
             <span id="uiWaveText" class="text-[10px] sm:text-xs font-black text-white whitespace-nowrap">0/10</span>
-            <span id="uiBossTimer" class="hidden text-[10px] sm:text-xs font-black text-rose-300 bg-rose-950/90 border border-rose-400/70 rounded-full px-2 py-0.2 whitespace-nowrap">⏱️ 60.0s</span>
         </div>
 
         <!-- 中央提示橫幅 -->
@@ -324,9 +309,6 @@
         <!-- 怪物層與掉落物層 -->
         <div id="monsterLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
         <div id="dropLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
-
-        <!-- 楓之谷主動 BUFF 狀態列：顯示在畫面右上角功能按鈕下方，附小圖示、剩餘秒數與倒數進度動畫 -->
-        <div id="activeBuffBar" class="absolute top-16 sm:top-14 right-2 sm:right-3 z-20 flex flex-col items-end gap-1.5 pointer-events-none"></div>
 
         <!-- 箭矢、技能特效、傷害跳字 Canvas -->
         <canvas id="fxCanvas" class="absolute inset-0 z-20 pointer-events-none"></canvas>
@@ -1102,7 +1084,6 @@
             mapPage: 1,
             stageKills: 0,
             bossActive: false,
-            bossTimer: 60.0,
             hpPots: 5,
             mpPots: 5,
             skillLevels: { three_snails: 1 },
@@ -1112,9 +1093,7 @@
             equippedWeapon: null,
             equippedArmor: null,
             focusBuffTimer: 0,
-            focusBuffDuration: 12.0,
             hurricaneTimer: 0,
-            hurricaneDuration: 2.5,
             hurricaneTick: 0,
             attackTimer: 0,
             regenTimer: 0,
@@ -1327,21 +1306,12 @@
 
             if (m.isBoss) {
                 gameState.bossActive = false;
-                gameState.bossTimer = 60.0;
                 gameState.stageKills = 0;
+                showToast(`🏆 擊敗【第 ${st.num} 關】魔王！解鎖下一關`);
                 if (gameState.stageIdx < STAGES.length - 1) {
                     gameState.stageIdx++;
                     gameState.maxUnlockedStage = Math.max(gameState.maxUnlockedStage, gameState.stageIdx);
-                    recalcVitals(true);
-                    gameState.hpPots = Math.min(99, Math.max(5, gameState.hpPots + 2));
-                    gameState.mpPots = Math.min(99, Math.max(5, gameState.mpPots + 2));
-                    showToast(`🏆 擊敗【第 ${st.num} 關】魔王！進入新關卡並補滿 HP/MP 與紅藍水`);
                     loadStage(gameState.stageIdx, false);
-                } else {
-                    recalcVitals(true);
-                    gameState.hpPots = Math.min(99, Math.max(5, gameState.hpPots + 2));
-                    gameState.mpPots = Math.min(99, Math.max(5, gameState.mpPots + 2));
-                    showToast(`🏆 擊敗【第 ${st.num} 關】魔王！`);
                 }
                 saveGameProgress(true);
             } else {
@@ -1355,10 +1325,6 @@
                         gameState.stageKills = 0;
                         gameState.stageIdx++;
                         gameState.maxUnlockedStage = Math.max(gameState.maxUnlockedStage, gameState.stageIdx);
-                        recalcVitals(true);
-                        gameState.hpPots = Math.min(99, Math.max(5, gameState.hpPots + 2));
-                        gameState.mpPots = Math.min(99, Math.max(5, gameState.mpPots + 2));
-                        showToast(`✨ 突破【第 ${st.num} 關】！進入新關卡並補滿 HP/MP 與紅藍水`);
                         loadStage(gameState.stageIdx, false);
                         saveGameProgress(true);
                     } else {
@@ -1445,7 +1411,6 @@
             if (skillId === 'three_snails') {
                 spawnArrow(target, { damage: Math.round(stats.baseAtk * (1.25 + lv * 0.28)), isCrit: lv >= 3, type: 'snail' });
             } else if (skillId === 'focus') {
-                gameState.focusBuffDuration = 12.0;
                 gameState.focusBuffTimer = 12.0;
                 gameState.skillEffects.push({ type: 'aura', x: origin.x, y: origin.y - 26, color: '#facc15', radius: 42, life: 0.75, maxLife: 0.75 });
                 spawnExplosionParticles(origin.x, origin.y - 30, '#facc15', 16);
@@ -1517,7 +1482,6 @@
             } else if (skillId === 'ice_shot') {
                 spawnArrow(target, { damage: Math.round(stats.baseAtk * 2.4 * mult), isCrit: true, type: 'ice', flatFlight: true });
             } else if (skillId === 'hurricane') {
-                gameState.hurricaneDuration = 2.5;
                 gameState.hurricaneTimer = 2.5;
                 gameState.hurricaneTick = 0;
                 gameState.skillEffects.push({ type: 'aura', x: origin.x, y: origin.y - 24, color: '#ec4899', radius: 52, life: 2.5, maxLife: 2.5 });
@@ -1547,32 +1511,11 @@
             const st = STAGES[gameState.stageIdx];
             if (!st || gameState.bossActive) return;
             gameState.bossActive = true;
-            gameState.bossTimer = 60.0;
             const btn = document.getElementById('btnBossRush');
             if (btn) btn.classList.add('hidden');
             clearMonsters();
             spawnMonster(st.bossKey, true);
-            showToast(`⚠️ 魔王出現！【第 ${st.num} 關 BOSS】限時 60 秒內擊敗！`);
-        }
-
-        function handleBossTimeout() {
-            const curStage = STAGES[gameState.stageIdx];
-            gameState.bossActive = false;
-            gameState.bossTimer = 60.0;
-            gameState.stageKills = 0;
-            clearMonsters();
-            recalcVitals(true);
-
-            if (gameState.stageIdx > 0) {
-                gameState.stageIdx--;
-                const prevStage = STAGES[gameState.stageIdx];
-                loadStage(gameState.stageIdx, true);
-                showToast(`⏰ 60 秒時間到！未能擊敗【第 ${curStage.num} 關】魔王，退回【第 ${prevStage.num} 關】`);
-            } else {
-                loadStage(0, true);
-                showToast(`⏰ 60 秒時間到！未能擊敗【第 ${curStage.num} 關】魔王，已重新挑戰第 1 關`);
-            }
-            saveGameProgress(true);
+            showToast(`⚠️ 魔王出現！【第 ${st.num} 關 BOSS】`);
         }
 
         function clearMonsters() {
@@ -1624,7 +1567,6 @@
             gameState.stageIdx = Math.max(0, Math.min(STAGES.length - 1, idx));
             if (resetKills) gameState.stageKills = 0;
             gameState.bossActive = false;
-            gameState.bossTimer = 60.0;
             clearMonsters();
 
             const st = STAGES[gameState.stageIdx];
@@ -1647,14 +1589,6 @@
             const st = STAGES[gameState.stageIdx];
 
             if (gameState.focusBuffTimer > 0) gameState.focusBuffTimer = Math.max(0, gameState.focusBuffTimer - dt);
-
-            if (gameState.bossActive) {
-                gameState.bossTimer = Math.max(0, gameState.bossTimer - dt);
-                if (gameState.bossTimer <= 0) {
-                    handleBossTimeout();
-                    return;
-                }
-            }
 
             Object.keys(gameState.skillCooldowns).forEach(k => {
                 if (gameState.skillCooldowns[k] > 0) gameState.skillCooldowns[k] = Math.max(0, gameState.skillCooldowns[k] - dt);
@@ -1761,10 +1695,8 @@
                             if (gameState.hp <= 0) {
                                 gameState.hp = gameState.maxHp;
                                 gameState.mp = gameState.maxMp;
-                                gameState.hpPots = Math.min(99, Math.max(1, Math.ceil(gameState.hpPots * 0.5)));
-                                gameState.mpPots = Math.min(99, Math.max(1, Math.ceil(gameState.mpPots * 0.5)));
                                 gameState.stageKills = 0;
-                                showToast(`💫 體力耗盡復活！紅藍水恢復一半 (${gameState.hpPots}/${gameState.mpPots}瓶)`);
+                                showToast('💫 體力耗盡！已於安全地點復活');
                                 loadStage(gameState.stageIdx, true);
                                 break;
                             }
@@ -2149,17 +2081,6 @@
             const progPct = gameState.bossActive ? 100 : Math.min(100, (gameState.stageKills / st.reqKills) * 100);
             document.getElementById('uiWaveProgress').style.width = `${progPct}%`;
             document.getElementById('uiWaveText').textContent = gameState.bossActive ? 'BOSS!' : `${gameState.stageKills}/${st.reqKills}`;
-            const bossTimerEl = document.getElementById('uiBossTimer');
-            if (bossTimerEl) {
-                bossTimerEl.classList.toggle('hidden', !gameState.bossActive);
-                if (gameState.bossActive) {
-                    const sec = Math.max(0, gameState.bossTimer);
-                    bossTimerEl.textContent = `⏱️ ${sec.toFixed(1)}s`;
-                    bossTimerEl.className = sec <= 10
-                        ? 'text-[10px] sm:text-xs font-black text-white bg-red-600 border border-yellow-300 rounded-full px-2 py-0.2 whitespace-nowrap animate-pulse'
-                        : 'text-[10px] sm:text-xs font-black text-rose-300 bg-rose-950/90 border border-rose-400/70 rounded-full px-2 py-0.2 whitespace-nowrap';
-                }
-            }
 
             const lvDigitsEl = document.getElementById('uiLevelDigits');
             const lvStr = String(gameState.level);
@@ -2182,77 +2103,6 @@
 
             document.getElementById('countHpPot').textContent = gameState.hpPots;
             document.getElementById('countMpPot').textContent = gameState.mpPots;
-
-            // 更新畫面左下角主動 BUFF 小圖示與倒數動畫
-            const buffBar = document.getElementById('activeBuffBar');
-            if (buffBar) {
-                const activeBuffs = [];
-                if (gameState.focusBuffTimer > 0) {
-                    const fLv = gameState.skillLevels.focus || 1;
-                    activeBuffs.push({
-                        id: 'focus',
-                        name: '集中術',
-                        rem: gameState.focusBuffTimer,
-                        max: gameState.focusBuffDuration || 12.0,
-                        tag: `+${10 + fLv * 2}攻 / +15%爆`,
-                        barClass: 'bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500'
-                    });
-                }
-                if (gameState.hurricaneTimer > 0) {
-                    activeBuffs.push({
-                        id: 'hurricane',
-                        name: '暴風神射',
-                        rem: gameState.hurricaneTimer,
-                        max: gameState.hurricaneDuration || 2.5,
-                        tag: '狂風連射中',
-                        barClass: 'bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300'
-                    });
-                }
-
-                if (activeBuffs.length === 0) {
-                    if (buffBar.dataset.lastKey !== '') {
-                        buffBar.dataset.lastKey = '';
-                        buffBar.innerHTML = '';
-                    }
-                } else {
-                    const keySig = activeBuffs.map(b => b.id).join(',');
-                    if (buffBar.dataset.lastKey !== keySig) {
-                        buffBar.dataset.lastKey = keySig;
-                        buffBar.innerHTML = activeBuffs.map(b => `
-                            <div id="buffItem_${b.id}" class="ms-buff-badge px-2 py-1 flex items-center gap-1.5 shadow-lg">
-                                <div class="relative w-7 h-7 rounded border border-amber-300 bg-slate-900 flex items-center justify-center overflow-hidden shrink-0">
-                                    <img id="buffIcon_${b.id}" src="${MS_ASSETS.icons[b.id]}" alt="${b.name}" class="w-6 h-6 object-contain pixelated">
-                                </div>
-                                <div class="flex flex-col leading-none min-w-[66px]">
-                                    <div class="flex items-center justify-between gap-1.5">
-                                        <span class="text-[11px] font-black text-amber-300 text-outline-sm">${b.name}</span>
-                                        <span class="buff-sec-text text-[11px] font-black text-white text-outline-sm tabular-nums">${b.rem.toFixed(1)}s</span>
-                                    </div>
-                                    <div class="w-full h-1.5 bg-slate-950/90 rounded-full overflow-hidden border border-slate-700 mt-1">
-                                        <div class="buff-prog-bar ms-buff-bar-fill h-full ${b.barClass}" style="width: 100%;"></div>
-                                    </div>
-                                    <span class="text-[9px] font-bold text-slate-200 mt-0.5">${b.tag}</span>
-                                </div>
-                            </div>
-                        `).join('');
-                        activeBuffs.forEach(b => {
-                            bindSmartImageLoader(document.getElementById(`buffIcon_${b.id}`), getOfficialSkillCandidates(b.id), MS_ASSETS.icons[b.id]);
-                        });
-                    }
-
-                    activeBuffs.forEach(b => {
-                        const itemEl = document.getElementById(`buffItem_${b.id}`);
-                        if (!itemEl) return;
-                        const secEl = itemEl.querySelector('.buff-sec-text');
-                        const barEl = itemEl.querySelector('.buff-prog-bar');
-                        if (secEl) secEl.textContent = `${b.rem.toFixed(1)}s`;
-                        if (barEl) {
-                            const pct = Math.max(0, Math.min(100, (b.rem / b.max) * 100));
-                            barEl.style.width = `${pct}%`;
-                        }
-                    });
-                }
-            }
 
             const spBadge = document.getElementById('badgeSkillPts');
             if (spBadge) {
@@ -2611,21 +2461,13 @@
         }
 
         function buyPotionPack(type, count, cost) {
-            if (type === 'hp' && gameState.hpPots >= 99) {
-                showToast('⚠️ 紅色藥水已達上限 99 瓶！');
-                return;
-            }
-            if (type === 'mp' && gameState.mpPots >= 99) {
-                showToast('⚠️ 藍色藥水已達上限 99 瓶！');
-                return;
-            }
             if (gameState.mesos < cost) {
                 showToast('⚠️ 楓幣不足！');
                 return;
             }
             gameState.mesos -= cost;
-            if (type === 'hp') gameState.hpPots = Math.min(99, gameState.hpPots + count);
-            else gameState.mpPots = Math.min(99, gameState.mpPots + count);
+            if (type === 'hp') gameState.hpPots += count;
+            else gameState.mpPots += count;
             renderShopModal();
             saveGameProgress(true);
         }
@@ -2693,10 +2535,10 @@
 
             body.innerHTML = `
                 <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-300 flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-xs font-black text-sky-900">🧪 補給藥水 (紅水:${gameState.hpPots}/99 · 藍水:${gameState.mpPots}/99)</span>
+                    <span class="text-xs font-black text-sky-900">🧪 補給藥水 (紅水:${gameState.hpPots} / 藍水:${gameState.mpPots})</span>
                     <div class="flex gap-1.5">
-                        <button onclick="buyPotionPack('hp', 10, 120)" ${gameState.hpPots >= 99 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-xs font-black border ${gameState.hpPots >= 99 ? 'bg-slate-300 text-slate-500 border-slate-400 cursor-not-allowed' : 'bg-rose-600 text-white border-rose-900'}">+10 紅水 (120楓幣)</button>
-                        <button onclick="buyPotionPack('mp', 10, 120)" ${gameState.mpPots >= 99 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-xs font-black border ${gameState.mpPots >= 99 ? 'bg-slate-300 text-slate-500 border-slate-400 cursor-not-allowed' : 'bg-blue-600 text-white border-blue-900'}">+10 藍水 (120楓幣)</button>
+                        <button onclick="buyPotionPack('hp', 10, 120)" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-black border border-rose-900">+10 紅水 (120楓幣)</button>
+                        <button onclick="buyPotionPack('mp', 10, 120)" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-black border border-blue-900">+10 藍水 (120楓幣)</button>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
@@ -2834,8 +2676,8 @@
             gameState.stageIdx = Math.max(0, Math.min(STAGES.length - 1, data.stageIdx || 0));
             gameState.maxUnlockedStage = Math.max(gameState.stageIdx, Math.min(STAGES.length - 1, data.maxUnlockedStage || 0));
             gameState.stageKills = Math.max(0, data.stageKills || 0);
-            gameState.hpPots = Math.min(99, Math.max(0, data.hpPots ?? 5));
-            gameState.mpPots = Math.min(99, Math.max(0, data.mpPots ?? 5));
+            gameState.hpPots = Math.max(0, data.hpPots ?? 5);
+            gameState.mpPots = Math.max(0, data.mpPots ?? 5);
             gameState.skillLevels = (data.skillLevels && typeof data.skillLevels === 'object') ? { three_snails: 1, ...data.skillLevels } : { three_snails: 1 };
             gameState.hotbar = Array.isArray(data.hotbar) && data.hotbar.length === 6 ? [...data.hotbar] : ['three_snails', null, null, null, null, null];
             gameState.ownedEquips = (data.ownedEquips && typeof data.ownedEquips === 'object') ? data.ownedEquips : {};
