@@ -299,7 +299,7 @@
             mobs: {},
             maps: {},
             icons: {},
-            damageDigits: { normal: {}, crit: {}, miss: null }
+            damageDigits: { normal: {}, crit: {}, taken: {}, miss: null }
         };
 
         const OFFICIAL_SKILL_IDS = {
@@ -394,46 +394,83 @@
         }
 
         function makeDamageDigitCanvas(char, isCrit) {
-            const w = char === 'MISS' ? 68 : 28;
-            const h = 34;
+            if (char === 'MISS') {
+                const w = 74;
+                const h = 30;
+                const c = document.createElement('canvas');
+                c.width = w;
+                c.height = h;
+                const ctx = c.getContext('2d');
+                ctx.font = '900 19px "Arial Black", "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 5.5;
+                ctx.strokeStyle = '#0f172a';
+                ctx.strokeText('MISS', w / 2, h / 2);
+                ctx.lineWidth = 2.8;
+                ctx.strokeStyle = '#ffffff';
+                ctx.strokeText('MISS', w / 2, h / 2);
+                const g = ctx.createLinearGradient(0, 5, 0, h - 5);
+                g.addColorStop(0, '#94a3b8');
+                g.addColorStop(1, '#f8fafc');
+                ctx.fillStyle = g;
+                ctx.fillText('MISS', w / 2, h / 2);
+                return c;
+            }
+
+            // 1:1 還原附圖《楓之谷》經典「紅轉黃(一般) / 紅轉粉紫(爆擊) + 白內框 + 黑外框」圓潤厚實傷害字型
+            const w = 36;
+            const h = 38;
             const c = document.createElement('canvas');
             c.width = w;
             c.height = h;
             const ctx = c.getContext('2d');
-            ctx.font = `900 ${char === 'MISS' ? 20 : 25}px "Noto Sans TC", sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
+            ctx.lineJoin = 'round';
+            ctx.miterLimit = 2;
 
-            if (isCrit && char !== 'MISS') {
-                ctx.fillStyle = '#fef08a';
-                ctx.beginPath();
-                ctx.moveTo(w / 2, 1);
-                ctx.lineTo(w - 2, h / 2);
-                ctx.lineTo(w / 2, h - 1);
-                ctx.lineTo(2, h / 2);
-                ctx.closePath();
-                ctx.fill();
-            }
+            const cx = w / 2;
+            const cy = h / 2 + 1;
+            ctx.save();
+            ctx.translate(cx, cy);
+            // 橫向加寬 1.15 倍並用多重偏移描邊讓字體筆畫更厚實圓潤
+            ctx.scale(1.16, 1.0);
+            ctx.font = '900 27px "Arial Black", "Impact", "Noto Sans TC", sans-serif';
 
-            const grad = ctx.createLinearGradient(0, 4, 0, h - 4);
-            if (char === 'MISS') {
-                grad.addColorStop(0, '#e2e8f0');
-                grad.addColorStop(1, '#64748b');
-            } else if (isCrit) {
-                grad.addColorStop(0, '#fef08a');
-                grad.addColorStop(0.5, '#f97316');
-                grad.addColorStop(1, '#dc2626');
+            // 1. 最外層厚實黑外框
+            ctx.lineWidth = 7.8;
+            ctx.strokeStyle = '#111827';
+            ctx.strokeText(char, 0, 0);
+
+            // 2. 內層純白描邊（楓之谷經典白邊高光）
+            ctx.lineWidth = 4.2;
+            ctx.strokeStyle = '#ffffff';
+            ctx.strokeText(char, 0, 0);
+
+            // 3. 內部漸層填色（一般：上紅橘 -> 下亮黃；爆擊：上深紅 -> 下亮粉紫；受擊：上深紫 -> 下粉紫）
+            const grad = ctx.createLinearGradient(0, -13, 0, 13);
+            if (isCrit === 'taken') {
+                grad.addColorStop(0, '#6b21a8');
+                grad.addColorStop(0.5, '#a855f7');
+                grad.addColorStop(1, '#f0abfc');
+            } else if (isCrit === true) {
+                grad.addColorStop(0, '#dc2626');
+                grad.addColorStop(0.45, '#ec4899');
+                grad.addColorStop(1, '#f472b6');
             } else {
-                grad.addColorStop(0, '#fde047');
-                grad.addColorStop(0.55, '#fb923c');
-                grad.addColorStop(1, '#ea580c');
+                grad.addColorStop(0, '#ef4444');
+                grad.addColorStop(0.48, '#f97316');
+                grad.addColorStop(1, '#fde047');
             }
-
-            ctx.lineWidth = 4.5;
-            ctx.strokeStyle = isCrit ? '#450a0a' : '#431407';
-            ctx.strokeText(char, w / 2, h / 2 + 1);
             ctx.fillStyle = grad;
-            ctx.fillText(char, w / 2, h / 2 + 1);
+            // 重疊微偏移繪製讓字身更胖更飽滿
+            ctx.fillText(char, -0.45, 0);
+            ctx.fillText(char, 0.45, 0);
+            ctx.fillText(char, 0, 0);
+            ctx.restore();
+
             return c;
         }
 
@@ -567,10 +604,14 @@
                 dragon_pulse: ['#6366f1', '🐉'], heros_will: ['#a855f7', '🛡️'],
                 hp_pot: ['#ef4444', '🧪'], mp_pot: ['#3b82f6', '💧'], meso: ['#facc15', '💰'],
                 w_warbow: ['#92400e', '🏹'], w_hunter: ['#15803d', '🏹'], w_battle: ['#475569', '🏹'],
-                w_ryden: ['#0284c7', '🏹'], w_redviper: ['#dc2626', '🏹'], w_olympus: ['#eab308', '🏹'],
-                w_metus: ['#d97706', '🏹'], w_dragon: ['#7c3aed', '🏹'], w_cygnus: ['#06b6d4', '🏹'],
-                a_leather: ['#16a34a', '🦺'], a_archer: ['#2563eb', '🦺'], a_fairy: ['#0284c7', '👘'],
-                a_goldwing: ['#eab308', '🛡️'], a_dragonrobe: ['#991b1b', '👘'], a_cygnus_armor: ['#0891b2', '🛡️']
+                w_maplebow: ['#ea580c', '🍁'], w_ryden: ['#0284c7', '🏹'], w_maplesoul: ['#d97706', '🍁'],
+                w_redviper: ['#dc2626', '🏹'], w_maplekandiva: ['#b45309', '🍁'], w_olympus: ['#eab308', '🏹'],
+                w_metus: ['#d97706', '🏹'], w_dragon: ['#7c3aed', '🏹'], w_reverse: ['#4338ca', '🏹'],
+                w_cygnus: ['#06b6d4', '🏹'],
+                a_leather: ['#16a34a', '🦺'], a_archer: ['#2563eb', '🦺'], a_maplehat: ['#ea580c', '🍁'],
+                a_fairy: ['#0284c7', '👘'], a_maplesuit: ['#d97706', '🍁'], a_goldwing: ['#eab308', '🛡️'],
+                a_maplecloak: ['#b45309', '🍁'], a_dragonrobe: ['#991b1b', '👘'], a_reverse_armor: ['#4338ca', '🛡️'],
+                a_cygnus_armor: ['#0891b2', '🛡️']
             };
 
             Object.entries(iconSpecs).forEach(([key, [bg, glyph]]) => {
@@ -590,8 +631,53 @@
             for (let d = 0; d <= 9; d++) {
                 MS_ASSETS.damageDigits.normal[d] = makeDamageDigitCanvas(String(d), false);
                 MS_ASSETS.damageDigits.crit[d] = makeDamageDigitCanvas(String(d), true);
+                MS_ASSETS.damageDigits.taken[d] = makeDamageDigitCanvas(String(d), 'taken');
             }
             MS_ASSETS.damageDigits.miss = makeDamageDigitCanvas('MISS', false);
+        }
+
+        function loadOfficialDamageSprites() {
+            const loadDigit = (urls, onImg) => {
+                let idx = 0;
+                const next = () => {
+                    if (idx >= urls.length) return;
+                    const u = urls[idx++];
+                    const img = new Image();
+                    img.onload = () => {
+                        if (img.naturalWidth > 2 && img.naturalHeight > 2) onImg(img);
+                        else next();
+                    };
+                    img.onerror = next;
+                    img.src = u;
+                };
+                next();
+            };
+
+            const wzBases = [
+                'https://maplestory.io/api/GMS/83/wz/Effect.wz/BasicEff.img',
+                'https://maplestory.io/api/GMS/62/wz/Effect.wz/BasicEff.img',
+                'https://maplestory.io/api/GMS/255/wz/Effect.wz/BasicEff.img'
+            ];
+
+            for (let d = 0; d <= 9; d++) {
+                loadDigit([
+                    ...wzBases.map(b => `${b}/NoRed0/${d}`),
+                    ...wzBases.map(b => `${b}/NoRed1/${d}`)
+                ], (img) => { MS_ASSETS.damageDigits.normal[d] = img; });
+                loadDigit([
+                    ...wzBases.map(b => `${b}/NoCri0/${d}`),
+                    ...wzBases.map(b => `${b}/NoCri1/${d}`)
+                ], (img) => { MS_ASSETS.damageDigits.crit[d] = img; });
+                loadDigit([
+                    ...wzBases.map(b => `${b}/NoViolet0/${d}`),
+                    ...wzBases.map(b => `${b}/NoViolet1/${d}`)
+                ], (img) => { MS_ASSETS.damageDigits.taken[d] = img; });
+            }
+            loadDigit([
+                ...wzBases.map(b => `${b}/NoRed0/Miss`),
+                ...wzBases.map(b => `${b}/NoCri0/Miss`),
+                ...wzBases.map(b => `${b}/Miss`)
+            ], (img) => { MS_ASSETS.damageDigits.miss = img; });
         }
 
         function loadOfficialCoreAssets() {
@@ -776,20 +862,28 @@
             { id: 'w_warbow', itemId: '1452002', slot: 'weapon', reqLv: 10, name: '戰弓', baseAtk: 15, cost: 350, maxScrolls: 7, desc: '一轉弓箭手基礎長弓' },
             { id: 'w_hunter', itemId: '1452005', slot: 'weapon', reqLv: 15, name: '獵人之弓', baseAtk: 26, cost: 900, maxScrolls: 7, desc: '輕巧精準的狩獵專用弓' },
             { id: 'w_battle', itemId: '1452006', slot: 'weapon', reqLv: 25, name: '戰鬥弓', baseAtk: 42, cost: 2400, maxScrolls: 7, desc: '弓身加固的實戰長弓' },
-            { id: 'w_ryden', itemId: '1452008', slot: 'weapon', reqLv: 35, name: '雷電之弓', baseAtk: 68, cost: 6500, maxScrolls: 7, desc: '二轉獵人愛用的閃電名弓' },
-            { id: 'w_redviper', itemId: '1452009', slot: 'weapon', reqLv: 50, name: '赤紅毒蛇弓', baseAtk: 105, cost: 16000, maxScrolls: 7, desc: '射速極快的紅色狩獵弓' },
-            { id: 'w_olympus', itemId: '1452010', slot: 'weapon', reqLv: 70, name: '天使之弓', baseAtk: 165, cost: 42000, maxScrolls: 7, desc: '三轉遊俠象徵的聖潔神弓' },
-            { id: 'w_metus', itemId: '1452012', slot: 'weapon', reqLv: 90, name: '雙翼神弓', baseAtk: 245, cost: 110000, maxScrolls: 7, desc: '鑲嵌黃金羽翼的傳說長弓' },
-            { id: 'w_dragon', itemId: '1452045', slot: 'weapon', reqLv: 110, name: '魔靈之翼', baseAtk: 360, cost: 280000, maxScrolls: 7, desc: '蘊含黑龍之力的四轉名弓' },
-            { id: 'w_cygnus', itemId: '1452108', slot: 'weapon', reqLv: 140, name: '女皇希納斯神弓', baseAtk: 560, cost: 750000, maxScrolls: 7, desc: '神獸祝福的終極弓箭手神器' },
+            { id: 'w_maplebow', itemId: '1452016', slot: 'weapon', reqLv: 35, name: '🍁 楓葉之弓', baseAtk: 62, cost: 4800, maxScrolls: 7, desc: '楓葉慶典限定名弓，輕盈且命中極高' },
+            { id: 'w_ryden', itemId: '1452008', slot: 'weapon', reqLv: 40, name: '雷電之弓', baseAtk: 74, cost: 7200, maxScrolls: 7, desc: '二轉獵人愛用的閃電名弓' },
+            { id: 'w_maplesoul', itemId: '1452019', slot: 'weapon', reqLv: 43, name: '🍁 楓葉神弓', baseAtk: 92, cost: 11500, maxScrolls: 7, desc: '蘊含楓葉之魂的經典高攻神弓' },
+            { id: 'w_redviper', itemId: '1452009', slot: 'weapon', reqLv: 55, name: '赤紅毒蛇弓', baseAtk: 120, cost: 19500, maxScrolls: 7, desc: '射速極快的紅色狩獵弓' },
+            { id: 'w_maplekandiva', itemId: '1452022', slot: 'weapon', reqLv: 64, name: '🍁 楓葉慶典之弓', baseAtk: 148, cost: 31000, maxScrolls: 7, desc: '黃金楓葉雕紋打造的傳奇慶典弓' },
+            { id: 'w_olympus', itemId: '1452010', slot: 'weapon', reqLv: 75, name: '天使之弓', baseAtk: 182, cost: 48000, maxScrolls: 7, desc: '三轉遊俠象徵的聖潔神弓' },
+            { id: 'w_metus', itemId: '1452012', slot: 'weapon', reqLv: 90, name: '雙翼神弓', baseAtk: 255, cost: 110000, maxScrolls: 7, desc: '鑲嵌黃金羽翼的傳說長弓' },
+            { id: 'w_dragon', itemId: '1452045', slot: 'weapon', reqLv: 110, name: '魔靈之翼', baseAtk: 365, cost: 280000, maxScrolls: 7, desc: '蘊含黑龍之力的四轉名弓' },
+            { id: 'w_reverse', itemId: '1452057', slot: 'weapon', reqLv: 120, name: '時間神弓·永恆', baseAtk: 455, cost: 480000, maxScrolls: 7, desc: '時間神殿鍛造的暗紫神弓' },
+            { id: 'w_cygnus', itemId: '1452108', slot: 'weapon', reqLv: 140, name: '女皇希納斯神弓', baseAtk: 580, cost: 780000, maxScrolls: 7, desc: '神獸祝福的終極弓箭手神器' },
 
             // 防具 (maxScrolls: 10, 60% 成功率, 每次 +50 HP)
             { id: 'a_leather', itemId: '1040036', slot: 'armor', reqLv: 10, name: '綠色狩獵皮甲', baseHp: 90, cost: 300, maxScrolls: 10, desc: '弓箭手村經典綠色輕甲' },
             { id: 'a_archer', itemId: '1050042', slot: 'armor', reqLv: 25, name: '藍色弓手套服', baseHp: 210, cost: 1800, maxScrolls: 10, desc: '強化防護的藍色狩獵裝' },
-            { id: 'a_fairy', itemId: '1050054', slot: 'armor', reqLv: 40, name: '藍色妖精套服', baseHp: 420, cost: 7500, maxScrolls: 10, desc: '二轉獵人專用魔法織布戰衣' },
-            { id: 'a_goldwing', itemId: '1050082', slot: 'armor', reqLv: 70, name: '黃金天翼戰甲', baseHp: 820, cost: 36000, maxScrolls: 10, desc: '三轉遊俠閃耀金甲' },
-            { id: 'a_dragonrobe', itemId: '1050126', slot: 'armor', reqLv: 100, name: '龍神射手戰袍', baseHp: 1450, cost: 190000, maxScrolls: 10, desc: '龍鱗編織的高防禦戰袍' },
-            { id: 'a_cygnus_armor', itemId: '1050188', slot: 'armor', reqLv: 140, name: '女皇希納斯戰甲', baseHp: 2600, cost: 680000, maxScrolls: 10, desc: '守護冒險者的神聖女皇鎧甲' }
+            { id: 'a_maplehat', itemId: '1002419', slot: 'armor', reqLv: 35, name: '🍁 楓葉頭巾戰甲組', baseHp: 340, cost: 4500, maxScrolls: 10, desc: '楓葉慶典經典護具，大幅強化生命力' },
+            { id: 'a_fairy', itemId: '1050054', slot: 'armor', reqLv: 45, name: '藍色妖精套服', baseHp: 480, cost: 8800, maxScrolls: 10, desc: '二轉獵人專用魔法織布戰衣' },
+            { id: 'a_maplesuit', itemId: '1052063', slot: 'armor', reqLv: 64, name: '🍁 楓葉慶典戰袍', baseHp: 720, cost: 24000, maxScrolls: 10, desc: '綴滿火紅楓葉的週年慶典套服' },
+            { id: 'a_goldwing', itemId: '1050082', slot: 'armor', reqLv: 75, name: '黃金天翼戰甲', baseHp: 940, cost: 42000, maxScrolls: 10, desc: '三轉遊俠閃耀金甲' },
+            { id: 'a_maplecloak', itemId: '1102041', slot: 'armor', reqLv: 85, name: '🍁 楓葉英雄披風戰甲', baseHp: 1220, cost: 88000, maxScrolls: 10, desc: '飄逸楓葉披風加持的守護重甲' },
+            { id: 'a_dragonrobe', itemId: '1050126', slot: 'armor', reqLv: 105, name: '龍神射手戰袍', baseHp: 1650, cost: 210000, maxScrolls: 10, desc: '龍鱗編織的高防禦戰袍' },
+            { id: 'a_reverse_armor', itemId: '1052165', slot: 'armor', reqLv: 120, name: '時間神殿·永恆套服', baseHp: 2150, cost: 420000, maxScrolls: 10, desc: '凝聚時間結晶的暗紫高階戰衣' },
+            { id: 'a_cygnus_armor', itemId: '1050188', slot: 'armor', reqLv: 140, name: '女皇希納斯戰甲', baseHp: 2800, cost: 720000, maxScrolls: 10, desc: '守護冒險者的神聖女皇鎧甲' }
         ];
 
         function getOfficialEquipIconCandidates(itemId) {
@@ -1032,13 +1126,13 @@
                 });
             }
         }
-
-        function spawnFloatingDamage(x, y, value, isCrit = false, label = null) {
+        function spawnFloatingDamage(x, y, value, isCrit = false, label = null, isTaken = false) {
             gameState.floatingTexts.push({
                 x, y,
                 vy: -55,
                 value,
                 isCrit,
+                isTaken,
                 label,
                 life: 0.9,
                 maxLife: 0.9
@@ -1486,7 +1580,7 @@
                         } else {
                             const taken = Math.max(1, Math.round(m.atk * (1 - stats.dmgReduce)));
                             gameState.hp = Math.max(0, gameState.hp - taken);
-                            spawnFloatingDamage(heroOrigin.x, heroOrigin.y - 52, taken, false);
+                            spawnFloatingDamage(heroOrigin.x, heroOrigin.y - 52, taken, false, null, true);
                             if (gameState.autoBattle && gameState.hp < gameState.maxHp * 0.45 && gameState.hpPots > 0) {
                                 usePotion('hp');
                             }
@@ -1511,16 +1605,29 @@
             // 更新箭矢 / 蝸牛殼飛行與碰撞
             for (let i = gameState.arrows.length - 1; i >= 0; i--) {
                 const ar = gameState.arrows[i];
+                const prevX = ar.x;
+                const prevY = ar.y;
                 ar.trail.push({ x: ar.x, y: ar.y });
                 if (ar.trail.length > 7) ar.trail.shift();
                 ar.x += ar.vx * dt;
                 ar.y += ar.vy * dt;
                 ar.vy += ar.gravity * dt;
 
+                const minSegX = Math.min(prevX, ar.x);
+                const maxSegX = Math.max(prevX, ar.x);
+
                 let hit = false;
                 for (const m of gameState.monsters) {
                     if (m.hp <= 0 || ar.hitUids.has(m.uid)) continue;
-                    if (Math.abs(ar.x - m.x) < m.size * 0.52 && Math.abs(ar.y - (m.y - m.size * 0.45)) < m.size * 0.65) {
+                    const halfW = m.size * 0.56;
+                    const inHorizontalSweep = (maxSegX >= m.x - halfW) && (minSegX <= m.x + halfW);
+                    // 計算箭矢經過怪物中心 X 座標時的插值 Y 座標，避免 8x 高速穿模漏判
+                    const dxTotal = ar.x - prevX;
+                    const tAtMob = Math.abs(dxTotal) > 0.001 ? Math.max(0, Math.min(1, (m.x - prevX) / dxTotal)) : 0;
+                    const interpY = prevY + (ar.y - prevY) * tAtMob;
+                    const inVerticalHit = Math.abs(interpY - (m.y - m.size * 0.45)) < m.size * 0.72;
+
+                    if (inHorizontalSweep && inVerticalHit) {
                         ar.hitUids.add(m.uid);
                         damageMonster(m, ar.damage, ar.isCrit);
 
@@ -1812,11 +1919,11 @@
 
             // 繪製楓之谷傷害跳字
             for (const ft of gameState.floatingTexts) {
-                const alpha = Math.min(1, (ft.life / ft.maxLife) * 1.4);
-                const popScale = ft.life > ft.maxLife * 0.8 ? 1.25 : 1.0;
+                const alpha = Math.min(1, (ft.life / ft.maxLife) * 1.45);
+                const popScale = ft.life > ft.maxLife * 0.82 ? 1.22 : 1.0;
                 ctx.save();
                 ctx.globalAlpha = alpha;
-                ctx.translate(ft.x, ft.y);
+                ctx.translate(Math.round(ft.x), Math.round(ft.y));
                 ctx.scale(popScale, popScale);
 
                 if (ft.label === 'MISS') {
@@ -1832,14 +1939,23 @@
                     ctx.fillText(ft.label, 0, 0);
                 } else {
                     const digits = String(ft.value).split('');
-                    const digitW = 19;
-                    const totalW = digits.length * digitW;
-                    digits.forEach((ch, idx) => {
-                        const dCanvas = (ft.isCrit ? MS_ASSETS.damageDigits.crit : MS_ASSETS.damageDigits.normal)[ch];
-                        if (dCanvas) {
-                            const staggerY = (idx % 2 === 1) ? -3 : 2;
-                            ctx.drawImage(dCanvas, -totalW / 2 + idx * digitW - 4, -17 + staggerY);
+                    const digitSet = ft.isTaken ? MS_ASSETS.damageDigits.taken : (ft.isCrit ? MS_ASSETS.damageDigits.crit : MS_ASSETS.damageDigits.normal);
+                    const spacingFactor = 0.76;
+                    let totalW = 0;
+                    const items = digits.map((ch) => {
+                        const spr = digitSet[ch];
+                        const w = spr ? (spr.naturalWidth || spr.width || 28) : 26;
+                        const h = spr ? (spr.naturalHeight || spr.height || 34) : 34;
+                        totalW += w * spacingFactor;
+                        return { spr, w, h };
+                    });
+                    let curX = -totalW / 2 - 3;
+                    items.forEach((it, idx) => {
+                        if (it.spr) {
+                            const staggerY = (idx % 2 === 1) ? -2.5 : 2;
+                            ctx.drawImage(it.spr, curX, -it.h / 2 + staggerY, it.w, it.h);
                         }
+                        curX += it.w * spacingFactor;
                     });
                 }
                 ctx.restore();
@@ -1979,14 +2095,14 @@
             selectedSkillJobTab = jobIdx;
             renderSkillModal();
         }
-
-        function upgradeSkill(skillId) {
+        function upgradeSkill(skillId, amount = 1) {
             const sk = SKILL_DEFS.find(s => s.id === skillId);
             if (!sk || gameState.skillPoints <= 0) return;
             const cur = gameState.skillLevels[skillId] || 0;
-            if (cur >= sk.maxLv) return;
-            gameState.skillPoints--;
-            gameState.skillLevels[skillId] = cur + 1;
+            const add = Math.min(amount, gameState.skillPoints, sk.maxLv - cur);
+            if (add <= 0) return;
+            gameState.skillPoints -= add;
+            gameState.skillLevels[skillId] = cur + add;
             if (sk.type === 'active' && !gameState.hotbar.includes(skillId)) {
                 const emptyIdx = gameState.hotbar.indexOf(null);
                 if (emptyIdx !== -1) gameState.hotbar[emptyIdx] = skillId;
@@ -2070,7 +2186,10 @@
             const skillsHtml = skills.map(sk => {
                 const lv = gameState.skillLevels[sk.id] || 0;
                 const unlockedJob = gameState.jobIdx >= sk.jobReq;
-                const canUp = unlockedJob && gameState.skillPoints > 0 && lv < sk.maxLv;
+                const remLv = sk.maxLv - lv;
+                const canUp1 = unlockedJob && gameState.skillPoints >= 1 && remLv >= 1;
+                const canUp5 = unlockedJob && gameState.skillPoints >= 1 && remLv >= 2;
+                const canUp10 = unlockedJob && gameState.skillPoints >= 1 && remLv >= 6;
                 const curSlotIdx = gameState.hotbar.indexOf(sk.id);
 
                 const slotSelect = (sk.type === 'active' && lv > 0) ? `
@@ -2081,7 +2200,7 @@
                 ` : '';
 
                 return `
-                    <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-white border border-slate-300 shadow-xs ${!unlockedJob ? 'opacity-55' : ''}">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-300 shadow-xs ${!unlockedJob ? 'opacity-55' : ''}">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <img id="skModalIcon_${sk.id}" src="${MS_ASSETS.icons[sk.id]}" class="w-10 h-10 rounded-lg border-2 border-slate-700 pixelated shrink-0">
                             <div class="min-w-0">
@@ -2093,10 +2212,16 @@
                                 <p class="text-[11px] text-slate-600 leading-snug mt-0.5">${sk.desc}</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex items-center justify-end gap-1 shrink-0">
                             ${slotSelect}
-                            <button onclick="upgradeSkill('${sk.id}')" ${canUp ? '' : 'disabled'} class="px-2.5 py-1.5 rounded-lg text-xs font-black border ${canUp ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-800 shadow' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
-                                +1 SP
+                            <button onclick="upgradeSkill('${sk.id}', 1)" ${canUp1 ? '' : 'disabled'} class="px-2 py-1.5 rounded-lg text-[11px] font-black border ${canUp1 ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-800 shadow' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
+                                +1
+                            </button>
+                            <button onclick="upgradeSkill('${sk.id}', 5)" ${canUp5 ? '' : 'disabled'} class="px-2 py-1.5 rounded-lg text-[11px] font-black border ${canUp5 ? 'bg-orange-500 hover:bg-orange-400 text-white border-orange-900 shadow' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
+                                +5
+                            </button>
+                            <button onclick="upgradeSkill('${sk.id}', 10)" ${canUp10 ? '' : 'disabled'} class="px-2 py-1.5 rounded-lg text-[11px] font-black border ${canUp10 ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-950 shadow' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
+                                +10
                             </button>
                         </div>
                     </div>
@@ -2616,9 +2741,15 @@
 
         let lastFrameTime = performance.now();
         function mainLoop(now) {
-            const dt = (now - lastFrameTime) / 1000;
+            const rawDt = Math.min(0.08, (now - lastFrameTime) / 1000);
             lastFrameTime = now;
-            updateGame(dt);
+            // 高倍速 (4x / 8x) 自動切分物理子步進，確保每步時間間隔穩定不穿模、技能冷卻與連射精準
+            const speedMult = SPEED_STEPS[gameState.speedIdx] || 1;
+            const subSteps = speedMult >= 4 ? speedMult : 1;
+            const subRawDt = rawDt / subSteps;
+            for (let s = 0; s < subSteps; s++) {
+                updateGame(subRawDt);
+            }
             renderFx();
             updateHud();
             requestAnimationFrame(mainLoop);
@@ -2632,6 +2763,7 @@
             loadStage(0, true);
             initIntroScreen();
             loadOfficialCoreAssets();
+            loadOfficialDamageSprites();
             setInterval(() => saveGameProgress(true), 4000);
             requestAnimationFrame(mainLoop);
         };
