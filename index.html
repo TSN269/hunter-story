@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>楓之谷 - 獵人故事 (Hunter Story 放置版)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #0b0e14;
+            color: #fff;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            touch-action: manipulation;
+        }
+        .ms-panel {
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            border: 2px solid #1e293b;
+            box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px rgba(0, 0, 0, 0.55);
+            color: #0f172a;
+        }
+        .ms-header {
+            background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+            border-bottom: 2px solid #1e3a8a;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+        }
+        .ms-hud-bar {
+            background: linear-gradient(180deg, #2d3748 0%, #1a202c 55%, #111827 100%);
+            border-top: 2px solid #718096;
+            box-shadow: inset 0 1px 0 #a0aec0, 0 -4px 15px rgba(0, 0, 0, 0.7);
+        }
+        .ms-gauge-bg {
+            background: #111827;
+            border: 1.5px solid #4a5568;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+        .ms-hp-fill { background: linear-gradient(180deg, #ff7675 0%, #d63031 50%, #b71540 100%); transition: width 0.15s ease-out; }
+        .ms-mp-fill { background: linear-gradient(180deg, #74b9ff 0%, #0984e3 50%, #0652dd 100%); transition: width 0.15s ease-out; }
+        .ms-exp-fill { background: linear-gradient(180deg, #ffeaa7 0%, #fdcb6e 50%, #e1b12c 100%); transition: width 0.2s ease-out; }
+
+        .ms-slot {
+            background: linear-gradient(135deg, #334155 0%, #0f172a 100%);
+            border: 2px solid #94a3b8;
+            box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.9), 0 2px 4px rgba(0, 0, 0, 0.5);
+            position: relative;
+            transition: transform 0.08s, border-color 0.15s;
+        }
+        .ms-slot:active { transform: scale(0.93); }
+        .ms-slot.ready { border-color: #facc15; }
+        .ms-slot.locked { opacity: 0.45; filter: grayscale(1); }
+
+        .hero-face-right { transform: scaleX(-1); }
+        @keyframes heroIdle { 0%, 100% { transform: scaleX(-1) translateY(0px); } 50% { transform: scaleX(-1) translateY(-2px); } }
+        @keyframes heroShoot {
+            0% { transform: scaleX(-1) translateX(0); }
+            35% { transform: scaleX(-0.95) translateX(-5px); }
+            100% { transform: scaleX(-1) translateX(0); }
+        }
+        @keyframes mobHop { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-6px) scaleY(1.04); } }
+        @keyframes mobHit {
+            0% { filter: brightness(2.8) sepia(1) hue-rotate(-50deg) saturate(5); transform: translateX(6px); }
+            100% { filter: brightness(1); transform: translateX(0); }
+        }
+        @keyframes coinBounce {
+            0% { transform: translateY(-28px) scale(0.6); opacity: 0.4; }
+            60% { transform: translateY(0px) scale(1.05); opacity: 1; }
+            80% { transform: translateY(-7px); }
+            100% { transform: translateY(0px); }
+        }
+        @keyframes floatLeaf {
+            0% { transform: translateY(-10%) translateX(0) rotate(0deg); opacity: 0.95; }
+            50% { transform: translateY(50vh) translateX(28px) rotate(180deg); opacity: 0.85; }
+            100% { transform: translateY(110vh) translateX(-18px) rotate(360deg); opacity: 0.15; }
+        }
+        @keyframes titleBounceIn {
+            0% { transform: scale(0.45) translateY(-30px); opacity: 0; }
+            65% { transform: scale(1.06) translateY(4px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .animate-hero-idle { animation: heroIdle 1.2s infinite ease-in-out; }
+        .animate-hero-shoot { animation: heroShoot 0.16s ease-out; }
+        .animate-mob-hop { animation: mobHop 0.75s infinite ease-in-out; }
+        .animate-mob-hit { animation: mobHit 0.18s ease-out; }
+        .animate-coin { animation: coinBounce 0.42s ease-out forwards; }
+        .animate-title-in { animation: titleBounceIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        .pixelated { image-rendering: pixelated; image-rendering: crisp-edges; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #cbd5e1; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #64748b; border-radius: 4px; }
+        .text-outline { text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000, 0 2px 4px rgba(0,0,0,0.8); }
+        .text-outline-sm { text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+    </style>
+</head>
+<body class="w-screen h-screen flex flex-col overflow-hidden select-none">
+
+    <!-- 經典《楓之谷 - 獵人故事》開頭動畫畫面 -->
+    <div id="introOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-[#1e3a8a] via-[#38bdf8] to-[#fef08a] overflow-hidden transition-opacity duration-500">
+        <img id="introBgImg" alt="開頭背景" class="absolute inset-0 w-full h-full object-cover opacity-55 pixelated pointer-events-none">
+        <div id="introLeavesLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+        <div class="relative z-10 flex flex-col items-center text-center px-4 max-w-lg w-full animate-title-in">
+            <div class="px-3 py-1 rounded-full bg-amber-500/90 border-2 border-amber-900 text-amber-950 font-black text-xs tracking-widest shadow-md mb-2">
+                MAPLESTORY FLASH EDITION
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-black text-amber-300 tracking-wider text-outline mb-1">楓之谷</h1>
+            <h2 class="text-2xl sm:text-3xl font-black text-white tracking-widest text-outline mb-5">獵人故事 · 放置冒險</h2>
+
+            <div class="relative w-full h-36 sm:h-40 rounded-2xl bg-slate-900/55 border-2 border-amber-200/70 backdrop-blur-sm shadow-2xl flex items-end justify-around px-4 pb-4 mb-5 overflow-hidden">
+                <div class="absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-emerald-800 to-emerald-500 border-t border-emerald-300"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <img id="introHeroSprite" alt="獵人主角" class="w-16 h-20 object-contain pixelated hero-face-right animate-hero-idle">
+                    <span class="mt-0.5 px-2 py-0.5 rounded bg-slate-900/85 border border-amber-400 text-[10px] font-bold text-amber-300">弓箭手獵人</span>
+                </div>
+                <div class="relative z-10 text-amber-300 font-black text-xl text-outline self-center">VS</div>
+                <div class="relative z-10 flex items-end gap-2">
+                    <img id="introMob1" alt="綠水靈" class="w-11 h-11 object-contain pixelated animate-mob-hop">
+                    <img id="introMob2" alt="菇菇寶貝" class="w-12 h-12 object-contain pixelated animate-mob-hop" style="animation-delay:0.2s;">
+                    <img id="introBoss" alt="巨大菇菇王" class="w-20 h-20 object-contain pixelated animate-mob-hop" style="animation-delay:0.35s;">
+                </div>
+            </div>
+
+            <div id="introSaveSummary" class="hidden w-full mb-3 px-3 py-2 rounded-xl bg-emerald-950/80 border border-emerald-400 text-emerald-200 text-xs font-bold shadow"></div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 w-full justify-center">
+                <button onclick="startGameFromIntro()" class="flex-1 py-3 px-5 rounded-xl bg-gradient-to-b from-amber-400 to-orange-600 hover:from-amber-300 hover:to-orange-500 text-white font-black text-base border-2 border-amber-950 shadow-xl active:scale-95 transition">
+                    <span id="introStartBtnText">▶ 開始冒險 (START)</span>
+                </button>
+                <button onclick="openSaveModal()" class="py-3 px-4 rounded-xl bg-gradient-to-b from-sky-500 to-blue-700 hover:from-sky-400 hover:to-blue-600 text-white font-black text-sm border-2 border-blue-950 shadow-xl active:scale-95 transition">
+                    💾 讀存進度檔
+                </button>
+            </div>
+            <p class="mt-2.5 text-[11px] font-bold text-white text-outline-sm">支援自動儲存進度 · 1~4轉完整技能 · 78關原版地圖</p>
+        </div>
+    </div>
+
+    <!-- 主戰鬥視窗 -->
+    <div id="battleStage" class="relative flex-1 w-full overflow-hidden bg-sky-400">
+        <img id="mapBgImage" src="" alt="Map Background" class="absolute inset-0 w-full h-full object-cover object-bottom pixelated transition-opacity duration-500">
+        <div id="mapOverlayTint" class="absolute inset-0 pointer-events-none"></div>
+
+        <!-- 頂部控制列：統一水平響應式頂欄，避免元素互相遮擋 -->
+        <div class="absolute top-0 inset-x-0 z-20 p-2 sm:p-3 flex items-start justify-between gap-2 pointer-events-none">
+            <!-- 左上：地區關卡資訊與掛機控制 -->
+            <div class="flex flex-col gap-1.5 pointer-events-auto max-w-[54%] sm:max-w-xs">
+                <div class="flex items-center gap-2 bg-slate-900/85 border border-amber-400/75 rounded-xl px-2.5 py-1.5 shadow-lg backdrop-blur-xs">
+                    <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span id="uiRegionName" class="text-[10px] sm:text-xs font-bold text-amber-300 truncate">維多利亞島</span>
+                            <span id="uiStageBadge" class="text-[10px] px-1.5 py-0.2 rounded bg-blue-600 text-white font-black shrink-0">第 1/78 關</span>
+                        </div>
+                        <div id="uiStageName" class="text-xs sm:text-sm font-black text-white tracking-wide truncate">弓箭手村訓練場 I</div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button id="btnAutoBattle" onclick="toggleAutoMode()" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border border-emerald-400 bg-emerald-600/90 text-white shadow active:scale-95">
+                        🤖 掛機: 開
+                    </button>
+                    <button id="btnGameSpeed" onclick="cycleGameSpeed()" class="px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border border-amber-300 bg-amber-600/90 text-white shadow active:scale-95">
+                        ⏩ 1x
+                    </button>
+                    <button id="btnBossRush" onclick="triggerStageBoss()" class="hidden px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border border-rose-300 bg-rose-600 text-white shadow animate-bounce active:scale-95">
+                        👹 挑戰 BOSS
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右上：功能選單網格 -->
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap justify-end gap-1.5 pointer-events-auto shrink-0">
+                <button onclick="openModal('map')" class="ms-panel px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black hover:brightness-105 active:scale-95">
+                    <span>🗺️</span><span>地圖</span>
+                </button>
+                <button onclick="openModal('skills')" class="ms-panel px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black hover:brightness-105 active:scale-95 relative">
+                    <span>📖</span><span>技能</span>
+                    <span id="badgeSkillPts" class="hidden -top-1.5 -right-1.5 absolute bg-red-600 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-white">0</span>
+                </button>
+                <button onclick="openModal('shop')" class="ms-panel px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black hover:brightness-105 active:scale-95">
+                    <span>🏪</span><span>商店</span>
+                </button>
+                <button onclick="openSaveModal()" class="ms-panel px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black hover:brightness-105 active:scale-95">
+                    <span>💾</span><span>存檔</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 擊殺進度條：置於頂欄下方獨立安全高度 -->
+        <div class="absolute top-24 sm:top-20 left-1/2 -translate-x-1/2 z-10 w-52 sm:w-72 bg-slate-900/85 border border-slate-500 rounded-full px-3 py-1 flex items-center gap-2 shadow-md">
+            <span class="text-[10px] sm:text-xs font-bold text-amber-300 whitespace-nowrap">進度</span>
+            <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="uiWaveProgress" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-200" style="width: 0%;"></div>
+            </div>
+            <span id="uiWaveText" class="text-[10px] sm:text-xs font-black text-white whitespace-nowrap">0/10</span>
+        </div>
+
+        <!-- 中央提示橫幅 -->
+        <div id="toastBanner" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute top-32 sm:top-28 left-1/2 -translate-x-1/2 z-30 bg-slate-900/90 border-2 border-amber-400 text-amber-300 px-4 py-1.5 rounded-full font-black text-xs sm:text-sm shadow-xl whitespace-nowrap">
+            🎉 升級了！
+        </div>
+
+        <!-- 英雄精靈層 -->
+        <div id="heroContainer" class="absolute bottom-12 sm:bottom-14 left-5 sm:left-14 z-10 flex flex-col items-center pointer-events-none">
+            <div id="heroJobAura" class="hidden absolute -inset-2 rounded-full bg-amber-400/25 blur-md animate-pulse"></div>
+            <img id="heroSprite" src="" alt="獵人" class="w-16 h-20 sm:w-20 sm:h-24 object-contain pixelated hero-face-right animate-hero-idle relative z-10">
+            <div class="mt-0.5 px-2 py-0.5 bg-slate-900/85 border border-slate-500 rounded text-[10px] font-black text-white shadow">
+                <span id="heroTagTitle">初心者</span>
+            </div>
+        </div>
+
+        <!-- 怪物層與掉落物層 -->
+        <div id="monsterLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
+        <div id="dropLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
+
+        <!-- 箭矢、技能特效、傷害跳字 Canvas -->
+        <canvas id="fxCanvas" class="absolute inset-0 z-20 pointer-events-none"></canvas>
+    </div>
+
+    <!-- 底部楓之谷經典狀態列：緊湊雙區結構，確保手機與電腦操作順手不擠壓 -->
+    <div class="ms-hud-bar z-30 px-2.5 py-2 sm:px-4 sm:py-2.5 flex flex-col md:flex-row items-center justify-between gap-2">
+        <!-- 左側：角色等級、職業、攻擊力與楓幣 -->
+        <div class="w-full md:w-auto flex items-center justify-between md:justify-start gap-2.5 shrink-0">
+            <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-600 rounded-xl px-2.5 py-1">
+                <div class="flex items-center gap-1 bg-amber-500 text-slate-950 font-black rounded-lg px-2 py-0.5 leading-none">
+                    <span class="text-[10px] uppercase">LV.</span>
+                    <span id="uiLevel" class="text-sm sm:text-base">1</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span id="uiJobName" class="font-black text-amber-300">初心者</span>
+                    <span class="text-slate-500">|</span>
+                    <span class="text-slate-300 font-bold">攻 <span id="uiAtkPower" class="text-white font-black">12</span></span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 bg-slate-900/90 border border-amber-500/60 rounded-xl px-2.5 py-1">
+                <img id="uiMesoIcon" src="" alt="楓幣" class="w-4 h-4 pixelated">
+                <span id="uiMesos" class="text-xs sm:text-sm font-black text-amber-300">0</span>
+            </div>
+        </div>
+
+        <!-- 中央與右側：HP/MP/EXP 狀態條 + 技能藥水快捷欄 -->
+        <div class="w-full md:flex-1 flex flex-col sm:flex-row items-center gap-2">
+            <div class="w-full sm:flex-1 grid grid-cols-3 gap-1.5">
+                <div class="ms-gauge-bg h-5 flex items-center justify-center">
+                    <div id="barHp" class="ms-hp-fill absolute inset-y-0 left-0" style="width: 100%;"></div>
+                    <span id="textHp" class="relative z-10 text-[10px] sm:text-[11px] font-black text-white text-outline-sm">HP 120/120</span>
+                </div>
+                <div class="ms-gauge-bg h-5 flex items-center justify-center">
+                    <div id="barMp" class="ms-mp-fill absolute inset-y-0 left-0" style="width: 100%;"></div>
+                    <span id="textMp" class="relative z-10 text-[10px] sm:text-[11px] font-black text-white text-outline-sm">MP 60/60</span>
+                </div>
+                <div class="ms-gauge-bg h-5 flex items-center justify-center">
+                    <div id="barExp" class="ms-exp-fill absolute inset-y-0 left-0" style="width: 0%;"></div>
+                    <span id="textExp" class="relative z-10 text-[10px] sm:text-[11px] font-black text-white text-outline-sm">EXP 0.0%</span>
+                </div>
+            </div>
+
+            <!-- 技能與藥水快捷列 -->
+            <div class="flex items-center justify-center gap-1.5 shrink-0">
+                <div id="skillHotbar" class="flex items-center gap-1"></div>
+                <div class="h-7 w-px bg-slate-600 mx-0.5"></div>
+                <button onclick="usePotion('hp')" class="ms-slot w-9 h-9 rounded-lg flex items-center justify-center" title="紅色藥水 [1]">
+                    <span class="absolute top-0.5 left-1 text-[9px] font-black text-amber-300">1</span>
+                    <img id="iconHpPot" src="" alt="紅水" class="w-5 h-5 pixelated">
+                    <span id="countHpPot" class="absolute bottom-0 right-1 text-[10px] font-black text-white text-outline-sm">5</span>
+                </button>
+                <button onclick="usePotion('mp')" class="ms-slot w-9 h-9 rounded-lg flex items-center justify-center" title="藍色藥水 [2]">
+                    <span class="absolute top-0.5 left-1 text-[9px] font-black text-sky-300">2</span>
+                    <img id="iconMpPot" src="" alt="藍水" class="w-5 h-5 pixelated">
+                    <span id="countMpPot" class="absolute bottom-0 right-1 text-[10px] font-black text-white text-outline-sm">5</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通用彈出視窗容器 -->
+    <div id="modalOverlay" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+        <div class="ms-panel w-full max-w-2xl max-h-[88vh] rounded-2xl overflow-hidden flex flex-col shadow-2xl">
+            <div class="ms-header px-4 py-2.5 flex items-center justify-between">
+                <h2 id="modalTitle" class="text-sm sm:text-base font-black tracking-wide">視窗標題</h2>
+                <button onclick="closeModal()" class="w-7 h-7 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs border border-rose-950 flex items-center justify-center shadow">✕</button>
+            </div>
+            <div id="modalBody" class="p-3 sm:p-4 overflow-y-auto custom-scroll flex-1 space-y-3 text-slate-900"></div>
+        </div>
+    </div>
+
+    <script>
+        const SAVE_STORAGE_KEY = 'ms_hunter_story_autosave_v1';
+
+        const MS_ASSETS = {
+            hero: {},
+            mobs: {},
+            maps: {},
+            icons: {},
+            damageDigits: { normal: {}, crit: {}, miss: null }
+        };
+
+        const OFFICIAL_SKILL_IDS = {
+            three_snails: ['1000', '0001000'],
+            nimble_feet: ['1002', '0001002'],
+            arrow_blow: ['3001003'],
+            double_shot: ['3001004'],
+            critical_shot: ['3000001'],
+            amazon_eye: ['3000002'],
+            focus: ['3001001'],
+            amazon_blessing: ['3000000'],
+            bow_mastery: ['3100000'],
+            final_attack: ['3100001'],
+            bow_booster: ['3101002'],
+            soul_arrow: ['3101004'],
+            arrow_bomb: ['3101005'],
+            power_knockback: ['3101003'],
+            mortal_blow: ['3110001'],
+            thrust: ['3110000'],
+            strafe: ['3111006'],
+            arrow_rain: ['3111003'],
+            inferno: ['3111004'],
+            ice_shot: ['3211004'],
+            puppet: ['3111002'],
+            silver_hawk: ['3111005'],
+            hurricane: ['3121004'],
+            bow_expert: ['3120005'],
+            concentrate: ['3121008'],
+            maple_warrior: ['3121000'],
+            sharp_eyes: ['3121002'],
+            phoenix: ['3121006'],
+            dragon_pulse: ['3121003'],
+            heros_will: ['3121009']
+        };
+
+        function getOfficialSkillCandidates(skillId) {
+            const ids = OFFICIAL_SKILL_IDS[skillId] || [];
+            const urls = [];
+            ids.forEach(rawId => {
+                const padded = rawId.padStart(7, '0');
+                urls.push(`https://maplestory.io/api/GMS/83/skill/${padded}/icon`);
+                urls.push(`https://maplestory.io/api/GMS/62/skill/${padded}/icon`);
+                urls.push(`https://maplestory.io/api/GMS/255/skill/${padded}/icon`);
+            });
+            return urls;
+        }
+
+        const verifiedUrlCache = new Map();
+        function bindSmartImageLoader(imgEl, candidates, fallbackSrc) {
+            if (!imgEl) return;
+            if (fallbackSrc && imgEl.src !== fallbackSrc) imgEl.src = fallbackSrc;
+            if (!candidates || candidates.length === 0) return;
+
+            for (const u of candidates) {
+                if (verifiedUrlCache.get(u) === true) {
+                    imgEl.src = u;
+                    return;
+                }
+            }
+
+            let idx = 0;
+            const tryNext = () => {
+                while (idx < candidates.length && verifiedUrlCache.get(candidates[idx]) === false) idx++;
+                if (idx >= candidates.length) return;
+                const candidateUrl = candidates[idx++];
+                const probe = new Image();
+                probe.onload = () => {
+                    if (probe.naturalWidth > 4 && probe.naturalHeight > 4) {
+                        verifiedUrlCache.set(candidateUrl, true);
+                        imgEl.src = candidateUrl;
+                    } else {
+                        verifiedUrlCache.set(candidateUrl, false);
+                        tryNext();
+                    }
+                };
+                probe.onerror = () => {
+                    verifiedUrlCache.set(candidateUrl, false);
+                    tryNext();
+                };
+                probe.src = candidateUrl;
+            };
+            tryNext();
+        }
+
+        function makePixelDataUri(w, h, drawFn) {
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            drawFn(ctx, w, h);
+            return c.toDataURL('image/png');
+        }
+
+        function makeDamageDigitCanvas(char, isCrit) {
+            const w = char === 'MISS' ? 68 : 28;
+            const h = 34;
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.font = `900 ${char === 'MISS' ? 20 : 25}px "Noto Sans TC", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            if (isCrit && char !== 'MISS') {
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.moveTo(w / 2, 1);
+                ctx.lineTo(w - 2, h / 2);
+                ctx.lineTo(w / 2, h - 1);
+                ctx.lineTo(2, h / 2);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            const grad = ctx.createLinearGradient(0, 4, 0, h - 4);
+            if (char === 'MISS') {
+                grad.addColorStop(0, '#e2e8f0');
+                grad.addColorStop(1, '#64748b');
+            } else if (isCrit) {
+                grad.addColorStop(0, '#fef08a');
+                grad.addColorStop(0.5, '#f97316');
+                grad.addColorStop(1, '#dc2626');
+            } else {
+                grad.addColorStop(0, '#fde047');
+                grad.addColorStop(0.55, '#fb923c');
+                grad.addColorStop(1, '#ea580c');
+            }
+
+            ctx.lineWidth = 4.5;
+            ctx.strokeStyle = isCrit ? '#450a0a' : '#431407';
+            ctx.strokeText(char, w / 2, h / 2 + 1);
+            ctx.fillStyle = grad;
+            ctx.fillText(char, w / 2, h / 2 + 1);
+            return c;
+        }
+
+        function initFallbackSprites() {
+            const drawHero = (shoot, jobIdx) => makePixelDataUri(64, 76, (ctx) => {
+                const hatColors = ['#94a3b8', '#16a34a', '#0284c7', '#d97706', '#dc2626', '#7c3aed'];
+                const coatColors = ['#cbd5e1', '#15803d', '#0369a1', '#b45309', '#991b1b', '#5b21b6'];
+                const hat = hatColors[jobIdx] || '#16a34a';
+                const coat = coatColors[jobIdx] || '#15803d';
+
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                ctx.beginPath(); ctx.ellipse(28, 72, 16, 4, 0, 0, Math.PI * 2); ctx.fill();
+
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(20, 56, 7, 15);
+                ctx.fillRect(31, 56, 7, 15);
+                ctx.fillStyle = coat;
+                ctx.fillRect(18, 36, 22, 22);
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(19, 16, 20, 20);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(32, 23, 3, 4);
+                ctx.fillStyle = hat;
+                ctx.beginPath();
+                ctx.moveTo(14, 18); ctx.lineTo(30, 5); ctx.lineTo(44, 18);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(16, 16, 26, 3);
+
+                if (jobIdx > 0) {
+                    ctx.strokeStyle = jobIdx >= 4 ? '#facc15' : '#92400e';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(shoot ? 36 : 34, 42, 18, -Math.PI * 0.45, Math.PI * 0.45);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(36, 24);
+                    ctx.lineTo(shoot ? 24 : 35, 42);
+                    ctx.lineTo(36, 60);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = '#fde68a';
+                    ctx.fillRect(shoot ? 40 : 35, shoot ? 34 : 40, 8, 6);
+                }
+            });
+
+            for (let j = 0; j < 6; j++) {
+                MS_ASSETS.hero[`idle_${j}`] = drawHero(false, j);
+                MS_ASSETS.hero[`shoot_${j}`] = drawHero(true, j);
+            }
+
+            const makeBlobMob = (body, accent, isBoss) => makePixelDataUri(isBoss ? 96 : 56, isBoss ? 96 : 56, (ctx, w, h) => {
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                ctx.beginPath(); ctx.ellipse(w / 2, h - 5, w * 0.36, 5, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = body;
+                ctx.beginPath();
+                ctx.arc(w / 2, h * 0.56, w * 0.34, Math.PI, 0);
+                ctx.lineTo(w * 0.84, h - 7);
+                ctx.lineTo(w * 0.16, h - 7);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.fillStyle = accent;
+                ctx.beginPath();
+                ctx.arc(w / 2, h * 0.44, w * 0.16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(w * 0.34, h * 0.58, 4, 5);
+                ctx.fillRect(w * 0.56, h * 0.58, 4, 5);
+            });
+
+            MS_ASSETS.mobs = {
+                snail: makeBlobMob('#84cc16', '#bef264', false),
+                red_snail: makeBlobMob('#ef4444', '#fca5a5', false),
+                slime: makeBlobMob('#22c55e', '#86efac', false),
+                orange_mushroom: makeBlobMob('#f97316', '#fed7aa', false),
+                horny_mushroom: makeBlobMob('#15803d', '#bbf7d0', false),
+                zombie_mushroom: makeBlobMob('#64748b', '#cbd5e1', false),
+                trojan: makeBlobMob('#b45309', '#fde68a', false),
+                alien: makeBlobMob('#6366f1', '#c7d2fe', false),
+                robot: makeBlobMob('#0284c7', '#bae6fd', false),
+                stone_golem: makeBlobMob('#57534e', '#a8a29e', false),
+                centaur: makeBlobMob('#dc2626', '#fecaca', false),
+                mushmom: makeBlobMob('#fb923c', '#fef08a', true),
+                balrog: makeBlobMob('#7f1d1d', '#f87171', true),
+                papulatus: makeBlobMob('#1d4ed8', '#93c5fd', true),
+                pianus: makeBlobMob('#0f766e', '#5eead4', true),
+                zakum: makeBlobMob('#991b1b', '#facc15', true)
+            };
+
+            const makeMapBg = (sky1, sky2, ground) => makePixelDataUri(480, 260, (ctx, w, h) => {
+                const g = ctx.createLinearGradient(0, 0, 0, h);
+                g.addColorStop(0, sky1);
+                g.addColorStop(1, sky2);
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = ground;
+                ctx.fillRect(0, h - 46, w, 46);
+                ctx.fillStyle = '#4ade80';
+                ctx.fillRect(0, h - 50, w, 7);
+            });
+
+            MS_ASSETS.maps = {
+                henesys: makeMapBg('#38bdf8', '#bae6fd', '#78350f'),
+                ellinia: makeMapBg('#065f46', '#34d399', '#3f2e21'),
+                perion: makeMapBg('#b45309', '#fdba74', '#7c2d12'),
+                ludi: makeMapBg('#312e81', '#818cf8', '#1e1b4b'),
+                aqua: makeMapBg('#0369a1', '#67e8f9', '#0c4a6e'),
+                zakum: makeMapBg('#450a0a', '#991b1b', '#1c1917')
+            };
+
+            const iconSpecs = {
+                three_snails: ['#84cc16', '🐌'], nimble_feet: ['#22d3ee', '👟'],
+                arrow_blow: ['#38bdf8', '🏹'], double_shot: ['#0284c7', '⏫'],
+                critical_shot: ['#e11d48', '💥'], amazon_eye: ['#10b981', '👁️'],
+                focus: ['#f59e0b', '🎯'], amazon_blessing: ['#6366f1', '✨'],
+                bow_mastery: ['#a16207', '🎯'], final_attack: ['#dc2626', '⚔️'],
+                bow_booster: ['#f59e0b', '⚡'], soul_arrow: ['#10b981', '♾️'],
+                arrow_bomb: ['#f97316', '💣'], power_knockback: ['#8b5cf6', '💨'],
+                mortal_blow: ['#4f46e5', '🗡️'], thrust: ['#06b6d4', '🍃'],
+                strafe: ['#eab308', '✨'], arrow_rain: ['#ef4444', '🌧️'],
+                inferno: ['#ea580c', '🔥'], ice_shot: ['#38bdf8', '❄️'],
+                puppet: ['#d97706', '🪆'], silver_hawk: ['#60a5fa', '🦅'],
+                hurricane: ['#ec4899', '🌪️'], bow_expert: ['#b45309', '👑'],
+                concentrate: ['#14b8a6', '🧘'], maple_warrior: ['#facc15', '🍁'],
+                sharp_eyes: ['#e11d48', '👁️'], phoenix: ['#f97316', '🔥'],
+                dragon_pulse: ['#6366f1', '🐉'], heros_will: ['#a855f7', '🛡️'],
+                hp_pot: ['#ef4444', '🧪'], mp_pot: ['#3b82f6', '💧'], meso: ['#facc15', '💰'],
+                w_warbow: ['#92400e', '🏹'], w_hunter: ['#15803d', '🏹'], w_battle: ['#475569', '🏹'],
+                w_ryden: ['#0284c7', '🏹'], w_redviper: ['#dc2626', '🏹'], w_olympus: ['#eab308', '🏹'],
+                w_metus: ['#d97706', '🏹'], w_dragon: ['#7c3aed', '🏹'], w_cygnus: ['#06b6d4', '🏹'],
+                a_leather: ['#16a34a', '🦺'], a_archer: ['#2563eb', '🦺'], a_fairy: ['#0284c7', '👘'],
+                a_goldwing: ['#eab308', '🛡️'], a_dragonrobe: ['#991b1b', '👘'], a_cygnus_armor: ['#0891b2', '🛡️']
+            };
+
+            Object.entries(iconSpecs).forEach(([key, [bg, glyph]]) => {
+                MS_ASSETS.icons[key] = makePixelDataUri(36, 36, (ctx, w, h) => {
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(2, 2, w - 4, h - 4);
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(2, 2, w - 4, h - 4);
+                    ctx.font = '20px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(glyph, w / 2, h / 2 + 1);
+                });
+            });
+
+            for (let d = 0; d <= 9; d++) {
+                MS_ASSETS.damageDigits.normal[d] = makeDamageDigitCanvas(String(d), false);
+                MS_ASSETS.damageDigits.crit[d] = makeDamageDigitCanvas(String(d), true);
+            }
+            MS_ASSETS.damageDigits.miss = makeDamageDigitCanvas('MISS', false);
+        }
+
+        function loadOfficialCoreAssets() {
+            const tryUrls = (urls, onSuccess) => {
+                let idx = 0;
+                const next = () => {
+                    if (idx >= urls.length) return;
+                    const u = urls[idx++];
+                    const probe = new Image();
+                    probe.onload = () => {
+                        if (probe.naturalWidth > 6 && probe.naturalHeight > 6) onSuccess(u);
+                        else next();
+                    };
+                    probe.onerror = next;
+                    probe.src = u;
+                };
+                next();
+            };
+
+            const heroJobEquips = {
+                0: '20000:0,30000:0,1040002:0,1060002:0,1072001:0',
+                1: '20000:0,30000:0,1002140:0,1040036:0,1060026:0,1072005:0,1452002:0',
+                2: '20000:0,30000:0,1002140:0,1050042:0,1072038:0,1452006:0',
+                3: '20000:0,30000:0,1002391:0,1050082:0,1072172:0,1452010:0',
+                4: '20000:0,30000:0,1002553:0,1050126:0,1072278:0,1452045:0',
+                5: '20000:0,30000:0,1003174:0,1050188:0,1072536:0,1452108:0'
+            };
+
+            [0, 1, 2, 3, 4, 5].forEach(j => {
+                const eq = heroJobEquips[j] || heroJobEquips[1];
+                const idleAction = 'stand1/0';
+                const shootAction = j === 0 ? 'swingO1/1' : 'shoot1/1';
+                tryUrls([
+                    `https://maplestory.io/api/GMS/83/character/center/2000/${eq}/${idleAction}`,
+                    `https://maplestory.io/api/GMS/255/character/center/2000/${eq}/${idleAction}`
+                ], (url) => {
+                    MS_ASSETS.hero[`idle_${j}`] = url;
+                    if (gameState.jobIdx === j) updateHeroSprite(false);
+                    if (j === 1) {
+                        const introHero = document.getElementById('introHeroSprite');
+                        if (introHero) introHero.src = url;
+                    }
+                });
+                tryUrls([
+                    `https://maplestory.io/api/GMS/83/character/center/2000/${eq}/${shootAction}`,
+                    `https://maplestory.io/api/GMS/255/character/center/2000/${eq}/${shootAction}`
+                ], (url) => {
+                    MS_ASSETS.hero[`shoot_${j}`] = url;
+                });
+            });
+
+            const mobIds = {
+                snail: ['100100'],
+                red_snail: ['100101'],
+                slime: ['210100'],
+                orange_mushroom: ['1210102'],
+                horny_mushroom: ['2230100'],
+                zombie_mushroom: ['2230101'],
+                trojan: ['3230101'],
+                alien: ['4230116'],
+                robot: ['4230111'],
+                stone_golem: ['5130101'],
+                centaur: ['7130000'],
+                mushmom: ['6130101'],
+                balrog: ['8150000', '8130100'],
+                papulatus: ['8500001'],
+                pianus: ['8510000'],
+                zakum: ['8800000']
+            };
+            Object.entries(mobIds).forEach(([key, ids]) => {
+                const urls = [];
+                ids.forEach(id => {
+                    urls.push(`https://maplestory.io/api/GMS/83/mob/${id}/render/move`);
+                    urls.push(`https://maplestory.io/api/GMS/83/mob/${id}/render/stand`);
+                    urls.push(`https://maplestory.io/api/GMS/255/mob/${id}/render/move`);
+                });
+                tryUrls(urls, (url) => {
+                    MS_ASSETS.mobs[key] = url;
+                    gameState.monsters.forEach(m => {
+                        if (m.key === key && m.el) {
+                            const img = m.el.querySelector('img');
+                            if (img) img.src = url;
+                        }
+                    });
+                    if (key === 'slime') {
+                        const el = document.getElementById('introMob1');
+                        if (el) el.src = url;
+                    } else if (key === 'orange_mushroom') {
+                        const el = document.getElementById('introMob2');
+                        if (el) el.src = url;
+                    } else if (key === 'mushmom') {
+                        const el = document.getElementById('introBoss');
+                        if (el) el.src = url;
+                    }
+                });
+            });
+
+            const mapIds = {
+                henesys: '100000000', ellinia: '101000000', perion: '102000000',
+                ludi: '220000000', aqua: '230000000', zakum: '280030000'
+            };
+            Object.entries(mapIds).forEach(([key, id]) => {
+                tryUrls([
+                    `https://maplestory.io/api/GMS/83/map/${id}/render`,
+                    `https://maplestory.io/api/GMS/255/map/${id}/render`
+                ], (url) => {
+                    MS_ASSETS.maps[key] = url;
+                    if (key === 'henesys') {
+                        const introBg = document.getElementById('introBgImg');
+                        if (introBg) introBg.src = url;
+                    }
+                    if (gameState && STAGES[gameState.stageIdx]?.mapKey === key) {
+                        const bg = document.getElementById('mapBgImage');
+                        if (bg) bg.src = url;
+                    }
+                });
+            });
+
+            const itemIcons = {
+                hp_pot: ['https://maplestory.io/api/GMS/83/item/2000000/icon', 'https://maplestory.io/api/GMS/255/item/2000000/icon'],
+                mp_pot: ['https://maplestory.io/api/GMS/83/item/2000003/icon', 'https://maplestory.io/api/GMS/255/item/2000003/icon'],
+                meso: ['https://maplestory.io/api/GMS/83/item/9000000/icon', 'https://maplestory.io/api/GMS/255/item/9000000/icon']
+            };
+            bindSmartImageLoader(document.getElementById('iconHpPot'), itemIcons.hp_pot, MS_ASSETS.icons.hp_pot);
+            bindSmartImageLoader(document.getElementById('iconMpPot'), itemIcons.mp_pot, MS_ASSETS.icons.mp_pot);
+            bindSmartImageLoader(document.getElementById('uiMesoIcon'), itemIcons.meso, MS_ASSETS.icons.meso);
+        }
+
+        const JOB_TIERS = [
+            { name: '初心者', reqLv: 1 },
+            { name: '一轉·弓箭手', reqLv: 10 },
+            { name: '二轉·獵人', reqLv: 30 },
+            { name: '三轉·遊俠', reqLv: 70 },
+            { name: '四轉·箭神', reqLv: 120 },
+            { name: '五轉·神射手', reqLv: 150 }
+        ];
+
+        const SKILL_DEFS = [
+            // 初心者 (jobReq: 0)
+            { id: 'three_snails', jobReq: 0, name: '蝸牛投擲術', type: 'active', maxLv: 3, mpCost: 5, cd: 1.4, desc: '丟出蝸牛殼攻擊敵人 (Lv.3 投擲紅蝸牛殼必爆擊)' },
+            { id: 'nimble_feet', jobReq: 0, name: '疾風步', type: 'passive', maxLv: 3, desc: '提升移動與基本射擊攻速 (+6% / 級)' },
+
+            // 一轉·弓箭手 (jobReq: 1)
+            { id: 'arrow_blow', jobReq: 1, name: '斷魂箭', type: 'active', maxLv: 20, mpCost: 8, cd: 2.0, desc: '凝聚力量射出強力貫穿重箭 (215%+ 傷害)' },
+            { id: 'double_shot', jobReq: 1, name: '二連箭', type: 'active', maxLv: 20, mpCost: 11, cd: 2.2, desc: '經典兩段式雙箭連射，連續命中目標兩波箭矢' },
+            { id: 'critical_shot', jobReq: 1, name: '霸王箭', type: 'passive', maxLv: 20, desc: '攻擊時機率觸發霸王重擊 (+2% 爆擊率 / 級)' },
+            { id: 'amazon_eye', jobReq: 1, name: '百步穿楊', type: 'passive', maxLv: 8, desc: '鍛鍊鷹眼視野，永久提升基礎攻擊力 (+3 ATK / 級)' },
+            { id: 'focus', jobReq: 1, name: '集中術', type: 'active', maxLv: 20, mpCost: 15, cd: 14.0, desc: '12秒內大幅強化專注度，提升攻擊力與爆擊率' },
+            { id: 'amazon_blessing', jobReq: 1, name: '精準強化', type: 'passive', maxLv: 16, desc: '提升射擊穩定度與爆擊機率 (+1% 爆擊 / 級)' },
+
+            // 二轉·獵人 (jobReq: 2)
+            { id: 'bow_mastery', jobReq: 2, name: '精準之弓', type: 'passive', maxLv: 20, desc: '熟練掌握弓箭技巧，永久提升攻擊力 (+4 ATK / 級)' },
+            { id: 'final_attack', jobReq: 2, name: '終極之弓', type: 'passive', maxLv: 30, desc: '攻擊時最高 60% 機率自動追射終極之箭' },
+            { id: 'bow_booster', jobReq: 2, name: '快速之箭', type: 'passive', maxLv: 20, desc: '大幅提升射擊與技能施放速度 (+2.5% 攻速 / 級)' },
+            { id: 'soul_arrow', jobReq: 2, name: '無形之箭', type: 'passive', maxLv: 20, desc: '凝聚魔力化為箭矢，降低技能 MP 消耗 (-2% / 級)' },
+            { id: 'arrow_bomb', jobReq: 2, name: '炸彈箭', type: 'active', maxLv: 30, mpCost: 18, cd: 4.5, desc: '射出綁有炸彈的箭矢，爆炸造成範圍傷害並暈眩敵人' },
+            { id: 'power_knockback', jobReq: 2, name: '強弓', type: 'active', maxLv: 20, mpCost: 14, cd: 5.0, desc: '揮動長弓產生衝擊波，擊退前方近身怪物' },
+
+            // 三轉·遊俠 (jobReq: 3)
+            { id: 'strafe', jobReq: 3, name: '四連箭', type: 'active', maxLv: 30, mpCost: 24, cd: 3.2, desc: '瞬間連發 4 支高速金黃神箭重創目標' },
+            { id: 'arrow_rain', jobReq: 3, name: '箭雨', type: 'active', maxLv: 30, mpCost: 30, cd: 6.5, desc: '朝天空齊射並降下密集箭雨，轟炸全場怪物' },
+            { id: 'inferno', jobReq: 3, name: '烈火箭', type: 'active', maxLv: 30, mpCost: 28, cd: 5.5, desc: '射出熾熱火焰箭，引爆大範圍烈焰傷害' },
+            { id: 'ice_shot', jobReq: 3, name: '寒冰箭', type: 'active', maxLv: 30, mpCost: 26, cd: 5.5, desc: '射出極寒冰箭，範圍凍結敵人 2.5 秒' },
+            { id: 'mortal_blow', jobReq: 3, name: '致命箭', type: 'passive', maxLv: 20, desc: '增加整體輸出傷害倍率 (+1.5% 總傷 / 級)' },
+            { id: 'thrust', jobReq: 3, name: '疾風步(進階)', type: 'passive', maxLv: 20, desc: '進一步強化攻擊速度與閃避能力' },
+            { id: 'puppet', jobReq: 3, name: '替身術', type: 'passive', maxLv: 20, desc: '召喚稻草人吸引火力，減免受到的怪物傷害' },
+            { id: 'silver_hawk', jobReq: 3, name: '召喚銀鷹', type: 'passive', maxLv: 30, desc: '銀鷹盤旋支援攻擊，永久提升攻擊力 (+6 ATK / 級)' },
+
+            // 四轉·箭神 (jobReq: 4)
+            { id: 'hurricane', jobReq: 4, name: '暴風神射', type: 'active', maxLv: 30, mpCost: 42, cd: 10.0, desc: '如狂風暴雨般持續高速射出無數神箭' },
+            { id: 'dragon_pulse', jobReq: 4, name: '龍魂之箭', type: 'active', maxLv: 30, mpCost: 36, cd: 7.0, desc: '釋放青藍神龍氣波貫穿全場並擊退所有怪物' },
+            { id: 'bow_expert', jobReq: 4, name: '弓術精通', type: 'passive', maxLv: 30, desc: '箭神奧義，大幅提升攻擊力 (+10 ATK / 級) 與爆傷' },
+            { id: 'concentrate', jobReq: 4, name: '集中精力', type: 'active', maxLv: 30, mpCost: 20, cd: 14.0, desc: '瞬間回復 40% MP 並釋放精神衝擊波' },
+            { id: 'maple_warrior', jobReq: 4, name: '楓葉祝福', type: 'passive', maxLv: 30, desc: '楓葉女皇的祝福，全面提升攻擊與 HP 上限' },
+            { id: 'sharp_eyes', jobReq: 4, name: '會心之眼', type: 'passive', maxLv: 30, desc: '看穿弱點，大幅提升爆擊率與爆擊傷害倍率' },
+            { id: 'phoenix', jobReq: 4, name: '召喚鳳凰', type: 'passive', maxLv: 30, desc: '召喚火鳳凰助陣，永久提升攻擊力 (+12 ATK / 級)' },
+            { id: 'heros_will', jobReq: 4, name: '勇士的意志', type: 'passive', maxLv: 5, desc: '受擊時最高 30% 機率完全免疫傷害' }
+        ];
+
+        const EQUIP_DEFS = [
+            // 武器 (maxScrolls: 7, 60% 成功率, 每次 +5 ATK)
+            { id: 'w_warbow', itemId: '1452002', slot: 'weapon', reqLv: 10, name: '戰弓', baseAtk: 15, cost: 350, maxScrolls: 7, desc: '一轉弓箭手基礎長弓' },
+            { id: 'w_hunter', itemId: '1452005', slot: 'weapon', reqLv: 15, name: '獵人之弓', baseAtk: 26, cost: 900, maxScrolls: 7, desc: '輕巧精準的狩獵專用弓' },
+            { id: 'w_battle', itemId: '1452006', slot: 'weapon', reqLv: 25, name: '戰鬥弓', baseAtk: 42, cost: 2400, maxScrolls: 7, desc: '弓身加固的實戰長弓' },
+            { id: 'w_ryden', itemId: '1452008', slot: 'weapon', reqLv: 35, name: '雷電之弓', baseAtk: 68, cost: 6500, maxScrolls: 7, desc: '二轉獵人愛用的閃電名弓' },
+            { id: 'w_redviper', itemId: '1452009', slot: 'weapon', reqLv: 50, name: '赤紅毒蛇弓', baseAtk: 105, cost: 16000, maxScrolls: 7, desc: '射速極快的紅色狩獵弓' },
+            { id: 'w_olympus', itemId: '1452010', slot: 'weapon', reqLv: 70, name: '天使之弓', baseAtk: 165, cost: 42000, maxScrolls: 7, desc: '三轉遊俠象徵的聖潔神弓' },
+            { id: 'w_metus', itemId: '1452012', slot: 'weapon', reqLv: 90, name: '雙翼神弓', baseAtk: 245, cost: 110000, maxScrolls: 7, desc: '鑲嵌黃金羽翼的傳說長弓' },
+            { id: 'w_dragon', itemId: '1452045', slot: 'weapon', reqLv: 110, name: '魔靈之翼', baseAtk: 360, cost: 280000, maxScrolls: 7, desc: '蘊含黑龍之力的四轉名弓' },
+            { id: 'w_cygnus', itemId: '1452108', slot: 'weapon', reqLv: 140, name: '女皇希納斯神弓', baseAtk: 560, cost: 750000, maxScrolls: 7, desc: '神獸祝福的終極弓箭手神器' },
+
+            // 防具 (maxScrolls: 10, 60% 成功率, 每次 +50 HP)
+            { id: 'a_leather', itemId: '1040036', slot: 'armor', reqLv: 10, name: '綠色狩獵皮甲', baseHp: 90, cost: 300, maxScrolls: 10, desc: '弓箭手村經典綠色輕甲' },
+            { id: 'a_archer', itemId: '1050042', slot: 'armor', reqLv: 25, name: '藍色弓手套服', baseHp: 210, cost: 1800, maxScrolls: 10, desc: '強化防護的藍色狩獵裝' },
+            { id: 'a_fairy', itemId: '1050054', slot: 'armor', reqLv: 40, name: '藍色妖精套服', baseHp: 420, cost: 7500, maxScrolls: 10, desc: '二轉獵人專用魔法織布戰衣' },
+            { id: 'a_goldwing', itemId: '1050082', slot: 'armor', reqLv: 70, name: '黃金天翼戰甲', baseHp: 820, cost: 36000, maxScrolls: 10, desc: '三轉遊俠閃耀金甲' },
+            { id: 'a_dragonrobe', itemId: '1050126', slot: 'armor', reqLv: 100, name: '龍神射手戰袍', baseHp: 1450, cost: 190000, maxScrolls: 10, desc: '龍鱗編織的高防禦戰袍' },
+            { id: 'a_cygnus_armor', itemId: '1050188', slot: 'armor', reqLv: 140, name: '女皇希納斯戰甲', baseHp: 2600, cost: 680000, maxScrolls: 10, desc: '守護冒險者的神聖女皇鎧甲' }
+        ];
+
+        function getOfficialEquipIconCandidates(itemId) {
+            if (!itemId) return [];
+            const padded = String(itemId).padStart(8, '0');
+            return [
+                `https://maplestory.io/api/GMS/83/item/${padded}/icon`,
+                `https://maplestory.io/api/GMS/62/item/${padded}/icon`,
+                `https://maplestory.io/api/GMS/255/item/${padded}/icon`
+            ];
+        }
+
+        const STAGES = (() => {
+            const presets = [
+                { region: '維多利亞島 · 弓箭手村', mapKey: 'henesys', name: '弓箭手村訓練場', mobs: ['snail', 'red_snail'], boss: 'mushmom' },
+                { region: '維多利亞島 · 弓箭手村', mapKey: 'henesys', name: '綠水靈樹林', mobs: ['slime', 'orange_mushroom'], boss: 'mushmom' },
+                { region: '維多利亞島 · 魔法森林', mapKey: 'ellinia', name: '魔法森林北部', mobs: ['slime', 'horny_mushroom'], boss: 'mushmom' },
+                { region: '維多利亞島 · 魔法森林', mapKey: 'ellinia', name: '大木林深處', mobs: ['horny_mushroom', 'zombie_mushroom'], boss: 'balrog' },
+                { region: '維多利亞島 · 勇士之村', mapKey: 'perion', name: '勇士之村東側岩山', mobs: ['orange_mushroom', 'stone_golem'], boss: 'balrog' },
+                { region: '維多利亞島 · 勇士之村', mapKey: 'perion', name: '古代石巨人寺院', mobs: ['stone_golem', 'horny_mushroom'], boss: 'balrog' },
+                { region: '維多利亞島 · 奇幻村', mapKey: 'ellinia', name: '螞蟻洞廣場', mobs: ['horny_mushroom', 'zombie_mushroom'], boss: 'balrog' },
+                { region: '維多利亞島 · 奇幻村', mapKey: 'zakum', name: '被詛咒的寺院', mobs: ['zombie_mushroom', 'balrog'], boss: 'balrog' },
+                { region: '路德斯湖 · 玩具城', mapKey: 'ludi', name: '玩具城露台', mobs: ['trojan', 'robot'], boss: 'papulatus' },
+                { region: '路德斯湖 · 玩具城', mapKey: 'ludi', name: '愛奧斯塔外部', mobs: ['robot', 'trojan'], boss: 'papulatus' },
+                { region: '路德斯湖 · 地球防衛本部', mapKey: 'ludi', name: '羅威草原外圍', mobs: ['alien', 'robot'], boss: 'papulatus' },
+                { region: '路德斯湖 · 時間塔深處', mapKey: 'ludi', name: '遺忘的時間之路', mobs: ['robot', 'alien'], boss: 'papulatus' },
+                { region: '水世界 · 納希綠洲海溝', mapKey: 'aqua', name: '珊瑚礁海岸', mobs: ['slime', 'alien'], boss: 'pianus' },
+                { region: '水世界 · 深海峽谷', mapKey: 'aqua', name: '深海魚群巢穴', mobs: ['alien', 'centaur'], boss: 'pianus' },
+                { region: '神木村 · 米納爾森林', mapKey: 'perion', name: '半人馬領土', mobs: ['centaur', 'stone_golem'], boss: 'zakum' },
+                { region: '艾納斯大陸 · 冰原雪域', mapKey: 'zakum', name: '殘暴炎魔祭壇前哨', mobs: ['centaur', 'zombie_mushroom'], boss: 'zakum' },
+                { region: '隱藏試煉 · 混沌時空', mapKey: 'ludi', name: '★隱藏關卡·時空裂縫', mobs: ['alien', 'centaur'], boss: 'papulatus' },
+                { region: '隱藏試煉 · 終極炎魔殿堂', mapKey: 'zakum', name: '★隱藏關卡·炎魔聖域', mobs: ['centaur', 'balrog'], boss: 'zakum' }
+            ];
+            const list = [];
+            for (let i = 0; i < 78; i++) {
+                const page = Math.floor(i / 5) + 1;
+                const p = presets[Math.min(presets.length - 1, page - 1)];
+                const subIdx = (i % 5) + 1;
+                const isBossStage = (i + 1) % 5 === 0 || i === 77;
+                const isSwarmStage = !isBossStage && (i + 1) % 3 === 0;
+
+                // 重新設計階段式血量曲線：讓一轉～四轉技能與裝備強化更有發揮空間
+                const tierMultiplier = i < 10 ? 1.0
+                    : i < 25 ? 1.45
+                    : i < 45 ? 2.15
+                    : i < 65 ? 3.2
+                    : i < 70 ? 4.8
+                    : 7.5; // 第 15~18 頁 (含隱藏關卡) 高強度試煉
+                const baseCurve = 85 * Math.pow(1.132, i) + i * 48 + Math.pow(i, 2.15) * 2.4;
+                const swarmFactor = isSwarmStage ? 0.85 : 1.0;
+                const mobHp = Math.round(baseCurve * tierMultiplier * swarmFactor);
+                const bossHpMult = isBossStage ? (12 + Math.floor(page * 0.65)) : 10;
+
+                list.push({
+                    num: i + 1,
+                    page,
+                    region: p.region,
+                    mapKey: p.mapKey,
+                    name: `${p.name} ${['I', 'II', 'III', 'IV', 'V'][subIdx - 1]}`,
+                    kind: isBossStage ? 'boss' : (isSwarmStage ? 'swarm' : 'normal'),
+                    reqKills: isBossStage ? 8 : (isSwarmStage ? 14 : 10),
+                    mobs: p.mobs,
+                    bossKey: p.boss,
+                    mobHp,
+                    bossHpMult,
+                    mobAtk: Math.round(8 * Math.pow(1.088, i) + i * 1.9),
+                    mobExp: Math.round(18 * Math.pow(1.105, i) + i * 9),
+                    mobMeso: Math.round(24 * Math.pow(1.10, i) + i * 12)
+                });
+            }
+            return list;
+        })();
+
+        const gameState = {
+            level: 1,
+            exp: 0,
+            maxExp: 50,
+            hp: 120,
+            maxHp: 120,
+            mp: 60,
+            maxMp: 60,
+            mesos: 150,
+            skillPoints: 1,
+            jobIdx: 0,
+            autoAdvanceJob: true,
+            autoBattle: true,
+            speedIdx: 0,
+            stageIdx: 0,
+            maxUnlockedStage: 0,
+            mapPage: 1,
+            stageKills: 0,
+            bossActive: false,
+            hpPots: 5,
+            mpPots: 5,
+            skillLevels: { three_snails: 1 },
+            hotbar: ['three_snails', null, null, null, null, null],
+            skillCooldowns: {},
+            ownedEquips: {},
+            equippedWeapon: null,
+            equippedArmor: null,
+            focusBuffTimer: 0,
+            hurricaneTimer: 0,
+            hurricaneTick: 0,
+            attackTimer: 0,
+            regenTimer: 0,
+            spawnTimer: 0,
+            monsters: [],
+            arrows: [],
+            drops: [],
+            particles: [],
+            skillEffects: [],
+            floatingTexts: []
+        };
+
+        const HOTBAR_KEYS = ['Q', 'W', 'E', 'A', 'S', 'D'];
+        const SPEED_STEPS = [1, 2, 4, 8];
+
+        function getEquipBonusStats() {
+            let bonusAtk = 0;
+            let bonusHp = 0;
+            if (gameState.equippedWeapon && gameState.ownedEquips[gameState.equippedWeapon]) {
+                const def = EQUIP_DEFS.find(e => e.id === gameState.equippedWeapon);
+                const state = gameState.ownedEquips[gameState.equippedWeapon];
+                if (def) bonusAtk += def.baseAtk + state.success * 5;
+            }
+            if (gameState.equippedArmor && gameState.ownedEquips[gameState.equippedArmor]) {
+                const def = EQUIP_DEFS.find(e => e.id === gameState.equippedArmor);
+                const state = gameState.ownedEquips[gameState.equippedArmor];
+                if (def) bonusHp += def.baseHp + state.success * 50;
+            }
+            return { bonusAtk, bonusHp };
+        }
+
+        function getHeroStats() {
+            const sl = gameState.skillLevels;
+            const eq = getEquipBonusStats();
+            const mwMult = 1 + (sl.maple_warrior || 0) * 0.01;
+            const focusBonus = gameState.focusBuffTimer > 0 ? (10 + (sl.focus || 1) * 2) : 0;
+
+            const baseAtk = Math.round((
+                10 + gameState.level * 4 + eq.bonusAtk
+                + (sl.amazon_eye || 0) * 3
+                + (sl.bow_mastery || 0) * 4
+                + (sl.silver_hawk || 0) * 6
+                + (sl.bow_expert || 0) * 10
+                + (sl.phoenix || 0) * 12
+                + focusBonus
+            ) * mwMult * (1 + (sl.mortal_blow || 0) * 0.015));
+
+            const maxHp = Math.round((100 + gameState.level * 35 + eq.bonusHp) * mwMult);
+            const maxMp = Math.round((50 + gameState.level * 15) * mwMult);
+
+            const atkSpeed = 1
+                + (sl.nimble_feet || 0) * 0.06
+                + (sl.bow_booster || 0) * 0.025
+                + (sl.thrust || 0) * 0.02;
+
+            const critChance = Math.min(0.95, 0.05
+                + (sl.critical_shot || 0) * 0.02
+                + (sl.amazon_blessing || 0) * 0.01
+                + (sl.sharp_eyes || 0) * 0.015
+                + (gameState.focusBuffTimer > 0 ? 0.15 : 0));
+
+            const critMult = 1.6 + (sl.sharp_eyes || 0) * 0.03 + (sl.bow_expert || 0) * 0.02;
+            const mpCostMult = Math.max(0.4, 1 - (sl.soul_arrow || 0) * 0.02);
+            const dmgReduce = Math.min(0.65, (sl.puppet || 0) * 0.02 + (sl.thrust || 0) * 0.01);
+            const evadeChance = Math.min(0.35, (sl.heros_will || 0) * 0.06);
+
+            return { baseAtk, maxHp, maxMp, atkSpeed, critChance, critMult, mpCostMult, dmgReduce, evadeChance };
+        }
+
+        function recalcVitals(healFull = false) {
+            const st = getHeroStats();
+            gameState.maxHp = st.maxHp;
+            gameState.maxMp = st.maxMp;
+            if (healFull) {
+                gameState.hp = gameState.maxHp;
+                gameState.mp = gameState.maxMp;
+            } else {
+                gameState.hp = Math.min(gameState.hp, gameState.maxHp);
+                gameState.mp = Math.min(gameState.mp, gameState.maxMp);
+            }
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toastBanner');
+            if (!el) return;
+            el.textContent = msg;
+            el.style.opacity = '1';
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => { el.style.opacity = '0'; }, 2200);
+        }
+
+        function updateHeroSprite(shooting) {
+            const img = document.getElementById('heroSprite');
+            if (!img) return;
+            const key = `${shooting ? 'shoot' : 'idle'}_${gameState.jobIdx}`;
+            if (MS_ASSETS.hero[key]) img.src = MS_ASSETS.hero[key];
+            const aura = document.getElementById('heroJobAura');
+            if (aura) aura.classList.toggle('hidden', gameState.jobIdx < 2);
+        }
+
+        function triggerHeroShootPose() {
+            const img = document.getElementById('heroSprite');
+            if (!img) return;
+            updateHeroSprite(true);
+            img.classList.remove('animate-hero-shoot');
+            void img.offsetWidth;
+            img.classList.add('animate-hero-shoot');
+            clearTimeout(img._poseTimer);
+            img._poseTimer = setTimeout(() => updateHeroSprite(false), 180);
+        }
+
+        function getHeroOrigin() {
+            const stage = document.getElementById('battleStage');
+            const h = stage ? stage.clientHeight : 500;
+            return { x: window.innerWidth < 640 ? 64 : 104, y: h - 92 };
+        }
+
+        function getTargetMonster() {
+            let best = null;
+            for (const m of gameState.monsters) {
+                if (m.hp > 0 && (!best || m.x < best.x)) best = m;
+            }
+            return best;
+        }
+
+        function spawnExplosionParticles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 40 + Math.random() * 140;
+                gameState.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 40,
+                    color,
+                    size: 2.5 + Math.random() * 3,
+                    life: 0.35 + Math.random() * 0.25,
+                    maxLife: 0.6
+                });
+            }
+        }
+
+        function spawnFloatingDamage(x, y, value, isCrit = false, label = null) {
+            gameState.floatingTexts.push({
+                x, y,
+                vy: -55,
+                value,
+                isCrit,
+                label,
+                life: 0.9,
+                maxLife: 0.9
+            });
+        }
+
+        function spawnArrow(target, opts = {}) {
+            if (!target) return;
+            const origin = getHeroOrigin();
+            const dx = Math.max(40, target.x - origin.x);
+            const flightTime = opts.flatFlight ? Math.max(0.16, Math.min(0.32, dx / 1350)) : Math.max(0.22, Math.min(0.55, dx / 920));
+            const vx = dx / flightTime;
+            const targetY = target.y - target.size * 0.45 + (opts.targetOffsetY || 0);
+            const gravity = opts.flatFlight ? 60 : 460;
+            const vy = (targetY - origin.y - 0.5 * gravity * flightTime * flightTime) / flightTime;
+
+            gameState.arrows.push({
+                x: origin.x + 14,
+                y: origin.y + (opts.offsetY || 0),
+                vx,
+                vy,
+                gravity,
+                damage: opts.damage || 10,
+                isCrit: !!opts.isCrit,
+                type: opts.type || 'normal',
+                pierce: !!opts.pierce,
+                trail: [],
+                hitUids: new Set()
+            });
+        }
+
+        function damageMonster(m, rawDmg, isCrit) {
+            if (!m || m.hp <= 0) return;
+            const finalDmg = Math.max(1, Math.round(rawDmg * (isCrit ? getHeroStats().critMult : 1)));
+            m.hp = Math.max(0, m.hp - finalDmg);
+            spawnFloatingDamage(m.x + (Math.random() - 0.5) * 18, m.y - m.size * 0.7, finalDmg, isCrit);
+
+            if (m.el) {
+                const img = m.el.querySelector('img');
+                if (img) {
+                    img.classList.remove('animate-mob-hit');
+                    void img.offsetWidth;
+                    img.classList.add('animate-mob-hit');
+                }
+                const bar = m.el.querySelector('.mob-hp-fill');
+                if (bar) bar.style.width = `${Math.max(0, (m.hp / m.maxHp) * 100)}%`;
+            }
+
+            if (m.hp <= 0) handleMonsterDeath(m);
+        }
+
+        function handleMonsterDeath(m) {
+            if (m.el) m.el.remove();
+            spawnExplosionParticles(m.x, m.y - m.size * 0.4, '#facc15', m.isBoss ? 26 : 12);
+
+            const st = STAGES[gameState.stageIdx];
+            const mult = m.isBoss ? 6 : 1;
+            const gainedExp = st.mobExp * mult;
+            const gainedMeso = Math.round(st.mobMeso * mult * (0.85 + Math.random() * 0.3));
+
+            gainExp(gainedExp);
+            spawnMesoDrop(m.x, m.y - 10, gainedMeso);
+
+            if (m.isBoss) {
+                gameState.bossActive = false;
+                gameState.stageKills = 0;
+                showToast(`🏆 擊敗【第 ${st.num} 關】魔王！解鎖下一關`);
+                if (gameState.stageIdx < STAGES.length - 1) {
+                    gameState.stageIdx++;
+                    gameState.maxUnlockedStage = Math.max(gameState.maxUnlockedStage, gameState.stageIdx);
+                    loadStage(gameState.stageIdx, false);
+                }
+                saveGameProgress(true);
+            } else {
+                gameState.stageKills++;
+                if (gameState.stageKills >= st.reqKills && !gameState.bossActive) {
+                    if (st.kind === 'boss') {
+                        const btn = document.getElementById('btnBossRush');
+                        if (btn) btn.classList.remove('hidden');
+                        if (gameState.autoBattle) triggerStageBoss();
+                    } else if (gameState.stageIdx < STAGES.length - 1) {
+                        gameState.stageKills = 0;
+                        gameState.stageIdx++;
+                        gameState.maxUnlockedStage = Math.max(gameState.maxUnlockedStage, gameState.stageIdx);
+                        loadStage(gameState.stageIdx, false);
+                        saveGameProgress(true);
+                    } else {
+                        gameState.stageKills = 0;
+                    }
+                }
+            }
+        }
+
+        function spawnMesoDrop(x, y, amount) {
+            const layer = document.getElementById('dropLayer');
+            if (!layer) return;
+            const el = document.createElement('div');
+            el.className = 'absolute flex flex-col items-center animate-coin';
+            el.style.left = `${x - 12}px`;
+            el.style.top = `${y - 22}px`;
+            el.innerHTML = `<img src="${MS_ASSETS.icons.meso}" class="w-5 h-5 pixelated"><span class="text-[9px] font-black text-amber-300 text-outline-sm">+${amount}</span>`;
+            layer.appendChild(el);
+            gameState.drops.push({ el, amount, timer: 0.7 });
+        }
+
+        function gainExp(amount) {
+            gameState.exp += amount;
+            let leveled = false;
+            while (gameState.exp >= gameState.maxExp) {
+                gameState.exp -= gameState.maxExp;
+                gameState.level++;
+                gameState.maxExp = Math.round(gameState.maxExp * 1.24 + 25);
+                gameState.skillPoints += 3;
+                leveled = true;
+            }
+            if (leveled) {
+                recalcVitals(true);
+                showToast(`🎉 LEVEL UP! 達到 Lv.${gameState.level} (+3 SP)`);
+                if (gameState.autoAdvanceJob) checkAutoJobAdvance();
+                saveGameProgress(true);
+            }
+        }
+
+        function checkAutoJobAdvance() {
+            let advanced = false;
+            while (gameState.jobIdx + 1 < JOB_TIERS.length && gameState.level >= JOB_TIERS[gameState.jobIdx + 1].reqLv) {
+                gameState.jobIdx++;
+                gameState.skillPoints += 3;
+                advanced = true;
+            }
+            if (advanced) {
+                updateHeroSprite(false);
+                showToast(`✨ 自動轉職成功！晉升為【${JOB_TIERS[gameState.jobIdx].name}】(+3 SP)`);
+            }
+        }
+
+        function manualJobAdvance() {
+            if (gameState.jobIdx + 1 >= JOB_TIERS.length) return;
+            if (gameState.level < JOB_TIERS[gameState.jobIdx + 1].reqLv) return;
+            gameState.jobIdx++;
+            gameState.skillPoints += 3;
+            updateHeroSprite(false);
+            showToast(`✨ 恭喜轉職為【${JOB_TIERS[gameState.jobIdx].name}】(+3 SP)`);
+            renderSkillModal();
+            saveGameProgress(true);
+        }
+
+        function castSkill(skillId) {
+            const sk = SKILL_DEFS.find(s => s.id === skillId);
+            if (!sk || sk.type !== 'active') return false;
+            const lv = gameState.skillLevels[skillId] || 0;
+            if (lv <= 0) return false;
+            if ((gameState.skillCooldowns[skillId] || 0) > 0) return false;
+
+            const stats = getHeroStats();
+            const mpNeed = Math.max(1, Math.round(sk.mpCost * stats.mpCostMult));
+            if (gameState.mp < mpNeed) return false;
+
+            const target = getTargetMonster();
+            if (!target && skillId !== 'concentrate' && skillId !== 'focus') return false;
+
+            gameState.mp -= mpNeed;
+            gameState.skillCooldowns[skillId] = sk.cd;
+            triggerHeroShootPose();
+            const mult = 1 + (lv - 1) * 0.14;
+            const origin = getHeroOrigin();
+
+            if (skillId === 'three_snails') {
+                spawnArrow(target, { damage: Math.round(stats.baseAtk * (1.25 + lv * 0.28)), isCrit: lv >= 3, type: 'snail' });
+            } else if (skillId === 'focus') {
+                gameState.focusBuffTimer = 12.0;
+                gameState.skillEffects.push({ type: 'aura', x: origin.x, y: origin.y - 26, color: '#facc15', radius: 42, life: 0.75, maxLife: 0.75 });
+                spawnExplosionParticles(origin.x, origin.y - 30, '#facc15', 16);
+                spawnFloatingDamage(origin.x, origin.y - 52, 0, true, '集中術!');
+            } else if (skillId === 'arrow_blow') {
+                gameState.skillEffects.push({ type: 'muzzle_ring', x: origin.x + 22, y: origin.y - 4, color: '#38bdf8', life: 0.35, maxLife: 0.35 });
+                spawnArrow(target, { damage: Math.round(stats.baseAtk * 2.15 * mult), isCrit: true, type: 'arrow_blow', flatFlight: true });
+            } else if (skillId === 'double_shot') {
+                gameState.skillEffects.push({ type: 'muzzle_ring', x: origin.x + 20, y: origin.y - 4, color: '#60a5fa', life: 0.38, maxLife: 0.38 });
+                for (let stage = 0; stage < 2; stage++) {
+                    setTimeout(() => {
+                        const t = getTargetMonster();
+                        if (!t) return;
+                        triggerHeroShootPose();
+                        const stageDmg = Math.round(stats.baseAtk * 1.15 * mult);
+                        spawnArrow(t, { damage: stageDmg, isCrit: Math.random() < stats.critChance, type: 'double_shot', flatFlight: true, offsetY: -6, targetOffsetY: -6 });
+                        spawnArrow(t, { damage: stageDmg, isCrit: Math.random() < stats.critChance, type: 'double_shot', flatFlight: true, offsetY: 6, targetOffsetY: 6 });
+                    }, stage * 140);
+                }
+            } else if (skillId === 'arrow_bomb') {
+                spawnArrow(target, { damage: Math.round(stats.baseAtk * 2.3 * mult), isCrit: true, type: 'bomb' });
+            } else if (skillId === 'power_knockback') {
+                gameState.skillEffects.push({ type: 'slash_wave', x: origin.x + 40, y: origin.y - 16, color: '#a855f7', life: 0.4, maxLife: 0.4 });
+                spawnExplosionParticles(origin.x + 60, origin.y - 20, '#a855f7', 18);
+                gameState.monsters.forEach(m => {
+                    if (m.hp > 0 && m.x - origin.x < 260) {
+                        damageMonster(m, Math.round(stats.baseAtk * 1.8 * mult), true);
+                        m.x = Math.min((document.getElementById('battleStage')?.clientWidth || 800) - 40, m.x + 110);
+                    }
+                });
+            } else if (skillId === 'strafe') {
+                gameState.skillEffects.push({ type: 'muzzle_ring', x: origin.x + 22, y: origin.y - 4, color: '#facc15', life: 0.42, maxLife: 0.42 });
+                for (let i = 0; i < 4; i++) {
+                    setTimeout(() => {
+                        const t = getTargetMonster();
+                        if (t) {
+                            triggerHeroShootPose();
+                            spawnArrow(t, { damage: Math.round(stats.baseAtk * 1.35 * mult), isCrit: Math.random() < stats.critChance, type: 'strafe', flatFlight: true, offsetY: (i - 1.5) * 6, targetOffsetY: (i - 1.5) * 5 });
+                        }
+                    }, i * 65);
+                }
+            } else if (skillId === 'arrow_rain') {
+                const stage = document.getElementById('battleStage');
+                const w = stage ? stage.clientWidth : 800;
+                const h = stage ? stage.clientHeight : 500;
+                gameState.skillEffects.push({ type: 'upward_volley', x: origin.x + 12, y: origin.y - 10, life: 0.45, maxLife: 0.45 });
+                for (let i = 0; i < 22; i++) {
+                    const rx = w * 0.22 + (i / 21) * (w * 0.72) + (Math.random() - 0.5) * 24;
+                    gameState.skillEffects.push({
+                        type: 'rain_arrow',
+                        x: rx,
+                        y: -20 - Math.random() * 140,
+                        vy: 780 + Math.random() * 220,
+                        groundY: h - 56,
+                        life: 0.75,
+                        maxLife: 0.75
+                    });
+                }
+                setTimeout(() => {
+                    gameState.monsters.forEach(m => {
+                        if (m.hp > 0) {
+                            spawnExplosionParticles(m.x, m.y - 25, '#facc15', 8);
+                            damageMonster(m, Math.round(stats.baseAtk * 2.6 * mult), true);
+                        }
+                    });
+                }, 180);
+            } else if (skillId === 'inferno') {
+                spawnArrow(target, { damage: Math.round(stats.baseAtk * 3.1 * mult), isCrit: true, type: 'inferno', flatFlight: true });
+            } else if (skillId === 'ice_shot') {
+                spawnArrow(target, { damage: Math.round(stats.baseAtk * 2.4 * mult), isCrit: true, type: 'ice', flatFlight: true });
+            } else if (skillId === 'hurricane') {
+                gameState.hurricaneTimer = 2.5;
+                gameState.hurricaneTick = 0;
+                gameState.skillEffects.push({ type: 'aura', x: origin.x, y: origin.y - 24, color: '#ec4899', radius: 52, life: 2.5, maxLife: 2.5 });
+                showToast(`🌪️ 發動【暴風神射 Lv.${lv}】！狂風連射開始`);
+            } else if (skillId === 'dragon_pulse') {
+                const stage = document.getElementById('battleStage');
+                const w = stage ? stage.clientWidth : 800;
+                gameState.skillEffects.push({ type: 'dragon_wave', x: origin.x + 25, y: origin.y - 16, vx: 950, maxX: w + 80, life: 0.9, maxLife: 0.9 });
+                gameState.monsters.forEach(m => {
+                    if (m.hp > 0) {
+                        damageMonster(m, Math.round(stats.baseAtk * 3.5 * mult), true);
+                        m.x = Math.min(w - 36, m.x + 95);
+                    }
+                });
+            } else if (skillId === 'concentrate') {
+                gameState.mp = Math.min(gameState.maxMp, gameState.mp + Math.round(gameState.maxMp * 0.4));
+                gameState.skillEffects.push({ type: 'shockwave', x: origin.x, y: origin.y - 24, color: '#14b8a6', maxR: 520, life: 0.65, maxLife: 0.65 });
+                spawnExplosionParticles(origin.x, origin.y - 30, '#14b8a6', 20);
+                gameState.monsters.forEach(m => {
+                    if (m.hp > 0) damageMonster(m, Math.round(stats.baseAtk * 2.0 * mult), false);
+                });
+            }
+            return true;
+        }
+
+        function triggerStageBoss() {
+            const st = STAGES[gameState.stageIdx];
+            if (!st || gameState.bossActive) return;
+            gameState.bossActive = true;
+            const btn = document.getElementById('btnBossRush');
+            if (btn) btn.classList.add('hidden');
+            clearMonsters();
+            spawnMonster(st.bossKey, true);
+            showToast(`⚠️ 魔王出現！【第 ${st.num} 關 BOSS】`);
+        }
+
+        function clearMonsters() {
+            gameState.monsters.forEach(m => { if (m.el) m.el.remove(); });
+            gameState.monsters = [];
+        }
+
+        function spawnMonster(mobKey, isBoss = false) {
+            const layer = document.getElementById('monsterLayer');
+            const stage = document.getElementById('battleStage');
+            if (!layer || !stage) return;
+
+            const st = STAGES[gameState.stageIdx];
+            const w = stage.clientWidth || 800;
+            const h = stage.clientHeight || 500;
+            const size = isBoss ? 92 : 54;
+            const maxHp = isBoss ? Math.round(st.mobHp * (st.bossHpMult || 14)) : st.mobHp;
+            const x = w - 45 - Math.random() * 35;
+            const y = h - 54;
+
+            const el = document.createElement('div');
+            el.className = 'absolute flex flex-col items-center transition-transform duration-75';
+            el.style.width = `${size + 18}px`;
+            el.innerHTML = `
+                <div class="w-12 h-1.5 bg-slate-900 border border-slate-600 rounded-full overflow-hidden mb-1">
+                    <div class="mob-hp-fill h-full ${isBoss ? 'bg-amber-400' : 'bg-rose-500'}" style="width:100%;"></div>
+                </div>
+                <img src="${MS_ASSETS.mobs[mobKey] || MS_ASSETS.mobs.snail}" alt="${mobKey}" class="object-contain pixelated animate-mob-hop" style="width:${size}px;height:${size}px;">
+            `;
+            layer.appendChild(el);
+
+            gameState.monsters.push({
+                uid: Math.random().toString(36).slice(2),
+                key: mobKey,
+                isBoss,
+                x, y,
+                size,
+                hp: maxHp,
+                maxHp,
+                atk: isBoss ? Math.round(st.mobAtk * 2.2) : st.mobAtk,
+                speed: isBoss ? 22 : (34 + Math.random() * 14),
+                freezeTimer: 0,
+                atkCd: 1.0,
+                el
+            });
+        }
+
+        function loadStage(idx, resetKills = true) {
+            gameState.stageIdx = Math.max(0, Math.min(STAGES.length - 1, idx));
+            if (resetKills) gameState.stageKills = 0;
+            gameState.bossActive = false;
+            clearMonsters();
+
+            const st = STAGES[gameState.stageIdx];
+            const bg = document.getElementById('mapBgImage');
+            if (bg && MS_ASSETS.maps[st.mapKey]) bg.src = MS_ASSETS.maps[st.mapKey];
+
+            const btn = document.getElementById('btnBossRush');
+            if (btn) btn.classList.add('hidden');
+
+            spawnMonster(st.mobs[0], false);
+        }
+
+        function updateGame(rawDt) {
+            const speedMult = SPEED_STEPS[gameState.speedIdx] || 1;
+            const dt = Math.min(0.08, rawDt) * speedMult;
+            const stage = document.getElementById('battleStage');
+            const w = stage ? stage.clientWidth : 800;
+            const heroOrigin = getHeroOrigin();
+            const stats = getHeroStats();
+            const st = STAGES[gameState.stageIdx];
+
+            if (gameState.focusBuffTimer > 0) gameState.focusBuffTimer = Math.max(0, gameState.focusBuffTimer - dt);
+
+            Object.keys(gameState.skillCooldowns).forEach(k => {
+                if (gameState.skillCooldowns[k] > 0) gameState.skillCooldowns[k] = Math.max(0, gameState.skillCooldowns[k] - dt);
+            });
+
+            gameState.regenTimer += dt;
+            if (gameState.regenTimer >= 1.5) {
+                gameState.regenTimer = 0;
+                gameState.hp = Math.min(gameState.maxHp, gameState.hp + Math.max(2, Math.round(gameState.maxHp * 0.03)));
+                gameState.mp = Math.min(gameState.maxMp, gameState.mp + Math.max(3, Math.round(gameState.maxMp * 0.06)));
+            }
+
+            // 怪物生成
+            const maxOnScreen = gameState.bossActive ? 1 : (st.kind === 'swarm' ? 5 : 3);
+            gameState.spawnTimer += dt;
+            if (gameState.monsters.length < maxOnScreen && !gameState.bossActive && gameState.spawnTimer >= 0.85) {
+                gameState.spawnTimer = 0;
+                const mobKey = st.mobs[Math.floor(Math.random() * st.mobs.length)];
+                spawnMonster(mobKey, false);
+            }
+
+            // 暴風神射持續連射
+            if (gameState.hurricaneTimer > 0) {
+                gameState.hurricaneTimer -= dt;
+                gameState.hurricaneTick += dt;
+                if (gameState.hurricaneTick >= 0.14) {
+                    gameState.hurricaneTick = 0;
+                    const t = getTargetMonster();
+                    if (t) {
+                        triggerHeroShootPose();
+                        const lv = gameState.skillLevels.hurricane || 1;
+                        spawnArrow(t, {
+                            damage: Math.round(stats.baseAtk * (0.95 + lv * 0.05)),
+                            isCrit: Math.random() < stats.critChance,
+                            type: 'strafe',
+                            flatFlight: true,
+                            offsetY: (Math.random() - 0.5) * 14
+                        });
+                    }
+                }
+            }
+
+            // 自動戰鬥 / 普攻循環
+            gameState.attackTimer += dt * stats.atkSpeed;
+            if (gameState.attackTimer >= 0.85) {
+                const target = getTargetMonster();
+                if (target) {
+                    gameState.attackTimer = 0;
+                    let usedSkill = false;
+                    if (gameState.autoBattle) {
+                        for (let i = gameState.hotbar.length - 1; i >= 0; i--) {
+                            const sid = gameState.hotbar[i];
+                            if (sid && castSkill(sid)) {
+                                usedSkill = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (!usedSkill) {
+                        triggerHeroShootPose();
+                        const isBeginner = gameState.jobIdx === 0;
+                        const isCrit = Math.random() < stats.critChance;
+                        spawnArrow(target, {
+                            damage: stats.baseAtk,
+                            isCrit,
+                            type: isBeginner ? 'snail' : 'normal'
+                        });
+                        // 二轉被動：終極之弓追射
+                        const faLv = gameState.skillLevels.final_attack || 0;
+                        if (!isBeginner && faLv > 0 && Math.random() < faLv * 0.02) {
+                            setTimeout(() => {
+                                const t2 = getTargetMonster();
+                                if (t2) spawnArrow(t2, { damage: Math.round(stats.baseAtk * 1.3), isCrit: true, type: 'arrow_blow', flatFlight: true });
+                            }, 90);
+                        }
+                    }
+                }
+            }
+
+            // 更新怪物移動與近戰攻擊
+            for (let i = gameState.monsters.length - 1; i >= 0; i--) {
+                const m = gameState.monsters[i];
+                if (m.hp <= 0) {
+                    gameState.monsters.splice(i, 1);
+                    continue;
+                }
+                if (m.freezeTimer > 0) {
+                    m.freezeTimer -= dt;
+                } else if (m.x > heroOrigin.x + 42) {
+                    m.x -= m.speed * dt;
+                } else {
+                    m.atkCd -= dt;
+                    if (m.atkCd <= 0) {
+                        m.atkCd = 1.25;
+                        if (Math.random() < stats.evadeChance) {
+                            spawnFloatingDamage(heroOrigin.x, heroOrigin.y - 52, 0, false, 'MISS');
+                        } else {
+                            const taken = Math.max(1, Math.round(m.atk * (1 - stats.dmgReduce)));
+                            gameState.hp = Math.max(0, gameState.hp - taken);
+                            spawnFloatingDamage(heroOrigin.x, heroOrigin.y - 52, taken, false);
+                            if (gameState.autoBattle && gameState.hp < gameState.maxHp * 0.45 && gameState.hpPots > 0) {
+                                usePotion('hp');
+                            }
+                            if (gameState.hp <= 0) {
+                                gameState.hp = gameState.maxHp;
+                                gameState.mp = gameState.maxMp;
+                                gameState.stageKills = 0;
+                                showToast('💫 體力耗盡！已於安全地點復活');
+                                loadStage(gameState.stageIdx, true);
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (m.el) {
+                    m.el.style.left = `${m.x - (m.size + 18) / 2}px`;
+                    m.el.style.top = `${m.y - m.size - 10}px`;
+                    m.el.style.filter = m.freezeTimer > 0 ? 'hue-rotate(175deg) brightness(1.3)' : '';
+                }
+            }
+
+            // 更新箭矢 / 蝸牛殼飛行與碰撞
+            for (let i = gameState.arrows.length - 1; i >= 0; i--) {
+                const ar = gameState.arrows[i];
+                ar.trail.push({ x: ar.x, y: ar.y });
+                if (ar.trail.length > 7) ar.trail.shift();
+                ar.x += ar.vx * dt;
+                ar.y += ar.vy * dt;
+                ar.vy += ar.gravity * dt;
+
+                let hit = false;
+                for (const m of gameState.monsters) {
+                    if (m.hp <= 0 || ar.hitUids.has(m.uid)) continue;
+                    if (Math.abs(ar.x - m.x) < m.size * 0.52 && Math.abs(ar.y - (m.y - m.size * 0.45)) < m.size * 0.65) {
+                        ar.hitUids.add(m.uid);
+                        damageMonster(m, ar.damage, ar.isCrit);
+
+                        if (ar.type === 'double_shot' || ar.type === 'strafe' || ar.type === 'arrow_blow') {
+                            gameState.skillEffects.push({
+                                type: 'hit_spark',
+                                x: m.x + (Math.random() - 0.5) * 14,
+                                y: m.y - m.size * 0.45 + (Math.random() - 0.5) * 14,
+                                color: ar.type === 'strafe' ? '#facc15' : '#38bdf8',
+                                life: 0.28,
+                                maxLife: 0.28
+                            });
+                        }
+
+                        if (ar.type === 'bomb' || ar.type === 'inferno') {
+                            const radius = ar.type === 'inferno' ? 165 : 115;
+                            gameState.skillEffects.push({
+                                type: 'shockwave',
+                                x: m.x,
+                                y: m.y - 25,
+                                color: ar.type === 'inferno' ? '#ef4444' : '#f97316',
+                                maxR: radius,
+                                life: 0.45,
+                                maxLife: 0.45
+                            });
+                            spawnExplosionParticles(m.x, m.y - 25, ar.type === 'inferno' ? '#ef4444' : '#f97316', 18);
+                            gameState.monsters.forEach(other => {
+                                if (other !== m && other.hp > 0 && Math.abs(other.x - m.x) < radius) {
+                                    if (ar.type === 'bomb' && Math.random() < 0.45) other.freezeTimer = Math.max(other.freezeTimer, 1.5);
+                                    damageMonster(other, Math.round(ar.damage * 0.65), false);
+                                }
+                            });
+                        } else if (ar.type === 'ice') {
+                            gameState.skillEffects.push({
+                                type: 'shockwave',
+                                x: m.x,
+                                y: m.y - 25,
+                                color: '#38bdf8',
+                                maxR: 130,
+                                life: 0.45,
+                                maxLife: 0.45
+                            });
+                            spawnExplosionParticles(m.x, m.y - 25, '#38bdf8', 16);
+                            gameState.monsters.forEach(other => {
+                                if (other.hp > 0 && Math.abs(other.x - m.x) < 130) {
+                                    other.freezeTimer = 2.5;
+                                    if (other !== m) damageMonster(other, Math.round(ar.damage * 0.55), false);
+                                }
+                            });
+                        }
+
+                        if (!ar.pierce) {
+                            hit = true;
+                            break;
+                        }
+                    }
+                }
+                if (hit || ar.x > w + 60 || ar.y > (stage?.clientHeight || 500) + 40) {
+                    gameState.arrows.splice(i, 1);
+                }
+            }
+
+            // 更新掉落物拾取
+            for (let i = gameState.drops.length - 1; i >= 0; i--) {
+                const d = gameState.drops[i];
+                d.timer -= dt;
+                if (d.timer <= 0) {
+                    gameState.mesos += d.amount;
+                    if (d.el) d.el.remove();
+                    gameState.drops.splice(i, 1);
+                }
+            }
+
+            // 更新技能特效、粒子與傷害跳字
+            for (let i = gameState.skillEffects.length - 1; i >= 0; i--) {
+                const ef = gameState.skillEffects[i];
+                ef.life -= dt;
+                if (ef.type === 'rain_arrow') {
+                    ef.y += ef.vy * dt;
+                    if (ef.y >= ef.groundY) {
+                        spawnExplosionParticles(ef.x, ef.groundY, '#fde047', 4);
+                        ef.life = 0;
+                    }
+                } else if (ef.type === 'dragon_wave') {
+                    ef.x += ef.vx * dt;
+                    if (ef.x > ef.maxX) ef.life = 0;
+                } else if (ef.type === 'aura' && ef.maxLife > 1.0) {
+                    const ho = getHeroOrigin();
+                    ef.x = ho.x;
+                    ef.y = ho.y - 24;
+                }
+                if (ef.life <= 0) gameState.skillEffects.splice(i, 1);
+            }
+
+            for (let i = gameState.particles.length - 1; i >= 0; i--) {
+                const p = gameState.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 320 * dt;
+                p.life -= dt;
+                if (p.life <= 0) gameState.particles.splice(i, 1);
+            }
+
+            for (let i = gameState.floatingTexts.length - 1; i >= 0; i--) {
+                const ft = gameState.floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.vy *= 0.96;
+                ft.life -= dt;
+                if (ft.life <= 0) gameState.floatingTexts.splice(i, 1);
+            }
+        }
+
+        function renderFx() {
+            const canvas = document.getElementById('fxCanvas');
+            const stage = document.getElementById('battleStage');
+            if (!canvas || !stage) return;
+            if (canvas.width !== stage.clientWidth || canvas.height !== stage.clientHeight) {
+                canvas.width = stage.clientWidth;
+                canvas.height = stage.clientHeight;
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 繪製飛行中的箭矢與蝸牛殼
+            for (const ar of gameState.arrows) {
+                if (ar.trail && ar.trail.length > 1 && ar.type !== 'snail') {
+                    ctx.save();
+                    for (let t = 1; t < ar.trail.length; t++) {
+                        const alpha = (t / ar.trail.length) * 0.55;
+                        ctx.strokeStyle = ar.type === 'double_shot' ? `rgba(56, 189, 248, ${alpha})`
+                            : ar.type === 'strafe' ? `rgba(250, 204, 21, ${alpha})`
+                            : ar.type === 'arrow_blow' ? `rgba(147, 197, 253, ${alpha})`
+                            : ar.type === 'inferno' ? `rgba(249, 115, 22, ${alpha})`
+                            : ar.type === 'ice' ? `rgba(125, 211, 252, ${alpha})`
+                            : `rgba(254, 243, 199, ${alpha * 0.6})`;
+                        ctx.lineWidth = (t / ar.trail.length) * (ar.type === 'normal' ? 3 : 6);
+                        ctx.beginPath();
+                        ctx.moveTo(ar.trail[t - 1].x, ar.trail[t - 1].y);
+                        ctx.lineTo(ar.trail[t].x, ar.trail[t].y);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                ctx.save();
+                ctx.translate(ar.x, ar.y);
+                const angle = Math.atan2(ar.vy, ar.vx);
+                if (ar.type === 'snail') {
+                    ctx.rotate(performance.now() * 0.015);
+                    const snailLv = gameState.skillLevels.three_snails || 1;
+                    ctx.fillStyle = snailLv >= 3 ? '#ef4444' : (snailLv === 2 ? '#3b82f6' : '#84cc16');
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else {
+                    ctx.rotate(angle);
+                    if (ar.type === 'bomb') {
+                        ctx.fillStyle = '#1e293b';
+                        ctx.beginPath();
+                        ctx.arc(8, 0, 6.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#facc15';
+                        ctx.beginPath();
+                        ctx.arc(12, -5, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    if (ar.type === 'double_shot' || ar.type === 'strafe' || ar.type === 'arrow_blow') {
+                        ctx.strokeStyle = ar.type === 'strafe' ? 'rgba(253, 224, 71, 0.85)' : 'rgba(56, 189, 248, 0.85)';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(-18, -5);
+                        ctx.lineTo(18, 0);
+                        ctx.lineTo(-18, 5);
+                        ctx.stroke();
+                    }
+                    ctx.strokeStyle = ar.type === 'inferno' ? '#f97316'
+                        : ar.type === 'ice' ? '#38bdf8'
+                        : ar.type === 'double_shot' ? '#7dd3fc'
+                        : ar.type === 'strafe' ? '#fde047'
+                        : ar.type === 'arrow_blow' ? '#bae6fd'
+                        : '#fef3c7';
+                    ctx.lineWidth = ar.type === 'normal' ? 2.5 : 4;
+                    ctx.beginPath();
+                    ctx.moveTo(-15, 0);
+                    ctx.lineTo(15, 0);
+                    ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.moveTo(18, 0);
+                    ctx.lineTo(10, -4.5);
+                    ctx.lineTo(10, 4.5);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // 繪製技能專屬視覺特效
+            for (const ef of gameState.skillEffects) {
+                const progress = 1 - Math.max(0, ef.life / ef.maxLife);
+                ctx.save();
+                if (ef.type === 'muzzle_ring') {
+                    ctx.globalAlpha = 1 - progress;
+                    ctx.strokeStyle = ef.color;
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.ellipse(ef.x + progress * 14, ef.y, 7 + progress * 8, 18 + progress * 16, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else if (ef.type === 'hit_spark') {
+                    ctx.globalAlpha = 1 - progress;
+                    ctx.strokeStyle = ef.color;
+                    ctx.lineWidth = 3;
+                    const r = 10 + progress * 22;
+                    ctx.beginPath();
+                    ctx.moveTo(ef.x - r, ef.y - r);
+                    ctx.lineTo(ef.x + r, ef.y + r);
+                    ctx.moveTo(ef.x + r, ef.y - r);
+                    ctx.lineTo(ef.x - r, ef.y + r);
+                    ctx.stroke();
+                } else if (ef.type === 'shockwave') {
+                    ctx.globalAlpha = (1 - progress) * 0.85;
+                    ctx.strokeStyle = ef.color;
+                    ctx.lineWidth = 5 * (1 - progress) + 1;
+                    ctx.beginPath();
+                    ctx.arc(ef.x, ef.y, 12 + progress * ef.maxR, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else if (ef.type === 'rain_arrow') {
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(ef.x, ef.y - 26);
+                    ctx.lineTo(ef.x, ef.y);
+                    ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.moveTo(ef.x, ef.y + 4);
+                    ctx.lineTo(ef.x - 4, ef.y - 4);
+                    ctx.lineTo(ef.x + 4, ef.y - 4);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (ef.type === 'upward_volley') {
+                    ctx.globalAlpha = 1 - progress;
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 3;
+                    for (let k = -2; k <= 2; k++) {
+                        ctx.beginPath();
+                        ctx.moveTo(ef.x + k * 5, ef.y - progress * 180);
+                        ctx.lineTo(ef.x + k * 8, ef.y - 34 - progress * 180);
+                        ctx.stroke();
+                    }
+                } else if (ef.type === 'slash_wave') {
+                    ctx.globalAlpha = 1 - progress;
+                    ctx.strokeStyle = ef.color;
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.arc(ef.x + progress * 90, ef.y, 38, -Math.PI * 0.4, Math.PI * 0.4);
+                    ctx.stroke();
+                } else if (ef.type === 'dragon_wave') {
+                    const grad = ctx.createLinearGradient(ef.x - 90, ef.y, ef.x + 30, ef.y);
+                    grad.addColorStop(0, 'rgba(99, 102, 241, 0)');
+                    grad.addColorStop(0.6, 'rgba(56, 189, 248, 0.85)');
+                    grad.addColorStop(1, '#ffffff');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.ellipse(ef.x - 30, ef.y, 65, 28, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (ef.type === 'aura') {
+                    ctx.globalAlpha = 0.45 + Math.sin(performance.now() * 0.015) * 0.2;
+                    ctx.strokeStyle = ef.color;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(ef.x, ef.y, ef.radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // 繪製粒子
+            for (const p of gameState.particles) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+                ctx.restore();
+            }
+
+            // 繪製楓之谷傷害跳字
+            for (const ft of gameState.floatingTexts) {
+                const alpha = Math.min(1, (ft.life / ft.maxLife) * 1.4);
+                const popScale = ft.life > ft.maxLife * 0.8 ? 1.25 : 1.0;
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.translate(ft.x, ft.y);
+                ctx.scale(popScale, popScale);
+
+                if (ft.label === 'MISS') {
+                    const mCanvas = MS_ASSETS.damageDigits.miss;
+                    ctx.drawImage(mCanvas, -mCanvas.width / 2, -mCanvas.height / 2);
+                } else if (ft.label) {
+                    ctx.font = '900 16px "Noto Sans TC", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.lineWidth = 3.5;
+                    ctx.strokeStyle = '#000';
+                    ctx.strokeText(ft.label, 0, 0);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillText(ft.label, 0, 0);
+                } else {
+                    const digits = String(ft.value).split('');
+                    const digitW = 19;
+                    const totalW = digits.length * digitW;
+                    digits.forEach((ch, idx) => {
+                        const dCanvas = (ft.isCrit ? MS_ASSETS.damageDigits.crit : MS_ASSETS.damageDigits.normal)[ch];
+                        if (dCanvas) {
+                            const staggerY = (idx % 2 === 1) ? -3 : 2;
+                            ctx.drawImage(dCanvas, -totalW / 2 + idx * digitW - 4, -17 + staggerY);
+                        }
+                    });
+                }
+                ctx.restore();
+            }
+        }
+
+        function updateHud() {
+            const st = STAGES[gameState.stageIdx];
+            const stats = getHeroStats();
+
+            document.getElementById('uiRegionName').textContent = st.region;
+            document.getElementById('uiStageBadge').textContent = `第 ${st.num}/78 關`;
+            document.getElementById('uiStageName').textContent = st.name;
+
+            const progPct = gameState.bossActive ? 100 : Math.min(100, (gameState.stageKills / st.reqKills) * 100);
+            document.getElementById('uiWaveProgress').style.width = `${progPct}%`;
+            document.getElementById('uiWaveText').textContent = gameState.bossActive ? 'BOSS!' : `${gameState.stageKills}/${st.reqKills}`;
+
+            document.getElementById('uiLevel').textContent = gameState.level;
+            document.getElementById('uiJobName').textContent = JOB_TIERS[gameState.jobIdx].name;
+            document.getElementById('heroTagTitle').textContent = JOB_TIERS[gameState.jobIdx].name;
+            document.getElementById('uiAtkPower').textContent = stats.baseAtk.toLocaleString();
+            document.getElementById('uiMesos').textContent = gameState.mesos.toLocaleString();
+
+            document.getElementById('barHp').style.width = `${Math.max(0, Math.min(100, (gameState.hp / gameState.maxHp) * 100))}%`;
+            document.getElementById('textHp').textContent = `HP ${gameState.hp}/${gameState.maxHp}`;
+            document.getElementById('barMp').style.width = `${Math.max(0, Math.min(100, (gameState.mp / gameState.maxMp) * 100))}%`;
+            document.getElementById('textMp').textContent = `MP ${gameState.mp}/${gameState.maxMp}`;
+            const expPct = (gameState.exp / gameState.maxExp) * 100;
+            document.getElementById('barExp').style.width = `${Math.min(100, expPct)}%`;
+            document.getElementById('textExp').textContent = `EXP ${expPct.toFixed(1)}%`;
+
+            document.getElementById('countHpPot').textContent = gameState.hpPots;
+            document.getElementById('countMpPot').textContent = gameState.mpPots;
+
+            const spBadge = document.getElementById('badgeSkillPts');
+            if (spBadge) {
+                spBadge.textContent = gameState.skillPoints;
+                spBadge.classList.toggle('hidden', gameState.skillPoints <= 0);
+            }
+
+            // 更新快捷欄冷卻遮罩
+            HOTBAR_KEYS.forEach((key, idx) => {
+                const slot = document.getElementById(`hotbarSlot_${idx}`);
+                if (!slot) return;
+                const sid = gameState.hotbar[idx];
+                const cdOverlay = slot.querySelector('.cd-overlay');
+                if (sid && cdOverlay) {
+                    const sk = SKILL_DEFS.find(s => s.id === sid);
+                    const rem = gameState.skillCooldowns[sid] || 0;
+                    const pct = sk && sk.cd > 0 ? Math.min(100, (rem / sk.cd) * 100) : 0;
+                    cdOverlay.style.height = `${pct}%`;
+                }
+            });
+        }
+
+        function renderSkillHotbar() {
+            const container = document.getElementById('skillHotbar');
+            if (!container) return;
+            container.innerHTML = '';
+            HOTBAR_KEYS.forEach((key, idx) => {
+                const sid = gameState.hotbar[idx];
+                const sk = sid ? SKILL_DEFS.find(s => s.id === sid) : null;
+                const btn = document.createElement('button');
+                btn.id = `hotbarSlot_${idx}`;
+                btn.className = `ms-slot w-9 h-9 rounded-lg flex items-center justify-center overflow-hidden ${sk ? 'ready' : ''}`;
+                btn.title = sk ? `[${key}] ${sk.name}` : `空快捷槽 [${key}]`;
+                btn.onclick = () => { if (sid) castSkill(sid); };
+                btn.innerHTML = `
+                    <span class="absolute top-0.5 left-1 z-20 text-[9px] font-black text-amber-300 text-outline-sm">${key}</span>
+                    ${sk ? `<img id="hbImg_${idx}" src="${MS_ASSETS.icons[sk.id]}" class="w-6 h-6 pixelated">` : '<span class="text-[10px] text-slate-500 font-bold">-</span>'}
+                    <div class="cd-overlay absolute inset-x-0 bottom-0 bg-slate-950/75 pointer-events-none" style="height:0%;"></div>
+                `;
+                container.appendChild(btn);
+                if (sk) {
+                    bindSmartImageLoader(document.getElementById(`hbImg_${idx}`), getOfficialSkillCandidates(sk.id), MS_ASSETS.icons[sk.id]);
+                }
+            });
+        }
+
+        function usePotion(type) {
+            if (type === 'hp' && gameState.hpPots > 0 && gameState.hp < gameState.maxHp) {
+                gameState.hpPots--;
+                gameState.hp = Math.min(gameState.maxHp, gameState.hp + Math.round(gameState.maxHp * 0.5) + 80);
+            } else if (type === 'mp' && gameState.mpPots > 0 && gameState.mp < gameState.maxMp) {
+                gameState.mpPots--;
+                gameState.mp = Math.min(gameState.maxMp, gameState.mp + Math.round(gameState.maxMp * 0.5) + 50);
+            }
+        }
+
+        function toggleAutoMode() {
+            gameState.autoBattle = !gameState.autoBattle;
+            const btn = document.getElementById('btnAutoBattle');
+            if (btn) {
+                btn.textContent = `🤖 掛機: ${gameState.autoBattle ? '開' : '關'}`;
+                btn.className = `px-2 py-0.5 rounded-lg text-[11px] font-bold border shadow active:scale-95 ${gameState.autoBattle ? 'border-emerald-400 bg-emerald-600/90 text-white' : 'border-slate-500 bg-slate-700/90 text-slate-300'}`;
+            }
+        }
+
+        function cycleGameSpeed() {
+            gameState.speedIdx = (gameState.speedIdx + 1) % SPEED_STEPS.length;
+            const btn = document.getElementById('btnGameSpeed');
+            if (btn) btn.textContent = `⏩ ${SPEED_STEPS[gameState.speedIdx]}x`;
+        }
+
+        let currentModalType = null;
+        let selectedSkillJobTab = 0;
+
+        function openModal(type) {
+            currentModalType = type;
+            const overlay = document.getElementById('modalOverlay');
+            const title = document.getElementById('modalTitle');
+            if (!overlay || !title) return;
+            overlay.classList.remove('hidden');
+
+            if (type === 'skills') {
+                selectedSkillJobTab = Math.min(4, gameState.jobIdx);
+                title.textContent = '📖 職業技能書與轉職殿堂';
+                renderSkillModal();
+            } else if (type === 'shop') {
+                title.textContent = '🏪 楓之谷裝備武器店 & 卷軸強化';
+                renderShopModal();
+            } else if (type === 'map') {
+                gameState.mapPage = STAGES[gameState.stageIdx].page;
+                title.textContent = '🗺️ 獵人故事世界地圖 (共 18 頁 / 78 關)';
+                renderMapModal();
+            }
+        }
+
+        function closeModal() {
+            currentModalType = null;
+            const overlay = document.getElementById('modalOverlay');
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        function selectSkillJobTab(jobIdx) {
+            selectedSkillJobTab = jobIdx;
+            renderSkillModal();
+        }
+
+        function upgradeSkill(skillId) {
+            const sk = SKILL_DEFS.find(s => s.id === skillId);
+            if (!sk || gameState.skillPoints <= 0) return;
+            const cur = gameState.skillLevels[skillId] || 0;
+            if (cur >= sk.maxLv) return;
+            gameState.skillPoints--;
+            gameState.skillLevels[skillId] = cur + 1;
+            if (sk.type === 'active' && !gameState.hotbar.includes(skillId)) {
+                const emptyIdx = gameState.hotbar.indexOf(null);
+                if (emptyIdx !== -1) gameState.hotbar[emptyIdx] = skillId;
+            }
+            recalcVitals(false);
+            renderSkillHotbar();
+            renderSkillModal();
+            saveGameProgress(true);
+        }
+
+        function assignSkillToHotbar(skillId, slotValue) {
+            for (let i = 0; i < gameState.hotbar.length; i++) {
+                if (gameState.hotbar[i] === skillId) gameState.hotbar[i] = null;
+            }
+            if (slotValue !== '') {
+                const idx = parseInt(slotValue, 10);
+                if (!isNaN(idx) && idx >= 0 && idx < gameState.hotbar.length) {
+                    gameState.hotbar[idx] = skillId;
+                }
+            }
+            renderSkillHotbar();
+            renderSkillModal();
+            saveGameProgress(true);
+        }
+
+        function getSkillResetCost() {
+            let invested = 0;
+            Object.entries(gameState.skillLevels).forEach(([id, lv]) => {
+                invested += id === 'three_snails' ? Math.max(0, lv - 1) : lv;
+            });
+            return invested <= 0 ? 0 : Math.max(200, invested * 150 + gameState.jobIdx * 800);
+        }
+
+        function resetAllSkills() {
+            const cost = getSkillResetCost();
+            if (cost <= 0 || gameState.mesos < cost) {
+                showToast('⚠️ 楓幣不足或尚未分配任何技能點數！');
+                return;
+            }
+            let refunded = 0;
+            Object.entries(gameState.skillLevels).forEach(([id, lv]) => {
+                if (id === 'three_snails') {
+                    refunded += Math.max(0, lv - 1);
+                    gameState.skillLevels[id] = 1;
+                } else {
+                    refunded += lv;
+                    delete gameState.skillLevels[id];
+                }
+            });
+            gameState.mesos -= cost;
+            gameState.skillPoints += refunded;
+            gameState.hotbar = ['three_snails', null, null, null, null, null];
+            recalcVitals(false);
+            renderSkillHotbar();
+            renderSkillModal();
+            showToast(`🔄 技能點數已重製！返還 ${refunded} 點 SP`);
+            saveGameProgress(true);
+        }
+
+        function toggleAutoJobAdvance(checked) {
+            gameState.autoAdvanceJob = checked;
+            if (checked) checkAutoJobAdvance();
+            renderSkillModal();
+            saveGameProgress(true);
+        }
+
+        function renderSkillModal() {
+            const body = document.getElementById('modalBody');
+            if (!body) return;
+            const nextJob = JOB_TIERS[gameState.jobIdx + 1];
+            const canAdvance = nextJob && gameState.level >= nextJob.reqLv;
+            const resetCost = getSkillResetCost();
+
+            const tabsHtml = [0, 1, 2, 3, 4].map(j => {
+                const locked = gameState.jobIdx < j;
+                const active = selectedSkillJobTab === j;
+                return `<button onclick="selectSkillJobTab(${j})" class="px-2.5 py-1 rounded-lg text-xs font-black border ${active ? 'bg-blue-600 text-white border-blue-900' : (locked ? 'bg-slate-200 text-slate-400 border-slate-300' : 'bg-white text-slate-800 border-slate-400')}">${JOB_TIERS[j].name}${locked ? ' 🔒' : ''}</button>`;
+            }).join('');
+
+            const skills = SKILL_DEFS.filter(s => s.jobReq === selectedSkillJobTab);
+            const skillsHtml = skills.map(sk => {
+                const lv = gameState.skillLevels[sk.id] || 0;
+                const unlockedJob = gameState.jobIdx >= sk.jobReq;
+                const canUp = unlockedJob && gameState.skillPoints > 0 && lv < sk.maxLv;
+                const curSlotIdx = gameState.hotbar.indexOf(sk.id);
+
+                const slotSelect = (sk.type === 'active' && lv > 0) ? `
+                    <select onchange="assignSkillToHotbar('${sk.id}', this.value)" class="px-1.5 py-1 rounded border border-slate-400 bg-white text-[11px] font-black text-slate-800">
+                        <option value="" ${curSlotIdx === -1 ? 'selected' : ''}>未設快捷</option>
+                        ${HOTBAR_KEYS.map((k, idx) => `<option value="${idx}" ${curSlotIdx === idx ? 'selected' : ''}>[${k}] 鍵</option>`).join('')}
+                    </select>
+                ` : '';
+
+                return `
+                    <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-white border border-slate-300 shadow-xs ${!unlockedJob ? 'opacity-55' : ''}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img id="skModalIcon_${sk.id}" src="${MS_ASSETS.icons[sk.id]}" class="w-10 h-10 rounded-lg border-2 border-slate-700 pixelated shrink-0">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-black text-xs sm:text-sm text-slate-900">${sk.name}</span>
+                                    <span class="px-1.5 py-0.2 rounded text-[10px] font-black ${sk.type === 'active' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">${sk.type === 'active' ? '主動' : '被動'}</span>
+                                    <span class="text-xs font-black text-blue-700">Lv.${lv}/${sk.maxLv}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 leading-snug mt-0.5">${sk.desc}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${slotSelect}
+                            <button onclick="upgradeSkill('${sk.id}')" ${canUp ? '' : 'disabled'} class="px-2.5 py-1.5 rounded-lg text-xs font-black border ${canUp ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-800 shadow' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
+                                +1 SP
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            body.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-300">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs sm:text-sm font-black text-amber-900">可用技能點 (SP): <span class="text-base text-rose-600">${gameState.skillPoints}</span></span>
+                        <label class="flex items-center gap-1 text-xs font-bold text-slate-700 cursor-pointer">
+                            <input type="checkbox" ${gameState.autoAdvanceJob ? 'checked' : ''} onchange="toggleAutoJobAdvance(this.checked)" class="rounded">
+                            <span>自動轉職</span>
+                        </label>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        ${nextJob ? `<button onclick="manualJobAdvance()" ${canAdvance ? '' : 'disabled'} class="px-2.5 py-1 rounded-lg text-xs font-black border ${canAdvance ? 'bg-emerald-600 text-white border-emerald-900 animate-pulse' : 'bg-slate-200 text-slate-500 border-slate-300'}">${canAdvance ? `✨ 轉職：${nextJob.name}` : `下階轉職需 Lv.${nextJob.reqLv}`}</button>` : '<span class="text-xs font-black text-purple-700">已達最高轉職</span>'}
+                        <button onclick="resetAllSkills()" ${resetCost > 0 && gameState.mesos >= resetCost ? '' : 'disabled'} class="px-2.5 py-1 rounded-lg text-xs font-black border ${resetCost > 0 && gameState.mesos >= resetCost ? 'bg-rose-600 text-white border-rose-900' : 'bg-slate-200 text-slate-400 border-slate-300'}">
+                            🔄 重製技能 (${resetCost.toLocaleString()})
+                        </button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">${tabsHtml}</div>
+                <div class="space-y-2">${skillsHtml}</div>
+            `;
+
+            skills.forEach(sk => {
+                bindSmartImageLoader(document.getElementById(`skModalIcon_${sk.id}`), getOfficialSkillCandidates(sk.id), MS_ASSETS.icons[sk.id]);
+            });
+        }
+
+        function buyOrEquipItem(equipId) {
+            const def = EQUIP_DEFS.find(e => e.id === equipId);
+            if (!def) return;
+            if (gameState.level < def.reqLv) {
+                showToast(`⚠️ 等級不足！需要 Lv.${def.reqLv}`);
+                return;
+            }
+            if (!gameState.ownedEquips[equipId]) {
+                if (gameState.mesos < def.cost) {
+                    showToast('⚠️ 楓幣不足！');
+                    return;
+                }
+                gameState.mesos -= def.cost;
+                gameState.ownedEquips[equipId] = { used: 0, success: 0 };
+                showToast(`🛒 已購買【${def.name}】！`);
+            }
+            if (def.slot === 'weapon') gameState.equippedWeapon = equipId;
+            else gameState.equippedArmor = equipId;
+            recalcVitals(false);
+            renderShopModal();
+            saveGameProgress(true);
+        }
+
+        function scrollEquipItem(equipId) {
+            const def = EQUIP_DEFS.find(e => e.id === equipId);
+            const state = gameState.ownedEquips[equipId];
+            if (!def || !state) return;
+            if (state.used >= def.maxScrolls) return;
+            const scrollCost = Math.round(def.cost * 0.25 + def.reqLv * 12);
+            if (gameState.mesos < scrollCost) {
+                showToast('⚠️ 楓幣不足以購買 60% 卷軸！');
+                return;
+            }
+            gameState.mesos -= scrollCost;
+            state.used++;
+            if (Math.random() < 0.60) {
+                state.success++;
+                showToast(`✨ 卷軸發出耀眼光芒！【${def.name}】強化成功 (+${state.success})`);
+            } else {
+                showToast(`💨 卷軸閃耀了一下，但沒有任何變化... (剩餘 ${def.maxScrolls - state.used} 次)`);
+            }
+            recalcVitals(false);
+            renderShopModal();
+            saveGameProgress(true);
+        }
+
+        function getResetScrollCost(def) {
+            return Math.round(def.cost * 0.85 + def.reqLv * 25);
+        }
+
+        function resetEquipScroll(equipId) {
+            const def = EQUIP_DEFS.find(e => e.id === equipId);
+            const state = gameState.ownedEquips[equipId];
+            if (!def || !state || state.used <= 0) return;
+            const cost = getResetScrollCost(def);
+            if (gameState.mesos < cost) {
+                showToast('⚠️ 楓幣不足以重製強化次數！');
+                return;
+            }
+            gameState.mesos -= cost;
+            state.used = 0;
+            state.success = 0;
+            recalcVitals(false);
+            renderShopModal();
+            showToast(`🔄 已重製【${def.name}】的強化次數 (0/${def.maxScrolls})！`);
+            saveGameProgress(true);
+        }
+
+        function buyPotionPack(type, count, cost) {
+            if (gameState.mesos < cost) {
+                showToast('⚠️ 楓幣不足！');
+                return;
+            }
+            gameState.mesos -= cost;
+            if (type === 'hp') gameState.hpPots += count;
+            else gameState.mpPots += count;
+            renderShopModal();
+            saveGameProgress(true);
+        }
+
+        function renderShopModal() {
+            const body = document.getElementById('modalBody');
+            if (!body) return;
+
+            const renderEquipCard = (def) => {
+                const owned = gameState.ownedEquips[def.id];
+                const isEquipped = gameState.equippedWeapon === def.id || gameState.equippedArmor === def.id;
+                const meetsLv = gameState.level >= def.reqLv;
+                const scrollCost = Math.round(def.cost * 0.25 + def.reqLv * 12);
+                const resetCost = getResetScrollCost(def);
+
+                let statText = def.slot === 'weapon'
+                    ? `攻擊力 +${def.baseAtk + (owned ? owned.success * 5 : 0)} ${owned && owned.success > 0 ? `(+${owned.success * 5})` : ''}`
+                    : `最大 HP +${def.baseHp + (owned ? owned.success * 50 : 0)} ${owned && owned.success > 0 ? `(+${owned.success * 50})` : ''}`;
+
+                return `
+                    <div class="p-2.5 rounded-xl bg-white border ${isEquipped ? 'border-amber-500 ring-2 ring-amber-300' : 'border-slate-300'} flex flex-col justify-between gap-2">
+                        <div class="flex items-start gap-2.5">
+                            <div class="w-11 h-11 rounded-xl bg-slate-100 border-2 ${isEquipped ? 'border-amber-500' : 'border-slate-300'} flex items-center justify-center shrink-0 p-1 shadow-inner">
+                                <img id="eqShopIcon_${def.id}" src="${MS_ASSETS.icons[def.id]}" alt="${def.name}" class="w-8 h-8 object-contain pixelated">
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-1.5 py-0.2 rounded text-[10px] font-black ${def.slot === 'weapon' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">${def.slot === 'weapon' ? '武器' : '防具'}</span>
+                                    <span class="font-black text-xs sm:text-sm text-slate-900">${def.name}${owned && owned.success > 0 ? ` (+${owned.success})` : ''}</span>
+                                    <span class="text-[11px] font-bold ${meetsLv ? 'text-slate-500' : 'text-rose-600'}">Lv.${def.reqLv}</span>
+                                    ${isEquipped ? '<span class="px-1.5 py-0.2 rounded bg-amber-500 text-white text-[10px] font-black">裝備中</span>' : ''}
+                                </div>
+                                <div class="text-xs font-bold text-blue-700 mt-0.5">${statText}</div>
+                                <div class="text-[11px] text-slate-500">${def.desc} ${owned ? `· 捲軸: ${def.maxScrolls - owned.used}/${def.maxScrolls}` : ''}</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
+                            ${!owned ? `
+                                <button onclick="buyOrEquipItem('${def.id}')" ${meetsLv && gameState.mesos >= def.cost ? '' : 'disabled'} class="px-2.5 py-1 rounded-lg text-xs font-black border ${meetsLv && gameState.mesos >= def.cost ? 'bg-blue-600 text-white border-blue-900' : 'bg-slate-200 text-slate-400 border-slate-300'}">
+                                    購買 (${def.cost.toLocaleString()})
+                                </button>
+                            ` : `
+                                ${!isEquipped ? `<button onclick="buyOrEquipItem('${def.id}')" class="px-2 py-1 rounded-lg text-xs font-black bg-emerald-600 text-white border border-emerald-900">穿戴</button>` : ''}
+                                <button onclick="scrollEquipItem('${def.id}')" ${owned.used < def.maxScrolls && gameState.mesos >= scrollCost ? '' : 'disabled'} class="px-2 py-1 rounded-lg text-xs font-black border ${owned.used < def.maxScrolls && gameState.mesos >= scrollCost ? 'bg-amber-500 text-slate-950 border-amber-800' : 'bg-slate-200 text-slate-400 border-slate-300'}">
+                                    📜 60%強化 (${scrollCost.toLocaleString()})
+                                </button>
+                                ${owned.used > 0 ? `
+                                    <button onclick="resetEquipScroll('${def.id}')" ${gameState.mesos >= resetCost ? '' : 'disabled'} class="px-2 py-1 rounded-lg text-xs font-black border ${gameState.mesos >= resetCost ? 'bg-rose-600 text-white border-rose-900' : 'bg-slate-200 text-slate-400 border-slate-300'}">
+                                        🔄 重製 (${resetCost.toLocaleString()})
+                                    </button>
+                                ` : ''}
+                            `}
+                        </div>
+                    </div>
+                `;
+            };
+
+            const weaponsHtml = EQUIP_DEFS.filter(e => e.slot === 'weapon').map(renderEquipCard).join('');
+            const armorsHtml = EQUIP_DEFS.filter(e => e.slot === 'armor').map(renderEquipCard).join('');
+
+            body.innerHTML = `
+                <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-300 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-black text-sky-900">🧪 補給藥水 (紅水:${gameState.hpPots} / 藍水:${gameState.mpPots})</span>
+                    <div class="flex gap-1.5">
+                        <button onclick="buyPotionPack('hp', 10, 120)" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-black border border-rose-900">+10 紅水 (120楓幣)</button>
+                        <button onclick="buyPotionPack('mp', 10, 120)" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-black border border-blue-900">+10 藍水 (120楓幣)</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                    <div class="space-y-2">
+                        <div class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-black tracking-wide shadow-xs">🏹 弓箭武器區 (上限 7 次強化)</div>
+                        ${weaponsHtml}
+                    </div>
+                    <div class="space-y-2">
+                        <div class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-black tracking-wide shadow-xs">🛡️ 弓手防具區 (上限 10 次強化)</div>
+                        ${armorsHtml}
+                    </div>
+                </div>
+            `;
+
+            EQUIP_DEFS.forEach(def => {
+                bindSmartImageLoader(
+                    document.getElementById(`eqShopIcon_${def.id}`),
+                    getOfficialEquipIconCandidates(def.itemId),
+                    MS_ASSETS.icons[def.id]
+                );
+            });
+        }
+
+        function selectMapPage(page) {
+            gameState.mapPage = Math.max(1, Math.min(18, page));
+            renderMapModal();
+        }
+
+        function teleportToStage(idx) {
+            if (idx > gameState.maxUnlockedStage) return;
+            loadStage(idx, true);
+            closeModal();
+            showToast(`🗺️ 已傳送至【第 ${STAGES[idx].num} 關 · ${STAGES[idx].name}】`);
+            saveGameProgress(true);
+        }
+
+        function renderMapModal() {
+            const body = document.getElementById('modalBody');
+            if (!body) return;
+            const currentPage = gameState.mapPage || 1;
+            const totalPages = Math.ceil(STAGES.length / 5);
+
+            let pageBtns = '';
+            for (let p = 1; p <= totalPages; p++) {
+                const isCur = p === currentPage;
+                const isHiddenPage = p >= 17;
+                pageBtns += `<button onclick="selectMapPage(${p})" class="px-2 py-1 rounded text-xs font-black border ${isCur ? 'bg-blue-600 text-white border-blue-900' : (isHiddenPage ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-white text-slate-700 border-slate-300')}">第${p}頁${isHiddenPage ? '★' : ''}</button>`;
+            }
+
+            const pageStages = STAGES.filter(s => s.page === currentPage);
+            const listHtml = pageStages.map((st) => {
+                const idx = st.num - 1;
+                const unlocked = idx <= gameState.maxUnlockedStage;
+                const isHere = idx === gameState.stageIdx;
+                const kindBadge = st.kind === 'boss'
+                    ? '<span class="px-1.5 py-0.2 rounded bg-blue-600 text-white text-[10px] font-black">BOSS 魔王</span>'
+                    : (st.kind === 'swarm'
+                        ? '<span class="px-1.5 py-0.2 rounded bg-rose-600 text-white text-[10px] font-black">暴走潮</span>'
+                        : '<span class="px-1.5 py-0.2 rounded bg-slate-700 text-white text-[10px] font-black">一般關</span>');
+
+                return `
+                    <div class="p-2.5 rounded-xl bg-white border ${isHere ? 'border-amber-500 ring-2 ring-amber-300' : 'border-slate-300'} flex items-center justify-between gap-2 ${!unlocked ? 'opacity-50' : ''}">
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="font-black text-xs sm:text-sm text-slate-900">第 ${st.num} 關 · ${st.name}</span>
+                                ${kindBadge}
+                                ${isHere ? '<span class="px-1.5 py-0.2 rounded bg-amber-500 text-white text-[10px] font-black">目前位置</span>' : ''}
+                            </div>
+                            <div class="text-[11px] text-slate-600 mt-0.5">地區：${st.region} · 怪物 HP: ${st.mobHp.toLocaleString()} · 楓幣: +${st.mobMeso.toLocaleString()}</div>
+                        </div>
+                        <button onclick="teleportToStage(${idx})" ${unlocked ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg text-xs font-black border shrink-0 ${unlocked ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-900' : 'bg-slate-200 text-slate-400 border-slate-300'}">
+                            ${unlocked ? '傳送挑戰' : '未解鎖 🔒'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            body.innerHTML = `
+                <div class="flex items-center justify-between text-xs font-bold text-slate-600 bg-slate-100 px-3 py-2 rounded-xl border border-slate-300">
+                    <span>已解鎖進度：第 ${gameState.maxUnlockedStage + 1} / 78 關</span>
+                    <span>第 17~18 頁★ 為隱藏最終試煉</span>
+                </div>
+                <div class="flex flex-wrap gap-1">${pageBtns}</div>
+                <div class="space-y-2">${listHtml}</div>
+            `;
+        }
+
+        function buildSavePayload() {
+            return {
+                version: 1,
+                savedAt: new Date().toISOString(),
+                level: gameState.level,
+                exp: gameState.exp,
+                maxExp: gameState.maxExp,
+                hp: gameState.hp,
+                mp: gameState.mp,
+                mesos: gameState.mesos,
+                skillPoints: gameState.skillPoints,
+                jobIdx: gameState.jobIdx,
+                autoAdvanceJob: gameState.autoAdvanceJob,
+                autoBattle: gameState.autoBattle,
+                speedIdx: gameState.speedIdx,
+                stageIdx: gameState.stageIdx,
+                maxUnlockedStage: gameState.maxUnlockedStage,
+                stageKills: gameState.stageKills,
+                hpPots: gameState.hpPots,
+                mpPots: gameState.mpPots,
+                skillLevels: gameState.skillLevels,
+                hotbar: gameState.hotbar,
+                ownedEquips: gameState.ownedEquips,
+                equippedWeapon: gameState.equippedWeapon,
+                equippedArmor: gameState.equippedArmor
+            };
+        }
+
+        function saveGameProgress(silent = true) {
+            try {
+                const payload = buildSavePayload();
+                localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(payload));
+                if (!silent) showToast('💾 遊戲進度已儲存！');
+            } catch (e) {}
+        }
+
+        function applyLoadedSaveData(data) {
+            if (!data || typeof data !== 'object' || typeof data.level !== 'number') return false;
+            gameState.level = Math.max(1, data.level);
+            gameState.exp = Math.max(0, data.exp || 0);
+            gameState.maxExp = Math.max(50, data.maxExp || 50);
+            gameState.mesos = Math.max(0, data.mesos || 0);
+            gameState.skillPoints = Math.max(0, data.skillPoints || 0);
+            gameState.jobIdx = Math.max(0, Math.min(JOB_TIERS.length - 1, data.jobIdx || 0));
+            gameState.autoAdvanceJob = data.autoAdvanceJob !== undefined ? !!data.autoAdvanceJob : true;
+            gameState.autoBattle = data.autoBattle !== undefined ? !!data.autoBattle : true;
+            gameState.speedIdx = Math.max(0, Math.min(SPEED_STEPS.length - 1, data.speedIdx || 0));
+            gameState.stageIdx = Math.max(0, Math.min(STAGES.length - 1, data.stageIdx || 0));
+            gameState.maxUnlockedStage = Math.max(gameState.stageIdx, Math.min(STAGES.length - 1, data.maxUnlockedStage || 0));
+            gameState.stageKills = Math.max(0, data.stageKills || 0);
+            gameState.hpPots = Math.max(0, data.hpPots ?? 5);
+            gameState.mpPots = Math.max(0, data.mpPots ?? 5);
+            gameState.skillLevels = (data.skillLevels && typeof data.skillLevels === 'object') ? { three_snails: 1, ...data.skillLevels } : { three_snails: 1 };
+            gameState.hotbar = Array.isArray(data.hotbar) && data.hotbar.length === 6 ? [...data.hotbar] : ['three_snails', null, null, null, null, null];
+            gameState.ownedEquips = (data.ownedEquips && typeof data.ownedEquips === 'object') ? data.ownedEquips : {};
+            gameState.equippedWeapon = data.equippedWeapon || null;
+            gameState.equippedArmor = data.equippedArmor || null;
+
+            recalcVitals(false);
+            if (typeof data.hp === 'number') gameState.hp = Math.min(gameState.maxHp, Math.max(1, data.hp));
+            if (typeof data.mp === 'number') gameState.mp = Math.min(gameState.maxMp, Math.max(0, data.mp));
+
+            updateHeroSprite(false);
+            renderSkillHotbar();
+            const speedBtn = document.getElementById('btnGameSpeed');
+            if (speedBtn) speedBtn.textContent = `⏩ ${SPEED_STEPS[gameState.speedIdx]}x`;
+            const autoBtn = document.getElementById('btnAutoBattle');
+            if (autoBtn) autoBtn.textContent = `🤖 掛機: ${gameState.autoBattle ? '開' : '關'}`;
+            loadStage(gameState.stageIdx, false);
+            return true;
+        }
+
+        function exportSaveFile() {
+            const jsonStr = JSON.stringify(buildSavePayload(), null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hunter_story_lv${gameState.level}_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📥 已下載進度存檔 (.json)！');
+        }
+
+        function importSaveFile(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (applyLoadedSaveData(parsed)) {
+                        saveGameProgress(true);
+                        closeModal();
+                        startGameFromIntro();
+                        showToast('✅ 進度檔讀取成功！');
+                    } else {
+                        showToast('⚠️ 存檔格式無效！');
+                    }
+                } catch (err) {
+                    showToast('⚠️ 無法解析此進度檔！');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function copySaveCode() {
+            const ta = document.getElementById('saveCodeBox');
+            if (!ta) return;
+            ta.select();
+            document.execCommand('copy');
+            showToast('📋 存檔代碼已複製到剪貼簿！');
+        }
+
+        function loadSaveFromCode() {
+            const ta = document.getElementById('saveCodeBox');
+            if (!ta || !ta.value.trim()) return;
+            try {
+                const parsed = JSON.parse(ta.value.trim());
+                if (applyLoadedSaveData(parsed)) {
+                    saveGameProgress(true);
+                    closeModal();
+                    startGameFromIntro();
+                    showToast('✅ 存檔代碼載入成功！');
+                } else {
+                    showToast('⚠️ 存檔代碼格式錯誤！');
+                }
+            } catch (e) {
+                showToast('⚠️ 存檔代碼解析失敗！');
+            }
+        }
+
+        function clearAutoSaveAndReset() {
+            localStorage.removeItem(SAVE_STORAGE_KEY);
+            location.reload();
+        }
+
+        function openSaveModal() {
+            currentModalType = 'save';
+            const overlay = document.getElementById('modalOverlay');
+            const title = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+            if (!overlay || !title || !body) return;
+            overlay.classList.remove('hidden');
+            title.textContent = '💾 進度存檔與讀取系統';
+            const codeStr = JSON.stringify(buildSavePayload());
+
+            body.innerHTML = `
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 space-y-1">
+                    <div class="font-black">✅ 自動存檔運作中</div>
+                    <div>目前進度：Lv.${gameState.level} ${JOB_TIERS[gameState.jobIdx].name} · 第 ${gameState.stageIdx + 1}/78 關 · ${gameState.mesos.toLocaleString()} 楓幣</div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button onclick="exportSaveFile()" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs border border-blue-900 shadow">
+                        📥 下載進度檔 (.json)
+                    </button>
+                    <label class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs border border-amber-800 shadow text-center cursor-pointer">
+                        📂 選擇進度檔讀取 (.json)
+                        <input type="file" accept=".json" onchange="importSaveFile(event)" class="hidden">
+                    </label>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-slate-700">純文字存檔代碼 (可貼上還原)：</span>
+                        <button onclick="copySaveCode()" class="px-2 py-0.5 rounded bg-slate-700 text-white text-[11px] font-bold">📋 複製代碼</button>
+                    </div>
+                    <textarea id="saveCodeBox" rows="4" class="w-full p-2 rounded-xl border border-slate-400 bg-white text-[11px] font-mono text-slate-800">${codeStr}</textarea>
+                    <div class="flex justify-between items-center gap-2 pt-1">
+                        <button onclick="clearAutoSaveAndReset()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-black border border-rose-900">
+                            🗑️ 清除存檔並重新開始
+                        </button>
+                        <button onclick="loadSaveFromCode()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-black border border-emerald-900">
+                            ✅ 套用貼上的存檔代碼
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function initIntroScreen() {
+            const bg = document.getElementById('introBgImg');
+            const hero = document.getElementById('introHeroSprite');
+            const m1 = document.getElementById('introMob1');
+            const m2 = document.getElementById('introMob2');
+            const boss = document.getElementById('introBoss');
+            bindSmartImageLoader(bg, [
+                'https://maplestory.io/api/GMS/83/map/100000000/render',
+                'https://maplestory.io/api/GMS/255/map/100000000/render'
+            ], MS_ASSETS.maps.henesys);
+            bindSmartImageLoader(hero, [
+                'https://maplestory.io/api/GMS/83/character/center/2000/20000:0,30000:0,1002140:0,1040036:0,1060026:0,1072005:0,1452002:0/stand1/0',
+                'https://maplestory.io/api/GMS/255/character/center/2000/20000:0,30000:0,1002140:0,1040036:0,1060026:0,1072005:0,1452002:0/stand1/0'
+            ], MS_ASSETS.hero.idle_1);
+            bindSmartImageLoader(m1, [
+                'https://maplestory.io/api/GMS/83/mob/210100/render/move',
+                'https://maplestory.io/api/GMS/255/mob/210100/render/move'
+            ], MS_ASSETS.mobs.slime);
+            bindSmartImageLoader(m2, [
+                'https://maplestory.io/api/GMS/83/mob/1210102/render/move',
+                'https://maplestory.io/api/GMS/255/mob/1210102/render/move'
+            ], MS_ASSETS.mobs.orange_mushroom);
+            bindSmartImageLoader(boss, [
+                'https://maplestory.io/api/GMS/83/mob/6130101/render/move',
+                'https://maplestory.io/api/GMS/255/mob/6130101/render/move'
+            ], MS_ASSETS.mobs.mushmom);
+
+            const leavesLayer = document.getElementById('introLeavesLayer');
+            if (leavesLayer) {
+                leavesLayer.innerHTML = '';
+                for (let i = 0; i < 16; i++) {
+                    const leaf = document.createElement('span');
+                    leaf.textContent = i % 3 === 0 ? '🍁' : '🍂';
+                    leaf.className = 'absolute text-lg sm:text-xl select-none';
+                    leaf.style.left = `${Math.random() * 100}%`;
+                    leaf.style.top = '-28px';
+                    leaf.style.animation = `floatLeaf ${5 + Math.random() * 5}s linear ${Math.random() * 4}s infinite`;
+                    leavesLayer.appendChild(leaf);
+                }
+            }
+
+            try {
+                const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (applyLoadedSaveData(parsed)) {
+                        const sum = document.getElementById('introSaveSummary');
+                        const btnTxt = document.getElementById('introStartBtnText');
+                        if (sum) {
+                            sum.classList.remove('hidden');
+                            sum.textContent = `📌 偵測到自動存檔：Lv.${gameState.level} ${JOB_TIERS[gameState.jobIdx].name} · 第 ${gameState.stageIdx + 1}/78 關 · ${gameState.mesos.toLocaleString()} 楓幣`;
+                        }
+                        if (btnTxt) btnTxt.textContent = '▶ 繼續冒險 (CONTINUE)';
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function startGameFromIntro() {
+            const intro = document.getElementById('introOverlay');
+            if (intro) {
+                intro.style.opacity = '0';
+                setTimeout(() => intro.classList.add('hidden'), 450);
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            const k = e.key.toUpperCase();
+            const slotIdx = HOTBAR_KEYS.indexOf(k);
+            if (slotIdx !== -1 && gameState.hotbar[slotIdx]) {
+                castSkill(gameState.hotbar[slotIdx]);
+            } else if (e.key === '1') {
+                usePotion('hp');
+            } else if (e.key === '2') {
+                usePotion('mp');
+            }
+        });
+
+        let lastFrameTime = performance.now();
+        function mainLoop(now) {
+            const dt = (now - lastFrameTime) / 1000;
+            lastFrameTime = now;
+            updateGame(dt);
+            renderFx();
+            updateHud();
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.onload = function () {
+            initFallbackSprites();
+            recalcVitals(true);
+            updateHeroSprite(false);
+            renderSkillHotbar();
+            loadStage(0, true);
+            initIntroScreen();
+            loadOfficialCoreAssets();
+            setInterval(() => saveGameProgress(true), 4000);
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>
