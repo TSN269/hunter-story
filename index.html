@@ -145,7 +145,7 @@
         <div class="relative z-10 w-full max-w-2xl flex flex-col items-center text-center my-auto">
             <div class="mb-1.5 sm:mb-2 inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-slate-900/85 border border-amber-400/80 text-amber-300 text-[11px] sm:text-xs font-black tracking-wider shadow-lg">
                 <span>🍁</span>
-                <span id="introVersionLabel">HUNTER STORY IDLE · v0.4.2</span>
+                <span id="introVersionLabel">HUNTER STORY IDLE · v0.4.3</span>
                 <button onclick="openChangelogModal()" class="ml-0.5 px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">
                     📢 更新公告
                 </button>
@@ -211,7 +211,7 @@
             <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between border-b-2 border-amber-500/80">
                 <div class="flex items-center gap-2">
                     <span class="text-lg">📢</span>
-                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.4.2</h2>
+                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.4.3</h2>
                 </div>
                 <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950">✕</button>
             </div>
@@ -440,9 +440,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 42 次 = v0.4.2）
+        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 43 次 = v0.4.3）
         // ============================================================================
-        const REVISION_COUNT = 42;
+        const REVISION_COUNT = 43;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -454,9 +454,17 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.4.2',
+                ver: 'v0.4.3',
                 date: '當前最新版本',
                 highlight: true,
+                items: [
+                    '🏹 武器庫完整擴充至 Lv.140（共 12 把經典弓箭：新增楓葉神弓、赤紅毒蛇弓、楓葉慶典之弓、天箭神弓·尼絲、神木村·龍神之弓、時間神弓·永恆、女皇·希納斯風神弓）。',
+                    '🧤 全面擴充「手套、鞋子、披風」防具陣容至 Lv.140（各部位皆擴增至 10 件，涵蓋 Lv.5 ～ Lv.140 完整成長曲線與經典楓葉／BOSS 系列）。'
+                ]
+            },
+            {
+                ver: 'v0.4.2',
+                date: '首領即時血量倒數進度條',
                 items: [
                     '👹 首領決戰時上方進度條升級為「BOSS 即時血量倒數進度條」（鮮紅漸層血條，隨首領受擊即時扣減並顯示剩餘 HP 數值與百分比）。'
                 ]
@@ -755,14 +763,22 @@
             { id: 'cape', icon: '🧣', label: '披風' }
         ];
 
-        // 完整武器與六大部位防具（含炎盔、金勾帽及各階段擴充防具）
+        // 完整武器與六大部位防具（含炎盔、金勾帽及至 Lv.140 全系列擴充裝備）
         const EQUIP_DEFS = [
-            // 武器 (12 把)
+            // 武器 (12 把：Lv.1 ～ Lv.140)
             { id: 'w_short_bow', slot: 'weapon', name: '木製短弓', reqLv: 1, atk: 8, crit: 2, price: 150, itemId: 1452002 },
             { id: 'w_hunter_bow', slot: 'weapon', name: '獵人短弓', reqLv: 10, atk: 24, crit: 4, price: 900, itemId: 1452005 },
             { id: 'w_battle_bow', slot: 'weapon', name: '戰弓', reqLv: 20, atk: 52, crit: 6, price: 3200, itemId: 1452008 },
             { id: 'w_ryden', slot: 'weapon', name: '雷電之弓', reqLv: 30, atk: 98, crit: 8, price: 9500, itemId: 1452016 },
             { id: 'w_maple_bow', slot: 'weapon', name: '🍁 楓葉之弓', reqLv: 35, atk: 145, crit: 12, price: 18000, itemId: 1452017 },
+            { id: 'w_maple_soul', slot: 'weapon', name: '🍁 楓葉神弓', reqLv: 43, atk: 230, crit: 15, price: 42000, itemId: 1452018 },
+            { id: 'w_red_viper', slot: 'weapon', name: '赤紅毒蛇弓', reqLv: 55, atk: 360, crit: 16, price: 95000, itemId: 1452019 },
+            { id: 'w_maple_kandiva', slot: 'weapon', name: '🍁 楓葉慶典之弓', reqLv: 64, atk: 540, crit: 20, price: 190000, itemId: 1452022 },
+            { id: 'w_metus', slot: 'weapon', name: '天箭神弓·尼絲', reqLv: 80, atk: 880, crit: 22, price: 420000, itemId: 1452044 },
+            { id: 'w_dragon_shiner', slot: 'weapon', name: '神木村·龍神之弓', reqLv: 100, atk: 1450, crit: 25, price: 950000, itemId: 1452045 },
+            { id: 'w_timeless', slot: 'weapon', name: '時間神弓·永恆', reqLv: 120, atk: 2400, crit: 28, price: 2200000, itemId: 1452057 },
+            { id: 'w_cygnus', slot: 'weapon', name: '女皇·希納斯風神弓', reqLv: 140, atk: 4200, crit: 32, price: 5500000, itemId: 1452108 },
+
             // 衣服/套服 (14 件：明確標註 上衣 或 套服；Lv.50 起套服數值為對應上衣+褲子總和少 5%)
             { id: 'a_novice_set', slot: 'armor', isOverall: false, name: '冒險家粗布衫', reqLv: 1, hp: 60, mp: 20, def: 3, price: 120, itemId: 1040036 },
             { id: 'a_archer_green', slot: 'armor', isOverall: false, name: '弓箭手綠林皮甲', reqLv: 10, hp: 180, mp: 55, def: 8, price: 850, itemId: 1040046 },
@@ -802,28 +818,40 @@
             { id: 'h_chaos_zakum', slot: 'hat', name: '🌋 混沌炎魔頭盔', reqLv: 115, hp: 6800, mp: 2050, def: 210, crit: 11, price: 1650000, itemId: 1003112 },
             { id: 'h_cygnus_crown', slot: 'hat', name: '女皇·希納斯風神戰盔', reqLv: 135, hp: 9600, mp: 2800, def: 290, crit: 14, price: 3800000, itemId: 1003175 },
 
-            // 手套 (6 件：提供攻擊力與 MP)
+            // 手套 (10 件：Lv.8 ～ Lv.140，提供攻擊力與 MP)
             { id: 'g_work_glove', slot: 'gloves', name: '白色工作手套', reqLv: 8, atk: 3, mp: 25, crit: 1, price: 450, itemId: 1082002 },
-            { id: 'g_archer_glove', slot: 'gloves', name: '獵人皮護手', reqLv: 22, atk: 9, mp: 70, crit: 2, price: 3100, itemId: 1082024 },
+            { id: 'g_leather_mitts', slot: 'gloves', name: '弓箭手鹿皮手套', reqLv: 15, atk: 6, mp: 45, crit: 1, price: 1200, itemId: 1082012 },
+            { id: 'g_archer_glove', slot: 'gloves', name: '獵人皮護手', reqLv: 25, atk: 10, mp: 80, crit: 2, price: 3600, itemId: 1082024 },
+            { id: 'g_green_bracer', slot: 'gloves', name: '綠林疾風護腕', reqLv: 35, atk: 16, mp: 130, crit: 3, price: 12000, itemId: 1082054 },
             { id: 'g_maple_glove', slot: 'gloves', name: '🍁 楓葉慶典手套', reqLv: 48, atk: 24, mp: 190, crit: 4, price: 34000, itemId: 1082223 },
-            { id: 'g_dragon_glove', slot: 'gloves', name: '神木村·龍鱗護手', reqLv: 85, atk: 56, mp: 460, crit: 6, price: 340000, itemId: 1082166 },
-            { id: 'g_timeless_glove', slot: 'gloves', name: '時間神殿·永恆手套', reqLv: 115, atk: 110, mp: 880, crit: 8, price: 1450000, itemId: 1082232 },
+            { id: 'g_dark_willow', slot: 'gloves', name: '暗影遊俠黑曜護手', reqLv: 65, atk: 38, mp: 310, crit: 5, price: 115000, itemId: 1082112 },
+            { id: 'g_dragon_glove', slot: 'gloves', name: '神木村·龍鱗護手', reqLv: 85, atk: 58, mp: 480, crit: 6, price: 340000, itemId: 1082166 },
+            { id: 'g_reverse_glove', slot: 'gloves', name: '時間神殿·重生護手', reqLv: 105, atk: 88, mp: 700, crit: 7, price: 820000, itemId: 1082228 },
+            { id: 'g_timeless_glove', slot: 'gloves', name: '時間神殿·永恆手套', reqLv: 120, atk: 130, mp: 1020, crit: 9, price: 1850000, itemId: 1082232 },
             { id: 'g_cygnus_glove', slot: 'gloves', name: '女皇·希納斯風神手套', reqLv: 140, atk: 195, mp: 1550, crit: 11, price: 4200000, itemId: 1082298 },
 
-            // 鞋子 (6 件)
+            // 鞋子 (10 件：Lv.5 ～ Lv.140)
             { id: 's_leather_boots', slot: 'shoes', name: '冒險家紅皮短靴', reqLv: 5, hp: 70, mp: 25, def: 3, price: 280, itemId: 1072003 },
-            { id: 's_hunter_boots', slot: 'shoes', name: '綠林疾風獵靴', reqLv: 20, hp: 240, mp: 80, def: 11, price: 2400, itemId: 1072038 },
-            { id: 's_maple_boots', slot: 'shoes', name: '🍁 楓葉慶典戰靴', reqLv: 45, hp: 640, mp: 210, def: 28, price: 29000, itemId: 1072344 },
-            { id: 's_dragon_boots', slot: 'shoes', name: '神木村·龍鱗長靴', reqLv: 85, hp: 2100, mp: 680, def: 88, price: 320000, itemId: 1072276 },
-            { id: 's_timeless_boots', slot: 'shoes', name: '時間神殿·永恆戰靴', reqLv: 115, hp: 4600, mp: 1420, def: 165, price: 1400000, itemId: 1072355 },
+            { id: 's_archer_sandals', slot: 'shoes', name: '弓箭手輕便獵鞋', reqLv: 15, hp: 160, mp: 55, def: 7, price: 1150, itemId: 1072022 },
+            { id: 's_hunter_boots', slot: 'shoes', name: '綠林疾風獵靴', reqLv: 25, hp: 310, mp: 105, def: 14, price: 3400, itemId: 1072038 },
+            { id: 's_scout_greaves', slot: 'shoes', name: '森林斥候長筒靴', reqLv: 35, hp: 480, mp: 160, def: 21, price: 11500, itemId: 1072082 },
+            { id: 's_maple_boots', slot: 'shoes', name: '🍁 楓葉慶典戰靴', reqLv: 48, hp: 720, mp: 240, def: 32, price: 32000, itemId: 1072344 },
+            { id: 's_shadow_boots', slot: 'shoes', name: '暗影遊俠輕羽長靴', reqLv: 65, hp: 1280, mp: 420, def: 56, price: 110000, itemId: 1072195 },
+            { id: 's_dragon_boots', slot: 'shoes', name: '神木村·龍鱗長靴', reqLv: 85, hp: 2250, mp: 720, def: 94, price: 330000, itemId: 1072276 },
+            { id: 's_reverse_boots', slot: 'shoes', name: '時間神殿·重生戰靴', reqLv: 105, hp: 3650, mp: 1150, def: 142, price: 820000, itemId: 1072351 },
+            { id: 's_timeless_boots', slot: 'shoes', name: '時間神殿·永恆戰靴', reqLv: 120, hp: 5600, mp: 1720, def: 195, price: 1800000, itemId: 1072355 },
             { id: 's_cygnus_boots', slot: 'shoes', name: '女皇·希納斯風神戰靴', reqLv: 140, hp: 8400, mp: 2500, def: 260, price: 4000000, itemId: 1072488 },
 
-            // 披風 (6 件)
+            // 披風 (10 件：Lv.15 ～ Lv.140)
             { id: 'c_adventurer_cape', slot: 'cape', name: '冒險家麻布披風', reqLv: 15, hp: 160, mp: 60, def: 7, price: 1500, itemId: 1102054 },
-            { id: 'c_gaia_cape', slot: 'cape', name: '蓋亞之翼披風', reqLv: 38, hp: 480, mp: 180, def: 22, crit: 2, price: 19500, itemId: 1102042 },
-            { id: 'c_maple_cape', slot: 'cape', name: '🍁 楓葉英雄披風', reqLv: 65, hp: 1450, mp: 520, def: 56, crit: 4, price: 145000, itemId: 1102041 },
-            { id: 'c_pink_bean_cape', slot: 'cape', name: '皮卡啾迷你羽翼披風', reqLv: 95, hp: 3200, mp: 1120, def: 115, crit: 6, price: 580000, itemId: 1102222 },
-            { id: 'c_timeless_cape', slot: 'cape', name: '時間神殿·永恆披風', reqLv: 120, hp: 6200, mp: 2100, def: 195, crit: 8, price: 1850000, itemId: 1102172 },
+            { id: 'c_guardian_cape', slot: 'cape', name: '綠林守護者披風', reqLv: 25, hp: 310, mp: 115, def: 14, crit: 1, price: 5400, itemId: 1102058 },
+            { id: 'c_gaia_cape', slot: 'cape', name: '蓋亞之翼披風', reqLv: 38, hp: 540, mp: 200, def: 24, crit: 2, price: 19500, itemId: 1102042 },
+            { id: 'c_icarus_cape', slot: 'cape', name: '伊卡路斯疾風披風', reqLv: 50, hp: 920, mp: 340, def: 38, crit: 3, price: 58000, itemId: 1102084 },
+            { id: 'c_maple_cape', slot: 'cape', name: '🍁 楓葉英雄披風', reqLv: 65, hp: 1550, mp: 560, def: 60, crit: 4, price: 145000, itemId: 1102041 },
+            { id: 'c_zakum_cape', slot: 'cape', name: '🔥 炎魔火焰羽翼披風', reqLv: 80, hp: 2350, mp: 840, def: 88, crit: 5, price: 320000, itemId: 1102145 },
+            { id: 'c_pink_bean_cape', slot: 'cape', name: '皮卡啾迷你羽翼披風', reqLv: 95, hp: 3500, mp: 1220, def: 125, crit: 6, price: 650000, itemId: 1102222 },
+            { id: 'c_horntail_cape', slot: 'cape', name: '🐉 闇黑龍王之翼披風', reqLv: 110, hp: 5100, mp: 1750, def: 168, crit: 7, price: 1250000, itemId: 1102205 },
+            { id: 'c_timeless_cape', slot: 'cape', name: '時間神殿·永恆披風', reqLv: 125, hp: 7400, mp: 2480, def: 225, crit: 9, price: 2450000, itemId: 1102172 },
             { id: 'c_cygnus_cape', slot: 'cape', name: '女皇·希納斯風神披風', reqLv: 140, hp: 11200, mp: 3600, def: 310, crit: 11, price: 4900000, itemId: 1102275 }
         ];
 
