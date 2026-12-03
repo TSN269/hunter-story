@@ -440,9 +440,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 43 次 = v0.4.3）
+        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 44 次 = v0.4.4）
         // ============================================================================
-        const REVISION_COUNT = 43;
+        const REVISION_COUNT = 44;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -454,9 +454,17 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.4.3',
+                ver: 'v0.4.4',
                 date: '當前最新版本',
                 highlight: true,
+                items: [
+                    '📜 衝卷數值還原楓之谷 10% 卷軸經典數值：武器每 +1 增加「弓攻擊卷 10%」(+5 ATK)；防具(排除手套)每 +1 增加「防禦卷 10% + 生命卷 10%」(+5 DEF、+30 HP)；手套每 +1 增加「手套攻擊卷 10%」(+3 ATK)。',
+                    '🎨 新增楓之谷經典衝卷數字分級顏色：武器 (+1~+7) 對應 白/橘/藍/紫/金/綠/紅；防具(排除套服) (+1~+5) 對應 藍/紫/金/綠/紅；套服 (+1~+3 ~ +10) 對應 灰/白/橘/藍/紫/金/綠/紅。'
+                ]
+            },
+            {
+                ver: 'v0.4.3',
+                date: 'Lv.140 全武器與手套/鞋子/披風擴充',
                 items: [
                     '🏹 武器庫完整擴充至 Lv.140（共 12 把經典弓箭：新增楓葉神弓、赤紅毒蛇弓、楓葉慶典之弓、天箭神弓·尼絲、神木村·龍神之弓、時間神弓·永恆、女皇·希納斯風神弓）。',
                     '🧤 全面擴充「手套、鞋子、披風」防具陣容至 Lv.140（各部位皆擴增至 10 件，涵蓋 Lv.5 ～ Lv.140 完整成長曲線與經典楓葉／BOSS 系列）。'
@@ -1363,8 +1371,9 @@
                 const w = EQUIP_DEFS.find(e => e.id === gameState.equippedWeapon);
                 if (w) {
                     const succ = gameState.scrollSuccessCounts[w.id] ?? (gameState.scrollCounts[w.id] || 0);
-                    atk += w.atk + succ * Math.max(4, Math.round(w.atk * 0.15));
-                    crit += w.crit + Math.floor(succ * 0.8);
+                    // 武器每 +1 等於「弓攻擊卷 10%」(+5 ATK)
+                    atk += w.atk + succ * 5;
+                    crit += w.crit;
                 }
             }
 
@@ -1381,15 +1390,66 @@
                 const a = EQUIP_DEFS.find(e => e.id === aId);
                 if (a) {
                     const succ = gameState.scrollSuccessCounts[a.id] ?? (gameState.scrollCounts[a.id] || 0);
-                    if (a.hp) hp += a.hp + succ * Math.max(20, Math.round(a.hp * 0.14));
-                    if (a.mp) mp += a.mp + succ * Math.max(10, Math.round(a.mp * 0.14));
-                    if (a.def) def += a.def + succ * Math.max(1, Math.round(a.def * 0.14));
-                    if (a.atk) atk += a.atk + succ * Math.max(1, Math.round(a.atk * 0.15));
-                    if (a.crit) crit += a.crit + Math.floor(succ * 0.5);
+                    if (a.hp) hp += a.hp;
+                    if (a.mp) mp += a.mp;
+                    if (a.def) def += a.def;
+                    if (a.atk) atk += a.atk;
+                    if (a.crit) crit += a.crit;
+
+                    if (succ > 0) {
+                        if (a.slot === 'gloves') {
+                            // 手套每 +1 等於「手套攻擊卷 10%」(+3 ATK)
+                            atk += succ * 3;
+                        } else {
+                            // 防具(排除手套)每 +1 等於「防禦卷軸 10% (+5 DEF) + 生命卷軸 10% (+30 HP)」加總
+                            def += succ * 5;
+                            hp += succ * 30;
+                        }
+                    }
                 }
             });
 
             return { atk, crit, hp, mp, def };
+        }
+
+        function getScrollEnhanceBadgeHtml(def, succ) {
+            if (!succ || succ <= 0) return '';
+            // 顏色分級對應表：
+            // 灰、白、橘、藍、紫、金、綠、紅
+            const TIER_STYLES = {
+                gray:   'bg-slate-600 text-slate-200 border-slate-700',
+                white:  'bg-slate-800 text-white border-slate-400',
+                orange: 'bg-orange-950/90 text-orange-400 border-orange-500',
+                blue:   'bg-blue-950/90 text-sky-400 border-sky-500',
+                purple: 'bg-purple-950/90 text-purple-300 border-purple-500',
+                gold:   'bg-amber-950/90 text-amber-300 border-amber-400',
+                green:  'bg-emerald-950/90 text-emerald-400 border-emerald-500',
+                red:    'bg-rose-950/90 text-rose-400 border-rose-500'
+            };
+
+            let tierKey = 'gray';
+            if (def.slot === 'weapon') {
+                // 武器 +1 ~ +7：白、橘、藍、紫、金、綠、紅
+                const map = ['white', 'orange', 'blue', 'purple', 'gold', 'green', 'red'];
+                tierKey = map[Math.min(map.length - 1, Math.max(0, succ - 1))];
+            } else if (def.slot === 'armor' && def.isOverall) {
+                // 套服 +1~+3 ~ +10：灰(+1~+3)、白(+4)、橘(+5)、藍(+6)、紫(+7)、金(+8)、綠(+9)、紅(+10)
+                if (succ <= 3) tierKey = 'gray';
+                else if (succ === 4) tierKey = 'white';
+                else if (succ === 5) tierKey = 'orange';
+                else if (succ === 6) tierKey = 'blue';
+                else if (succ === 7) tierKey = 'purple';
+                else if (succ === 8) tierKey = 'gold';
+                else if (succ === 9) tierKey = 'green';
+                else tierKey = 'red';
+            } else {
+                // 防具(排除套服) +1 ~ +5：藍、紫、金、綠、紅
+                const map = ['blue', 'purple', 'gold', 'green', 'red'];
+                tierKey = map[Math.min(map.length - 1, Math.max(0, succ - 1))];
+            }
+
+            const cls = TIER_STYLES[tierKey] || TIER_STYLES.gray;
+            return `<span class="px-1.5 py-0.2 rounded border text-[10px] font-black leading-tight shadow-2xs ${cls}">(+${succ})</span>`;
         }
 
         function getHeroStats() {
@@ -2981,8 +3041,12 @@
             if (def.hp) parts.push(`HP +${def.hp}`);
             if (def.mp) parts.push(`MP +${def.mp}`);
             if (def.def) parts.push(`防禦 +${def.def}`);
+            if (def.slot === 'weapon') parts.push('每+1: 攻+5');
+            else if (def.slot === 'gloves') parts.push('每+1: 攻+3');
+            else parts.push('每+1: 防+5/HP+30');
             parts.push(`上限${maxSlots}卷`);
             const statLine = parts.join(' · ');
+            const enhanceBadge = getScrollEnhanceBadgeHtml(def, scSucc);
 
             return `
                 <div class="p-2.5 rounded-xl border ${equipped ? 'bg-amber-50 border-amber-500' : (locked ? 'bg-slate-100 border-slate-200 opacity-65' : 'bg-white border-slate-300')} flex flex-col justify-between gap-2">
@@ -2994,7 +3058,7 @@
                             <div class="font-black text-xs text-slate-900 flex items-center gap-1 flex-wrap">
                                 <span>${def.name}</span>
                                 ${armorTypeBadge}
-                                ${scSucc > 0 ? `<span class="text-rose-600">(+${scSucc})</span>` : ''}
+                                ${enhanceBadge}
                             </div>
                             <div class="text-[10px] font-bold text-slate-600">需求 Lv.${def.reqLv} · ${statLine}</div>
                         </div>
