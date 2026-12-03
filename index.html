@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>楓之谷 - 獵人故事 (Hunter Story 放置版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -13,20 +13,24 @@
             -webkit-user-select: none;
             font-family: 'Noto Sans TC', sans-serif;
         }
-        body {
+        html, body {
             margin: 0;
             padding: 0;
             overflow: hidden;
             background: #0f172a;
-            height: 100vh;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             height: 100dvh;
+            max-height: 100dvh;
             touch-action: manipulation;
         }
         .safe-pb {
-            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+            padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
         }
         .safe-pt {
-            padding-top: max(0.5rem, env(safe-area-inset-top));
+            padding-top: max(0.35rem, env(safe-area-inset-top));
         }
         .ms-panel {
             background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
@@ -133,7 +137,7 @@
         }
     </style>
 </head>
-<body class="w-screen h-screen h-[100dvh] flex flex-col bg-slate-950 text-white overflow-hidden">
+<body class="fixed inset-0 w-full h-[100dvh] max-h-[100dvh] flex flex-col bg-slate-950 text-white overflow-hidden">
 
     <!-- ==================== 1. 開頭封面畫面 ==================== -->
     <div id="introScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-sky-500 via-sky-400 to-emerald-600 p-3 sm:p-4 overflow-y-auto safe-pt safe-pb">
@@ -231,13 +235,13 @@
     <!-- ==================== 2. 主戰鬥舞台 ==================== -->
     <div id="battleStage" class="relative flex-1 min-h-0 w-full bg-gradient-to-b from-sky-400 via-sky-300 to-emerald-600 overflow-hidden">
         <img id="stageBgImg" alt="地圖背景" class="absolute inset-0 w-full h-full object-cover opacity-90 pixel-art pointer-events-none" />
-        <div class="absolute inset-x-0 bottom-0 h-9 sm:h-11 bg-gradient-to-t from-stone-900 via-emerald-900 to-emerald-600 border-t-4 border-lime-300 shadow-inner pointer-events-none"></div>
+        <div class="absolute inset-x-0 bottom-0 h-8 sm:h-11 bg-gradient-to-t from-stone-900 via-emerald-900 to-emerald-600 border-t-4 border-lime-300 shadow-inner pointer-events-none"></div>
 
         <!-- 頂部控制欄（手機與桌面自適應雙列/並列配置） -->
-        <div class="relative z-20 w-full px-2 sm:px-3 pt-1.5 sm:pt-2 safe-pt flex flex-col md:flex-row items-stretch md:items-start justify-between gap-1.5 sm:gap-2 pointer-events-none">
+        <div class="relative z-20 w-full px-2 sm:px-3 pt-1 sm:pt-2 safe-pt flex flex-col md:flex-row items-stretch md:items-start justify-between gap-1 sm:gap-2 pointer-events-none">
             <!-- 左側：關卡資訊卡 + 自動控制按鈕 -->
-            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-1.5 sm:gap-2 pointer-events-auto">
-                <div class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-slate-900/95 border-2 border-amber-400/85 shadow-xl flex items-center justify-between sm:justify-start gap-2.5">
+            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-1 sm:gap-2 pointer-events-auto">
+                <div class="px-2.5 sm:px-3.5 py-1 sm:py-2 rounded-xl sm:rounded-2xl bg-slate-900/95 border-2 border-amber-400/85 shadow-xl flex items-center justify-between sm:justify-start gap-2.5">
                     <div class="flex items-center gap-2 min-w-0">
                         <span id="uiStageDot" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-400 border border-emerald-200 shadow-xs shrink-0"></span>
                         <div class="flex flex-col min-w-0">
@@ -254,15 +258,15 @@
 
                 <!-- 掛機與倍速控制列（手機版等寬三欄觸控按鈕） -->
                 <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1 sm:gap-1.5">
-                    <button id="btnAutoBattle" onclick="toggleAutoBattle()" class="px-2 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-950 text-[11px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
+                    <button id="btnAutoBattle" onclick="toggleAutoBattle()" class="px-2 py-1 sm:py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-950 text-[11px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
                         🤖 自動戰鬥: 開
                     </button>
 
-                    <button id="btnAutoAdvance" onclick="toggleAutoAdvance()" class="px-2 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white border-2 border-sky-950 text-[11px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
+                    <button id="btnAutoAdvance" onclick="toggleAutoAdvance()" class="px-2 py-1 sm:py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white border-2 border-sky-950 text-[11px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
                         🚀 推關: 開
                     </button>
 
-                    <button id="btnGameSpeed" onclick="cycleGameSpeed()" class="px-2 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-900 text-[11px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
+                    <button id="btnGameSpeed" onclick="cycleGameSpeed()" class="px-2 py-1 sm:py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-900 text-[11px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
                         ⚡ 1x 速度
                     </button>
                 </div>
@@ -270,31 +274,31 @@
 
             <!-- 右上：功能選單（手機版六宮格橫向一排，平板以上自動排列） -->
             <div class="grid grid-cols-6 md:flex md:flex-wrap justify-end gap-1 sm:gap-1.5 pointer-events-auto shrink-0">
-                <button onclick="openModal('map')" class="ms-panel px-1.5 sm:px-2.5 py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95">
+                <button onclick="openModal('map')" class="ms-panel px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95">
                     <span>🗺️</span><span>地圖</span>
                 </button>
-                <button onclick="openModal('skills')" class="ms-panel px-1.5 sm:px-2.5 py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95 relative">
+                <button onclick="openModal('skills')" class="ms-panel px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95 relative">
                     <span>📖</span><span>技能</span>
                     <span id="badgeSkillPts" class="hidden -top-1 -right-1 absolute bg-red-600 text-white text-[9px] sm:text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-white">0</span>
                 </button>
-                <button onclick="openModal('shop')" class="ms-panel px-1.5 sm:px-2.5 py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95">
+                <button onclick="openModal('shop')" class="ms-panel px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95">
                     <span>🏪</span><span>商店</span>
                 </button>
-                <button onclick="openModal('achievements')" class="ms-panel px-1.5 sm:px-2.5 py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95 relative">
+                <button onclick="openModal('achievements')" class="ms-panel px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95 relative">
                     <span>🏆</span><span>成就</span>
                     <span id="badgeAchievements" class="hidden -top-1 -right-1 absolute bg-amber-500 text-slate-950 text-[9px] sm:text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-slate-900">0</span>
                 </button>
-                <button onclick="openModal('stats')" class="ms-panel px-1.5 sm:px-2.5 py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95">
+                <button onclick="openModal('stats')" class="ms-panel px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95">
                     <span>📊</span><span>統計</span>
                 </button>
-                <button onclick="openSaveModal()" class="ms-panel px-1.5 sm:px-2.5 py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95">
+                <button onclick="openSaveModal()" class="ms-panel px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95">
                     <span>💾</span><span>存檔</span>
                 </button>
             </div>
         </div>
 
         <!-- 擊殺進度條與 BOSS 60秒限時倒數列 -->
-        <div class="relative z-20 mt-1.5 sm:mt-2 px-2.5 sm:px-3 flex flex-col items-center pointer-events-none">
+        <div class="relative z-20 mt-1 sm:mt-2 px-2.5 sm:px-3 flex flex-col items-center pointer-events-none">
             <div class="w-full max-w-md bg-slate-950/85 border border-slate-500 rounded-full p-0.5 sm:p-1 shadow-lg flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
                 <div class="flex-1 h-3.5 sm:h-4 bg-slate-800 rounded-full overflow-hidden relative">
                     <div id="stageProgressFill" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-150" style="width:0%"></div>
@@ -318,7 +322,7 @@
         <div id="activeBuffBar" class="absolute top-36 sm:top-24 md:top-14 right-2 sm:right-3 z-20 flex flex-col items-end gap-1 sm:gap-1.5 pointer-events-none"></div>
 
         <!-- 主角弓箭手實體層（臉朝右面向怪物） -->
-        <div id="heroEntity" class="absolute left-3 sm:left-14 bottom-9 sm:bottom-11 z-10 flex flex-col items-center pointer-events-none">
+        <div id="heroEntity" class="absolute left-3 sm:left-14 bottom-8 sm:bottom-11 z-10 flex flex-col items-center pointer-events-none">
             <div id="heroSpriteWrap" class="w-14 h-18 sm:w-20 sm:h-24 hero-sprite-facing anim-hero-idle"></div>
             <div id="heroNameTag" class="mt-0.5 px-1.5 sm:px-2 py-0.5 rounded bg-slate-950/85 border border-slate-500 text-[9px] sm:text-[10px] font-black text-amber-300 whitespace-nowrap">
                 獵人冒險家
@@ -334,22 +338,22 @@
     </div>
 
     <!-- ==================== 3. 底部楓之谷經典狀態欄 & 快捷欄 ==================== -->
-    <div class="ms-hud-bar safe-pb w-full px-2 sm:px-3 py-1.5 sm:py-2 z-30 flex flex-wrap lg:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 shrink-0">
+    <div class="ms-hud-bar safe-pb w-full px-1.5 sm:px-3 py-1 sm:py-2 z-30 flex flex-wrap lg:flex-nowrap items-center justify-between gap-1 sm:gap-2 shrink-0">
         <!-- 區塊 A：經典楓之谷 LV 橘色方塊數字 + 銀灰職業銘牌 + 內凹 MESO 框（手機版單行自適應寬度） -->
-        <div class="w-full lg:w-auto flex items-center justify-between lg:justify-start gap-1.5 sm:gap-2 shrink-0">
+        <div class="w-full lg:w-auto flex items-center justify-between lg:justify-start gap-1 sm:gap-2 shrink-0">
             <div class="ms-char-plate rounded-lg overflow-hidden flex items-stretch min-w-0 flex-1 sm:flex-initial">
                 <!-- 左側黑底 LV. + 橘色小方塊數字 -->
-                <div class="ms-lv-box px-2 sm:px-2.5 py-1 sm:py-1.5 flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    <span class="text-white font-black text-[11px] sm:text-sm tracking-tight ms-text-outline">LV.</span>
+                <div class="ms-lv-box px-1.5 sm:px-2.5 py-0.5 sm:py-1.5 flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <span class="text-white font-black text-[10px] sm:text-sm tracking-tight ms-text-outline">LV.</span>
                     <div id="uiLevelTiles" class="flex items-center gap-0.5">
-                        <span class="ms-lv-tile w-3.5 h-4 sm:w-4 sm:h-5 rounded-[3px] flex items-center justify-center text-white font-black text-[11px] sm:text-xs">1</span>
+                        <span class="ms-lv-tile w-3.5 h-4 sm:w-4 sm:h-5 rounded-[3px] flex items-center justify-center text-white font-black text-[10px] sm:text-xs">1</span>
                     </div>
                 </div>
                 <!-- 右側銀灰漸層職業、ATK 與角色 ID -->
-                <div class="ms-job-plate px-2 sm:px-2.5 py-1 flex items-center justify-between gap-1.5 sm:gap-2.5 min-w-0 flex-1 sm:min-w-[148px]">
+                <div class="ms-job-plate px-1.5 sm:px-2.5 py-0.5 sm:py-1 flex items-center justify-between gap-1 sm:gap-2.5 min-w-0 flex-1 sm:min-w-[148px]">
                     <div class="flex flex-col justify-center min-w-0">
                         <span id="uiJobName" class="text-white font-black text-[10px] sm:text-xs leading-tight ms-text-outline truncate">初心者</span>
-                        <span class="text-slate-100 font-black text-[10px] sm:text-[11px] leading-tight whitespace-nowrap">ATK <span id="uiAtkVal" class="text-amber-300">14</span></span>
+                        <span class="text-slate-100 font-black text-[9px] sm:text-[11px] leading-tight whitespace-nowrap">ATK <span id="uiAtkVal" class="text-amber-300">14</span></span>
                     </div>
                     <span id="uiHudPlayerId" class="px-1.5 py-0.5 rounded bg-slate-900/55 border border-slate-300/40 text-amber-200 font-black text-[9px] sm:text-[11px] truncate max-w-[74px] sm:max-w-none ms-text-outline">
                         獵人冒險家
@@ -358,11 +362,11 @@
             </div>
 
             <!-- 楓幣金屬外框 + 內凹 MESO 黑框 -->
-            <div class="ms-char-plate px-1.5 sm:px-2 py-1 rounded-lg flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 border border-amber-900 text-amber-950 font-black text-[10px] sm:text-[11px] flex items-center justify-center shadow-xs">🍁</span>
-                <div class="ms-lv-box px-2 sm:px-2.5 py-0.5 sm:py-1 rounded flex items-center gap-1 sm:gap-1.5 min-w-[76px] sm:min-w-[96px] justify-between">
+            <div class="ms-char-plate px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-lg flex items-center gap-1 sm:gap-2 shrink-0">
+                <span class="w-3.5 h-3.5 sm:w-5 sm:h-5 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 border border-amber-900 text-amber-950 font-black text-[9px] sm:text-[11px] flex items-center justify-center shadow-xs">🍁</span>
+                <div class="ms-lv-box px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded flex items-center gap-1 sm:gap-1.5 min-w-[72px] sm:min-w-[96px] justify-between">
                     <span class="text-amber-400 font-black text-[9px] sm:text-[10px] tracking-wider">MESO</span>
-                    <span id="uiMesos" class="text-amber-200 font-black text-[11px] sm:text-sm whitespace-nowrap">0</span>
+                    <span id="uiMesos" class="text-amber-200 font-black text-[10px] sm:text-sm whitespace-nowrap">0</span>
                 </div>
             </div>
         </div>
@@ -370,28 +374,28 @@
         <!-- 區塊 B：楓之谷經典 HP / MP / EXP 三條量表 -->
         <div class="w-full lg:flex-1 min-w-0 grid grid-cols-3 gap-1 sm:gap-1.5">
             <!-- HP 量表 -->
-            <div class="ms-gauge-frame h-6 sm:h-7 rounded-md p-0.5 flex items-center gap-0.5 sm:gap-1 relative overflow-hidden">
-                <span class="px-1 sm:px-1.5 h-full rounded-[3px] bg-gradient-to-b from-rose-500 to-red-700 text-white font-black text-[9px] sm:text-[10px] flex items-center justify-center shrink-0 border border-rose-300/60">HP</span>
+            <div class="ms-gauge-frame h-5 sm:h-7 rounded-md p-0.5 flex items-center gap-0.5 sm:gap-1 relative overflow-hidden">
+                <span class="px-1 sm:px-1.5 h-full rounded-[3px] bg-gradient-to-b from-rose-500 to-red-700 text-white font-black text-[8px] sm:text-[10px] flex items-center justify-center shrink-0 border border-rose-300/60">HP</span>
                 <div class="flex-1 h-full bg-slate-950 rounded-[3px] relative overflow-hidden">
                     <div id="barHpFill" class="h-full bg-gradient-to-r from-red-600 via-rose-500 to-red-400 transition-all duration-100" style="width:100%"></div>
                     <div class="ms-gauge-gloss absolute inset-0 pointer-events-none"></div>
-                    <span id="barHpText" class="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">[120/120]</span>
+                    <span id="barHpText" class="absolute inset-0 flex items-center justify-center text-[8px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">[120/120]</span>
                 </div>
             </div>
 
             <!-- MP 量表 -->
-            <div class="ms-gauge-frame h-6 sm:h-7 rounded-md p-0.5 flex items-center gap-0.5 sm:gap-1 relative overflow-hidden">
-                <span class="px-1 sm:px-1.5 h-full rounded-[3px] bg-gradient-to-b from-sky-400 to-blue-700 text-white font-black text-[9px] sm:text-[10px] flex items-center justify-center shrink-0 border border-sky-200/60">MP</span>
+            <div class="ms-gauge-frame h-5 sm:h-7 rounded-md p-0.5 flex items-center gap-0.5 sm:gap-1 relative overflow-hidden">
+                <span class="px-1 sm:px-1.5 h-full rounded-[3px] bg-gradient-to-b from-sky-400 to-blue-700 text-white font-black text-[8px] sm:text-[10px] flex items-center justify-center shrink-0 border border-sky-200/60">MP</span>
                 <div class="flex-1 h-full bg-slate-950 rounded-[3px] relative overflow-hidden">
                     <div id="barMpFill" class="h-full bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 transition-all duration-100" style="width:100%"></div>
                     <div class="ms-gauge-gloss absolute inset-0 pointer-events-none"></div>
-                    <span id="barMpText" class="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">[60/60]</span>
+                    <span id="barMpText" class="absolute inset-0 flex items-center justify-center text-[8px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">[60/60]</span>
                 </div>
             </div>
 
             <!-- EXP 量表 -->
-            <div class="ms-gauge-frame h-6 sm:h-7 rounded-md p-0.5 flex items-center gap-0.5 sm:gap-1 relative overflow-hidden">
-                <span class="px-1 sm:px-1.5 h-full rounded-[3px] bg-gradient-to-b from-amber-400 to-yellow-600 text-slate-950 font-black text-[9px] sm:text-[10px] flex items-center justify-center shrink-0 border border-yellow-200/80">EXP</span>
+            <div class="ms-gauge-frame h-5 sm:h-7 rounded-md p-0.5 flex items-center gap-0.5 sm:gap-1 relative overflow-hidden">
+                <span class="px-1 sm:px-1.5 h-full rounded-[3px] bg-gradient-to-b from-amber-400 to-yellow-600 text-slate-950 font-black text-[8px] sm:text-[10px] flex items-center justify-center shrink-0 border border-yellow-200/80">EXP</span>
                 <div class="flex-1 h-full bg-slate-950 rounded-[3px] relative overflow-hidden">
                     <div id="barExpFill" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-lime-300 transition-all duration-150" style="width:0%"></div>
                     <!-- 10% 分段刻度 -->
@@ -403,7 +407,7 @@
                         <div class="border-r border-black/35"></div><div></div>
                     </div>
                     <div class="ms-gauge-gloss absolute inset-0 pointer-events-none"></div>
-                    <span id="barExpText" class="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">0.0%</span>
+                    <span id="barExpText" class="absolute inset-0 flex items-center justify-center text-[8px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">0.0%</span>
                 </div>
             </div>
         </div>
@@ -413,16 +417,16 @@
             <div id="skillHotbar" class="contents sm:flex sm:items-center sm:gap-1"></div>
             <div class="hidden sm:block w-px h-7 bg-slate-500 mx-0.5"></div>
             <!-- 紅色藥水 (鍵盤 1) -->
-            <button onclick="usePotion('hp')" class="h-9 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 border-slate-400 relative flex items-center justify-center shadow active:scale-95" title="紅色藥水 (快捷鍵 1)">
-                <span class="text-base">🧪</span>
-                <span class="absolute top-0 left-1 text-[9px] font-black text-amber-300 ms-text-outline">1</span>
-                <span id="uiHpPotCount" class="absolute bottom-0 right-1 text-[9px] font-black text-white ms-text-outline">5</span>
+            <button onclick="usePotion('hp')" class="h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 border-slate-400 relative flex items-center justify-center shadow active:scale-95" title="紅色藥水 (快捷鍵 1)">
+                <span class="text-sm sm:text-base">🧪</span>
+                <span class="absolute top-0 left-1 text-[8px] sm:text-[9px] font-black text-amber-300 ms-text-outline">1</span>
+                <span id="uiHpPotCount" class="absolute bottom-0 right-1 text-[8px] sm:text-[9px] font-black text-white ms-text-outline">5</span>
             </button>
             <!-- 藍色藥水 (鍵盤 2) -->
-            <button onclick="usePotion('mp')" class="h-9 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 border-slate-400 relative flex items-center justify-center shadow active:scale-95" title="藍色藥水 (快捷鍵 2)">
-                <span class="text-base">💧</span>
-                <span class="absolute top-0 left-1 text-[9px] font-black text-amber-300 ms-text-outline">2</span>
-                <span id="uiMpPotCount" class="absolute bottom-0 right-1 text-[9px] font-black text-white ms-text-outline">5</span>
+            <button onclick="usePotion('mp')" class="h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 border-slate-400 relative flex items-center justify-center shadow active:scale-95" title="藍色藥水 (快捷鍵 2)">
+                <span class="text-sm sm:text-base">💧</span>
+                <span class="absolute top-0 left-1 text-[8px] sm:text-[9px] font-black text-amber-300 ms-text-outline">2</span>
+                <span id="uiMpPotCount" class="absolute bottom-0 right-1 text-[8px] sm:text-[9px] font-black text-white ms-text-outline">5</span>
             </button>
         </div>
     </div>
@@ -440,9 +444,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 24 次 = v0.2.4）
+        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 25 次 = v0.2.5）
         // ============================================================================
-        const REVISION_COUNT = 24;
+        const REVISION_COUNT = 25;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -454,12 +458,12 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.2.4',
+                ver: 'v0.2.5',
                 date: '當前版本更新資訊',
                 highlight: true,
                 items: [
-                    '📱 新增全方位手機畫面自適應（支援動態視窗高度 100dvh、安全區域邊距與直向窄螢幕戰鬥距離調整）。',
-                    '👆 優化手機觸控體驗：頂部六大功能鍵與底部 8 格技能／藥水快捷欄改為大面積觸控排版，彈窗改為手機底部抽屜式全寬面板。'
+                    '✨ 新增楓之谷原版升等特效：升級瞬間主角身上綻放金色聖光光柱、星芒羽翼與經典「LEVEL UP!」字樣特效。',
+                    '📖 調整初心者技能點規則：Lv.10 一轉成為弓箭手前，每升 1 等獲得 1 點 SP；Lv.10 一轉後每升 1 等獲得 3 點 SP。'
                 ]
             }
         ];
@@ -843,6 +847,7 @@
             monsters: [],
             drops: [],
             particles: [],
+            levelUpEffects: [],
             damagePopups: [],
             damageLog: [],
             unlockedAchievements: {},
@@ -1028,6 +1033,36 @@
             });
         }
 
+        function spawnMapleLevelUpEffect(newLv) {
+            const stageEl = document.getElementById('battleStage');
+            const stageH = stageEl ? stageEl.clientHeight : window.innerHeight;
+            const isMobile = window.innerWidth < 640;
+            const heroX = isMobile ? 42 : 96;
+            const heroBaseY = stageH - (isMobile ? 34 : 46);
+
+            const sparks = [];
+            for (let i = 0; i < 28; i++) {
+                const angle = (Math.PI * 2 * i) / 28;
+                sparks.push({
+                    offsetX: (Math.random() - 0.5) * (isMobile ? 54 : 78),
+                    offsetY: -Math.random() * 20,
+                    vy: -(75 + Math.random() * 120),
+                    vx: Math.cos(angle) * (14 + Math.random() * 22),
+                    size: 2.2 + Math.random() * 2.8,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            gameState.levelUpEffects.push({
+                x: heroX,
+                y: heroBaseY,
+                level: newLv,
+                age: 0,
+                maxAge: 1.85,
+                sparks
+            });
+        }
+
         // ============================================================================
         // 5. 角色數值計算與狀態刷新
         // ============================================================================
@@ -1172,7 +1207,7 @@
             document.getElementById('uiStageBadge').textContent = `第 ${stage.num}/78 關`;
             document.getElementById('uiStageTitle').textContent = stage.name;
             const dot = document.getElementById('uiStageDot');
-            dot.className = `w-3.5 h-3.5 rounded-full border shrink-0 ${stage.isBossStage ? 'bg-rose-500 border-rose-200' : (stage.isSwarmStage ? 'bg-amber-400 border-amber-200' : 'bg-emerald-400 border-emerald-200')}`;
+            dot.className = `w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border shrink-0 ${stage.isBossStage ? 'bg-rose-500 border-rose-200' : (stage.isSwarmStage ? 'bg-amber-400 border-amber-200' : 'bg-emerald-400 border-emerald-200')}`;
 
             // 擊殺進度條
             const pct = stage.isBossStage && gameState.bossSpawned
@@ -1201,7 +1236,7 @@
             // 底部經典 LV 橘方塊 + 職業銘牌
             const lvStr = String(gameState.level);
             document.getElementById('uiLevelTiles').innerHTML = lvStr.split('').map(ch =>
-                `<span class="ms-lv-tile w-4 h-5 rounded-[3px] flex items-center justify-center text-white font-black text-xs">${ch}</span>`
+                `<span class="ms-lv-tile w-3.5 h-4 sm:w-4 sm:h-5 rounded-[3px] flex items-center justify-center text-white font-black text-[10px] sm:text-xs">${ch}</span>`
             ).join('');
             document.getElementById('uiJobName').textContent = job.name;
             document.getElementById('uiAtkVal').textContent = st.atk.toLocaleString();
@@ -1334,7 +1369,7 @@
 
             const dom = document.createElement('div');
             dom.id = `mob_${uid}`;
-            dom.className = 'absolute bottom-9 sm:bottom-11 flex flex-col items-center pointer-events-none transition-transform duration-75';
+            dom.className = 'absolute bottom-8 sm:bottom-11 flex flex-col items-center pointer-events-none transition-transform duration-75';
             dom.style.left = `${x}px`;
             dom.style.transform = 'translateX(-50%)';
             dom.innerHTML = `
@@ -1387,7 +1422,7 @@
             const stageH = stageEl ? stageEl.clientHeight : window.innerHeight;
             const isMobile = window.innerWidth < 640;
             const startX = isMobile ? 54 : 104;
-            const startY = stageH - (isMobile ? 68 : 86) + (opts.offsetY || 0);
+            const startY = stageH - (isMobile ? 64 : 86) + (opts.offsetY || 0);
             gameState.arrows.push({
                 x: startX,
                 y: startY,
@@ -1569,7 +1604,9 @@
             while (gameState.exp >= gameState.maxExp) {
                 gameState.exp -= gameState.maxExp;
                 gameState.level += 1;
-                gameState.skillPoints += 3;
+                // 10 等轉職前每升 1 等只獲得 1 點 SP，Lv.10 一轉後每升 1 等獲得 3 點 SP
+                const gainedSp = gameState.level < 10 ? 1 : 3;
+                gameState.skillPoints += gainedSp;
                 gameState.maxExp = getRequiredExpForLevel(gameState.level);
                 leveledUp = true;
 
@@ -1585,7 +1622,8 @@
                 }
             }
             if (leveledUp) {
-                recalcVitals(false);
+                spawnMapleLevelUpEffect(gameState.level);
+                recalcVitals(true);
                 if (currentModalType === 'shop') renderShopModal();
             }
         }
@@ -1775,6 +1813,17 @@
                 if (p.age >= p.maxAge) gameState.damagePopups.splice(i, 1);
             }
 
+            // 更新楓之谷原版升等特效動畫
+            for (let i = gameState.levelUpEffects.length - 1; i >= 0; i--) {
+                const eff = gameState.levelUpEffects[i];
+                eff.age += rawDt;
+                eff.sparks.forEach(sp => {
+                    sp.offsetY += sp.vy * rawDt;
+                    sp.offsetX += Math.sin(eff.age * 7 + sp.phase) * 26 * rawDt;
+                });
+                if (eff.age >= eff.maxAge) gameState.levelUpEffects.splice(i, 1);
+            }
+
             updateHud();
         }
 
@@ -1842,6 +1891,83 @@
                 });
                 ctx.restore();
             });
+
+            // 繪製楓之谷原版升等金色光柱與「LEVEL UP!」經典字樣
+            gameState.levelUpEffects.forEach(eff => {
+                const t = eff.age / eff.maxAge;
+                const alpha = t < 0.12 ? (t / 0.12) : (t > 0.72 ? Math.max(0, 1 - (t - 0.72) / 0.28) : 1);
+                const isMobile = canvas.width < 640;
+                const pillarW = (isMobile ? 66 : 92) * (1 - t * 0.18);
+                const pillarH = isMobile ? 210 : 280;
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+
+                // 1. 聖光垂直光柱漸層
+                const beamGrad = ctx.createLinearGradient(eff.x, eff.y, eff.x, eff.y - pillarH);
+                beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+                beamGrad.addColorStop(0.45, 'rgba(251, 191, 36, 0.48)');
+                beamGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = beamGrad;
+                ctx.fillRect(eff.x - pillarW / 2, eff.y - pillarH, pillarW, pillarH);
+
+                // 中央白金核心光束
+                const coreW = pillarW * 0.42;
+                const coreGrad = ctx.createLinearGradient(eff.x, eff.y, eff.x, eff.y - pillarH * 0.9);
+                coreGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+                coreGrad.addColorStop(0.6, 'rgba(254, 249, 195, 0.45)');
+                coreGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = coreGrad;
+                ctx.fillRect(eff.x - coreW / 2, eff.y - pillarH * 0.9, coreW, pillarH * 0.9);
+
+                // 2. 腳底擴散金色魔法光環
+                const ringRx = (isMobile ? 34 : 48) + t * 24;
+                const ringRy = ringRx * 0.32;
+                ctx.strokeStyle = '#fef08a';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.ellipse(eff.x, eff.y - 2, ringRx, ringRy, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // 3. 上升金色星芒粒子
+                eff.sparks.forEach(sp => {
+                    const sx = eff.x + sp.offsetX;
+                    const sy = eff.y + sp.offsetY;
+                    ctx.fillStyle = '#fef9c3';
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, sp.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // 4. 經典街機漸層「LEVEL UP!」橫幅字樣
+                const bannerY = eff.y - (isMobile ? 105 : 138) - Math.min(28, eff.age * 24);
+                const popScale = t < 0.15 ? (0.65 + (t / 0.15) * 0.45) : (t < 0.25 ? (1.1 - ((t - 0.15) / 0.1) * 0.1) : 1.0);
+                ctx.save();
+                ctx.translate(eff.x + (isMobile ? 16 : 8), bannerY);
+                ctx.scale(popScale, popScale);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.font = isMobile ? '900 20px "Arial Black", "Noto Sans TC", sans-serif' : '900 26px "Arial Black", "Noto Sans TC", sans-serif';
+
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 6.5;
+                ctx.strokeStyle = '#1e1b4b';
+                ctx.strokeText('LEVEL UP!', 0, 0);
+
+                ctx.lineWidth = 3.2;
+                ctx.strokeStyle = '#ffffff';
+                ctx.strokeText('LEVEL UP!', 0, 0);
+
+                const txtGrad = ctx.createLinearGradient(0, -14, 0, 14);
+                txtGrad.addColorStop(0, '#fef08a');
+                txtGrad.addColorStop(0.5, '#f59e0b');
+                txtGrad.addColorStop(1, '#ea580c');
+                ctx.fillStyle = txtGrad;
+                ctx.fillText('LEVEL UP!', 0, 0);
+                ctx.restore();
+
+                ctx.restore();
+            });
         }
 
         // ============================================================================
@@ -1854,9 +1980,9 @@
                 const skId = gameState.hotbar[idx];
                 const def = SKILL_DEFS.find(s => s.id === skId);
                 return `
-                    <button onclick="castSkill('${skId}', false)" class="h-9 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 ${def ? 'border-amber-400' : 'border-slate-500'} relative flex items-center justify-center shadow active:scale-95" title="${def ? def.name + ' (' + key + ')' : '空技能槽 (' + key + ')'}">
-                        <span class="text-base">${def ? def.icon : ''}</span>
-                        <span class="absolute top-0 left-1 text-[9px] font-black text-amber-300 ms-text-outline">${key}</span>
+                    <button onclick="castSkill('${skId}', false)" class="h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 ${def ? 'border-amber-400' : 'border-slate-500'} relative flex items-center justify-center shadow active:scale-95" title="${def ? def.name + ' (' + key + ')' : '空技能槽 (' + key + ')'}">
+                        <span class="text-sm sm:text-base">${def ? def.icon : ''}</span>
+                        <span class="absolute top-0 left-1 text-[8px] sm:text-[9px] font-black text-amber-300 ms-text-outline">${key}</span>
                     </button>
                 `;
             }).join('');
@@ -1872,14 +1998,14 @@
             gameState.autoBattle = !gameState.autoBattle;
             const btn = document.getElementById('btnAutoBattle');
             btn.textContent = `🤖 自動戰鬥: ${gameState.autoBattle ? '開' : '關'}`;
-            btn.className = `px-2.5 py-1.5 rounded-xl ${gameState.autoBattle ? 'bg-emerald-600 hover:bg-emerald-500 border-emerald-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-2 text-[11px] sm:text-xs font-black shadow active:scale-95`;
+            btn.className = `px-2 py-1 sm:py-1.5 rounded-xl ${gameState.autoBattle ? 'bg-emerald-600 hover:bg-emerald-500 border-emerald-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-2 text-[11px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap`;
         }
 
         function toggleAutoAdvance() {
             gameState.autoAdvanceStage = !gameState.autoAdvanceStage;
             const btn = document.getElementById('btnAutoAdvance');
             btn.textContent = `🚀 推關: ${gameState.autoAdvanceStage ? '開' : '關'}`;
-            btn.className = `px-2.5 py-1.5 rounded-xl ${gameState.autoAdvanceStage ? 'bg-sky-600 hover:bg-sky-500 border-sky-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-2 text-[11px] sm:text-xs font-black shadow active:scale-95`;
+            btn.className = `px-2 py-1 sm:py-1.5 rounded-xl ${gameState.autoAdvanceStage ? 'bg-sky-600 hover:bg-sky-500 border-sky-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-2 text-[11px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap`;
             updateHud();
         }
 
@@ -2836,6 +2962,23 @@
             }
         });
 
+        // 手機直式可視視窗動態高度鎖定（防止瀏覽器底部工具列遮擋底部狀態欄與藥水快捷鍵）
+        function syncMobileViewportHeight() {
+            const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            document.documentElement.style.height = `${vh}px`;
+            document.body.style.height = `${vh}px`;
+            document.body.style.maxHeight = `${vh}px`;
+            if (window.visualViewport && typeof window.visualViewport.offsetTop === 'number') {
+                document.body.style.top = `${window.visualViewport.offsetTop}px`;
+            }
+        }
+        window.addEventListener('resize', syncMobileViewportHeight);
+        window.addEventListener('orientationchange', () => setTimeout(syncMobileViewportHeight, 120));
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncMobileViewportHeight);
+            window.visualViewport.addEventListener('scroll', syncMobileViewportHeight);
+        }
+
         let lastFrameTime = performance.now();
         let autoSaveTimer = 0;
         function mainLoop(now) {
@@ -2855,6 +2998,7 @@
         }
 
         window.onload = function () {
+            syncMobileViewportHeight();
             initIntroScreen();
             requestAnimationFrame(mainLoop);
         };
