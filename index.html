@@ -18,6 +18,15 @@
             padding: 0;
             overflow: hidden;
             background: #0f172a;
+            height: 100vh;
+            height: 100dvh;
+            touch-action: manipulation;
+        }
+        .safe-pb {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        }
+        .safe-pt {
+            padding-top: max(0.5rem, env(safe-area-inset-top));
         }
         .ms-panel {
             background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
@@ -124,72 +133,72 @@
         }
     </style>
 </head>
-<body class="w-screen h-screen flex flex-col bg-slate-950 text-white overflow-hidden">
+<body class="w-screen h-screen h-[100dvh] flex flex-col bg-slate-950 text-white overflow-hidden">
 
     <!-- ==================== 1. 開頭封面畫面 ==================== -->
-    <div id="introScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-sky-500 via-sky-400 to-emerald-600 p-4 overflow-hidden">
+    <div id="introScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-sky-500 via-sky-400 to-emerald-600 p-3 sm:p-4 overflow-y-auto safe-pt safe-pb">
         <div id="introLeavesLayer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
 
-        <div class="relative z-10 w-full max-w-2xl flex flex-col items-center text-center">
+        <div class="relative z-10 w-full max-w-2xl flex flex-col items-center text-center my-auto">
             <!-- 版本號徽章 -->
-            <div class="mb-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/85 border border-amber-400/80 text-amber-300 text-xs font-black tracking-wider shadow-lg">
+            <div class="mb-1.5 sm:mb-2 inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-slate-900/85 border border-amber-400/80 text-amber-300 text-[11px] sm:text-xs font-black tracking-wider shadow-lg">
                 <span>🍁</span>
-                <span id="introVersionLabel">HUNTER STORY IDLE · v0.1.8</span>
-                <button onclick="openChangelogModal()" class="ml-1 px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">
+                <span id="introVersionLabel">HUNTER STORY IDLE · v0.2.4</span>
+                <button onclick="openChangelogModal()" class="ml-0.5 px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">
                     📢 更新公告
                 </button>
             </div>
 
-            <h1 class="text-3xl sm:text-5xl font-black text-amber-300 tracking-wide ms-text-outline drop-shadow-lg">
+            <h1 class="text-2xl sm:text-5xl font-black text-amber-300 tracking-wide ms-text-outline drop-shadow-lg">
                 楓之谷 · 獵人故事
             </h1>
-            <p class="mt-1 text-xs sm:text-sm font-bold text-white ms-text-outline">
+            <p class="mt-1 text-[11px] sm:text-sm font-bold text-white ms-text-outline px-2">
                 弓箭手 1～4 轉全技能 · 78 關冒險試煉 · 經典楓葉衝卷放置 RPG
             </p>
 
             <!-- 開頭對決展示舞台 -->
-            <div class="mt-4 w-full h-44 sm:h-52 rounded-2xl border-4 border-amber-400/90 bg-gradient-to-b from-sky-300/80 to-emerald-700/90 shadow-2xl relative overflow-hidden flex items-end justify-between px-6 sm:px-12 pb-6">
+            <div class="mt-3 sm:mt-4 w-full h-36 sm:h-52 rounded-2xl border-4 border-amber-400/90 bg-gradient-to-b from-sky-300/80 to-emerald-700/90 shadow-2xl relative overflow-hidden flex items-end justify-between px-4 sm:px-12 pb-5 sm:pb-6">
                 <img id="introBgImg" alt="弓箭手村" class="absolute inset-0 w-full h-full object-cover opacity-85 pixel-art" />
-                <div class="absolute inset-x-0 bottom-0 h-7 bg-gradient-to-t from-emerald-900 to-emerald-600 border-t-2 border-lime-300"></div>
+                <div class="absolute inset-x-0 bottom-0 h-6 sm:h-7 bg-gradient-to-t from-emerald-900 to-emerald-600 border-t-2 border-lime-300"></div>
 
                 <!-- 左側弓箭手 -->
                 <div class="relative z-10 flex flex-col items-center">
-                    <div id="introHeroSprite" class="w-20 h-24 sm:w-24 sm:h-28 hero-sprite-facing anim-hero-idle"></div>
-                    <span id="introHeroNameTag" class="mt-1 px-2.5 py-0.5 rounded-lg bg-slate-900/90 border border-amber-400 text-[11px] font-black text-amber-300">
+                    <div id="introHeroSprite" class="w-16 h-20 sm:w-24 sm:h-28 hero-sprite-facing anim-hero-idle"></div>
+                    <span id="introHeroNameTag" class="mt-1 px-2 py-0.5 rounded-lg bg-slate-900/90 border border-amber-400 text-[10px] sm:text-[11px] font-black text-amber-300">
                         獵人冒險家
                     </span>
                 </div>
 
-                <div class="relative z-10 self-center text-2xl sm:text-3xl font-black text-amber-300 ms-text-outline">
+                <div class="relative z-10 self-center text-xl sm:text-3xl font-black text-amber-300 ms-text-outline">
                     VS
                 </div>
 
                 <!-- 右側經典怪物群 -->
-                <div class="relative z-10 flex items-end gap-2 sm:gap-3">
-                    <div id="introMob1" class="w-12 h-12 sm:w-14 sm:h-14 flex items-end justify-center anim-monster-hop"></div>
-                    <div id="introMob2" class="w-12 h-12 sm:w-14 sm:h-14 flex items-end justify-center anim-monster-hop" style="animation-delay:0.2s"></div>
-                    <div id="introMob3" class="w-16 h-16 sm:w-20 sm:h-20 flex items-end justify-center anim-monster-hop" style="animation-delay:0.4s"></div>
+                <div class="relative z-10 flex items-end gap-1.5 sm:gap-3">
+                    <div id="introMob1" class="w-10 h-10 sm:w-14 sm:h-14 flex items-end justify-center anim-monster-hop"></div>
+                    <div id="introMob2" class="w-10 h-10 sm:w-14 sm:h-14 flex items-end justify-center anim-monster-hop" style="animation-delay:0.2s"></div>
+                    <div id="introMob3" class="w-14 h-14 sm:w-20 sm:h-20 flex items-end justify-center anim-monster-hop" style="animation-delay:0.4s"></div>
                 </div>
             </div>
 
             <!-- 角色 ID 輸入框 -->
-            <div class="mt-4 w-full max-w-sm flex items-center gap-2 bg-slate-900/85 border-2 border-amber-400/90 rounded-2xl px-3.5 py-2 shadow-lg">
+            <div class="mt-3 sm:mt-4 w-full max-w-sm flex items-center gap-2 bg-slate-900/85 border-2 border-amber-400/90 rounded-2xl px-3 py-2 shadow-lg">
                 <span class="text-xs sm:text-sm font-black text-amber-300 whitespace-nowrap">🪪 角色 ID</span>
-                <input id="inputPlayerId" type="text" maxlength="14" placeholder="請輸入角色名稱 (預設: 獵人冒險家)" oninput="previewPlayerId(this.value)" class="flex-1 bg-slate-800 text-white text-xs sm:text-sm font-bold px-2.5 py-1 rounded-lg border border-slate-600 focus:outline-none focus:border-amber-400" />
+                <input id="inputPlayerId" type="text" maxlength="14" placeholder="請輸入角色名稱 (預設: 獵人冒險家)" oninput="previewPlayerId(this.value)" class="flex-1 min-w-0 bg-slate-800 text-white text-xs sm:text-sm font-bold px-2.5 py-1.5 rounded-lg border border-slate-600 focus:outline-none focus:border-amber-400" />
             </div>
 
             <!-- 開始按鈕列 -->
-            <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
-                <button onclick="startGame(false)" class="px-7 py-3 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-base sm:text-lg border-2 border-amber-950 shadow-xl active:scale-95 transition">
+            <div class="mt-3 sm:mt-4 w-full max-w-lg grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <button onclick="startGame(false)" class="col-span-2 px-6 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-base sm:text-lg border-2 border-amber-950 shadow-xl active:scale-95 transition">
                     🏹 開始冒險之旅
                 </button>
-                <button id="btnContinueSave" onclick="startGame(true)" class="hidden px-5 py-3 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-white font-black text-sm sm:text-base border-2 border-emerald-950 shadow-xl active:scale-95 transition ms-text-outline">
+                <button id="btnContinueSave" onclick="startGame(true)" class="hidden col-span-2 px-5 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-white font-black text-xs sm:text-base border-2 border-emerald-950 shadow-xl active:scale-95 transition ms-text-outline">
                     📂 繼續上次存檔
                 </button>
-                <button onclick="openSaveModal()" class="px-4 py-3 rounded-2xl bg-sky-700/95 hover:bg-sky-600 text-white font-black text-sm border-2 border-sky-950 shadow-xl active:scale-95 transition ms-text-outline">
+                <button onclick="openSaveModal()" class="px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-sky-700/95 hover:bg-sky-600 text-white font-black text-xs sm:text-sm border-2 border-sky-950 shadow-xl active:scale-95 transition ms-text-outline">
                     📥 讀取外部存檔
                 </button>
-                <button onclick="openChangelogModal()" class="px-4 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 font-black text-sm border-2 border-amber-400/80 shadow-xl active:scale-95 transition">
+                <button onclick="openChangelogModal()" class="px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 font-black text-xs sm:text-sm border-2 border-amber-400/80 shadow-xl active:scale-95 transition">
                     📜 更新日誌
                 </button>
             </div>
@@ -202,17 +211,17 @@
             <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between border-b-2 border-amber-500/80">
                 <div class="flex items-center gap-2">
                     <span class="text-lg">📢</span>
-                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.1.8</h2>
+                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.2.4</h2>
                 </div>
-                <button onclick="closeChangelogModal()" class="w-7 h-7 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950">✕</button>
+                <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950">✕</button>
             </div>
-            <div id="changelogBody" class="p-4 space-y-3 text-slate-900 max-h-[70vh] overflow-y-auto text-xs sm:text-sm"></div>
-            <div class="px-4 py-2.5 bg-slate-100 border-t border-slate-300 flex items-center justify-between gap-2">
+            <div id="changelogBody" class="p-3 sm:p-4 space-y-3 text-slate-900 max-h-[68vh] overflow-y-auto text-xs sm:text-sm"></div>
+            <div class="px-3 sm:px-4 py-2.5 bg-slate-100 border-t border-slate-300 flex flex-wrap items-center justify-between gap-2">
                 <label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 cursor-pointer">
-                    <input id="chkHideChangelogVer" type="checkbox" class="rounded border-slate-400" />
+                    <input id="chkHideChangelogVer" type="checkbox" class="rounded border-slate-400 w-4 h-4" />
                     <span>此版本不再自動彈出</span>
                 </label>
-                <button onclick="closeChangelogModal()" class="px-5 py-1.5 rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm border border-amber-900 shadow">
+                <button onclick="closeChangelogModal()" class="px-4 py-2 rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm border border-amber-900 shadow">
                     我知道了，開始冒險！
                 </button>
             </div>
@@ -220,95 +229,98 @@
     </div>
 
     <!-- ==================== 2. 主戰鬥舞台 ==================== -->
-    <div id="battleStage" class="relative flex-1 w-full bg-gradient-to-b from-sky-400 via-sky-300 to-emerald-600 overflow-hidden">
+    <div id="battleStage" class="relative flex-1 min-h-0 w-full bg-gradient-to-b from-sky-400 via-sky-300 to-emerald-600 overflow-hidden">
         <img id="stageBgImg" alt="地圖背景" class="absolute inset-0 w-full h-full object-cover opacity-90 pixel-art pointer-events-none" />
-        <div class="absolute inset-x-0 bottom-0 h-10 sm:h-11 bg-gradient-to-t from-stone-900 via-emerald-900 to-emerald-600 border-t-4 border-lime-300 shadow-inner pointer-events-none"></div>
+        <div class="absolute inset-x-0 bottom-0 h-9 sm:h-11 bg-gradient-to-t from-stone-900 via-emerald-900 to-emerald-600 border-t-4 border-lime-300 shadow-inner pointer-events-none"></div>
 
-        <!-- 頂部控制欄 -->
-        <div class="relative z-20 w-full px-2 sm:px-3 pt-2 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-            <!-- 左上：深藍金邊關卡資訊卡 + 掛機控制按鈕 -->
-            <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
-                <div class="px-3.5 py-2 rounded-2xl bg-slate-900/95 border-2 border-amber-400/85 shadow-xl flex items-center gap-3">
-                    <span id="uiStageDot" class="w-3.5 h-3.5 rounded-full bg-emerald-400 border border-emerald-200 shadow-xs shrink-0"></span>
-                    <div class="flex flex-col">
-                        <div class="flex items-center gap-2">
-                            <span id="uiRegionName" class="text-amber-300 font-black text-xs sm:text-sm tracking-wide">維多利亞·弓箭手村</span>
-                            <span id="uiStageBadge" class="px-2 py-0.5 rounded-lg bg-blue-600 text-white font-black text-[11px] leading-none shadow-xs">第 1/78 關</span>
-                        </div>
-                        <div id="uiStageTitle" class="text-white font-black text-sm sm:text-base leading-tight mt-0.5 ms-text-outline">
-                            蝸牛小徑
+        <!-- 頂部控制欄（手機與桌面自適應雙列/並列配置） -->
+        <div class="relative z-20 w-full px-2 sm:px-3 pt-1.5 sm:pt-2 safe-pt flex flex-col md:flex-row items-stretch md:items-start justify-between gap-1.5 sm:gap-2 pointer-events-none">
+            <!-- 左側：關卡資訊卡 + 自動控制按鈕 -->
+            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                <div class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-slate-900/95 border-2 border-amber-400/85 shadow-xl flex items-center justify-between sm:justify-start gap-2.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="uiStageDot" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-400 border border-emerald-200 shadow-xs shrink-0"></span>
+                        <div class="flex flex-col min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span id="uiRegionName" class="text-amber-300 font-black text-[11px] sm:text-sm tracking-wide truncate">維多利亞·弓箭手村</span>
+                                <span id="uiStageBadge" class="px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg bg-blue-600 text-white font-black text-[10px] sm:text-[11px] leading-none shadow-xs shrink-0">第 1/78 關</span>
+                            </div>
+                            <div id="uiStageTitle" class="text-white font-black text-xs sm:text-base leading-tight mt-0.5 ms-text-outline truncate">
+                                蝸牛小徑
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <button id="btnAutoBattle" onclick="toggleAutoBattle()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-950 text-[11px] sm:text-xs font-black shadow active:scale-95">
+                <!-- 掛機與倍速控制列（手機版等寬三欄觸控按鈕） -->
+                <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1 sm:gap-1.5">
+                    <button id="btnAutoBattle" onclick="toggleAutoBattle()" class="px-2 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-950 text-[11px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
                         🤖 自動戰鬥: 開
                     </button>
 
-                    <button id="btnAutoAdvance" onclick="toggleAutoAdvance()" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white border-2 border-sky-950 text-[11px] sm:text-xs font-black shadow active:scale-95">
+                    <button id="btnAutoAdvance" onclick="toggleAutoAdvance()" class="px-2 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white border-2 border-sky-950 text-[11px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
                         🚀 推關: 開
                     </button>
 
-                    <button id="btnGameSpeed" onclick="cycleGameSpeed()" class="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-900 text-[11px] sm:text-xs font-black shadow active:scale-95">
+                    <button id="btnGameSpeed" onclick="cycleGameSpeed()" class="px-2 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 border-2 border-amber-900 text-[11px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
                         ⚡ 1x 速度
                     </button>
                 </div>
             </div>
 
-            <!-- 右上：功能選單網格 -->
-            <div class="grid grid-cols-3 sm:flex sm:flex-wrap justify-end gap-1.5 pointer-events-auto shrink-0">
-                <button onclick="openModal('map')" class="ms-panel px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black hover:brightness-105 active:scale-95">
+            <!-- 右上：功能選單（手機版六宮格橫向一排，平板以上自動排列） -->
+            <div class="grid grid-cols-6 md:flex md:flex-wrap justify-end gap-1 sm:gap-1.5 pointer-events-auto shrink-0">
+                <button onclick="openModal('map')" class="ms-panel px-1.5 sm:px-2.5 py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95">
                     <span>🗺️</span><span>地圖</span>
                 </button>
-                <button onclick="openModal('skills')" class="ms-panel px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black hover:brightness-105 active:scale-95 relative">
+                <button onclick="openModal('skills')" class="ms-panel px-1.5 sm:px-2.5 py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95 relative">
                     <span>📖</span><span>技能</span>
-                    <span id="badgeSkillPts" class="hidden -top-1.5 -right-1.5 absolute bg-red-600 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-white">0</span>
+                    <span id="badgeSkillPts" class="hidden -top-1 -right-1 absolute bg-red-600 text-white text-[9px] sm:text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-white">0</span>
                 </button>
-                <button onclick="openModal('shop')" class="ms-panel px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black hover:brightness-105 active:scale-95">
+                <button onclick="openModal('shop')" class="ms-panel px-1.5 sm:px-2.5 py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95">
                     <span>🏪</span><span>商店</span>
                 </button>
-                <button onclick="openModal('achievements')" class="ms-panel px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black hover:brightness-105 active:scale-95 relative">
+                <button onclick="openModal('achievements')" class="ms-panel px-1.5 sm:px-2.5 py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95 relative">
                     <span>🏆</span><span>成就</span>
-                    <span id="badgeAchievements" class="hidden -top-1.5 -right-1.5 absolute bg-amber-500 text-slate-950 text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-slate-900">0</span>
+                    <span id="badgeAchievements" class="hidden -top-1 -right-1 absolute bg-amber-500 text-slate-950 text-[9px] sm:text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-slate-900">0</span>
                 </button>
-                <button onclick="openModal('stats')" class="ms-panel px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black hover:brightness-105 active:scale-95">
+                <button onclick="openModal('stats')" class="ms-panel px-1.5 sm:px-2.5 py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95">
                     <span>📊</span><span>統計</span>
                 </button>
-                <button onclick="openSaveModal()" class="ms-panel px-2.5 py-1.5 rounded-xl flex items-center justify-center gap-1 text-[11px] sm:text-xs font-black hover:brightness-105 active:scale-95">
+                <button onclick="openSaveModal()" class="ms-panel px-1.5 sm:px-2.5 py-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 text-[10px] sm:text-xs font-black hover:brightness-105 active:scale-95">
                     <span>💾</span><span>存檔</span>
                 </button>
             </div>
         </div>
 
         <!-- 擊殺進度條與 BOSS 60秒限時倒數列 -->
-        <div class="relative z-20 mt-2 px-3 flex flex-col items-center pointer-events-none">
-            <div class="w-full max-w-md bg-slate-950/85 border border-slate-500 rounded-full p-1 shadow-lg flex items-center gap-2 pointer-events-auto">
-                <div class="flex-1 h-4 bg-slate-800 rounded-full overflow-hidden relative">
+        <div class="relative z-20 mt-1.5 sm:mt-2 px-2.5 sm:px-3 flex flex-col items-center pointer-events-none">
+            <div class="w-full max-w-md bg-slate-950/85 border border-slate-500 rounded-full p-0.5 sm:p-1 shadow-lg flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                <div class="flex-1 h-3.5 sm:h-4 bg-slate-800 rounded-full overflow-hidden relative">
                     <div id="stageProgressFill" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-150" style="width:0%"></div>
-                    <span id="stageProgressText" class="absolute inset-0 flex items-center justify-center text-[11px] font-black text-white ms-text-outline">
+                    <span id="stageProgressText" class="absolute inset-0 flex items-center justify-center text-[10px] sm:text-[11px] font-black text-white ms-text-outline">
                         擊殺進度: 0 / 10
                     </span>
                 </div>
-                <span id="bossTimerBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-black border border-white whitespace-nowrap">
+                <span id="bossTimerBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] sm:text-[11px] font-black border border-white whitespace-nowrap">
                     ⏱️ 60.0s
                 </span>
-                <button id="btnManualBoss" onclick="spawnStageBoss()" class="hidden px-2.5 py-0.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-black border border-rose-200 shadow whitespace-nowrap">
+                <button id="btnManualBoss" onclick="spawnStageBoss()" class="hidden px-2.5 py-0.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-[10px] sm:text-[11px] font-black border border-rose-200 shadow whitespace-nowrap">
                     👹 挑戰 BOSS
                 </button>
             </div>
 
             <!-- 頂部系統訊息提示條 -->
-            <div id="toastBanner" class="hidden mt-1.5 px-3.5 py-1 rounded-full bg-slate-900/95 border border-amber-400 text-amber-300 text-xs font-black shadow-lg"></div>
+            <div id="toastBanner" class="hidden mt-1.5 px-3 py-1 rounded-full bg-slate-900/95 border border-amber-400 text-amber-300 text-[11px] sm:text-xs font-black shadow-lg text-center max-w-[92vw]"></div>
         </div>
 
-        <!-- 楓之谷主動 BUFF 狀態列（右上角功能按鈕下方） -->
-        <div id="activeBuffBar" class="absolute top-24 sm:top-14 right-2 sm:right-3 z-20 flex flex-col items-end gap-1.5 pointer-events-none"></div>
+        <!-- 楓之谷主動 BUFF 狀態列（手機版置於進度條下方右側，桌面版置於右上功能按鈕下方） -->
+        <div id="activeBuffBar" class="absolute top-36 sm:top-24 md:top-14 right-2 sm:right-3 z-20 flex flex-col items-end gap-1 sm:gap-1.5 pointer-events-none"></div>
 
         <!-- 主角弓箭手實體層（臉朝右面向怪物） -->
-        <div id="heroEntity" class="absolute left-5 sm:left-14 bottom-10 sm:bottom-11 z-10 flex flex-col items-center pointer-events-none">
-            <div id="heroSpriteWrap" class="w-16 h-20 sm:w-20 sm:h-24 hero-sprite-facing anim-hero-idle"></div>
-            <div id="heroNameTag" class="mt-0.5 px-2 py-0.5 rounded bg-slate-950/85 border border-slate-500 text-[10px] font-black text-amber-300 whitespace-nowrap">
+        <div id="heroEntity" class="absolute left-3 sm:left-14 bottom-9 sm:bottom-11 z-10 flex flex-col items-center pointer-events-none">
+            <div id="heroSpriteWrap" class="w-14 h-18 sm:w-20 sm:h-24 hero-sprite-facing anim-hero-idle"></div>
+            <div id="heroNameTag" class="mt-0.5 px-1.5 sm:px-2 py-0.5 rounded bg-slate-950/85 border border-slate-500 text-[9px] sm:text-[10px] font-black text-amber-300 whitespace-nowrap">
                 獵人冒險家
             </div>
         </div>
@@ -322,64 +334,64 @@
     </div>
 
     <!-- ==================== 3. 底部楓之谷經典狀態欄 & 快捷欄 ==================== -->
-    <div class="ms-hud-bar w-full px-2 sm:px-3 py-2 z-30 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
-        <!-- 區塊 A：經典楓之谷 LV 橘色方塊數字 + 銀灰職業銘牌 + 內凹 MESO 框 -->
-        <div class="flex items-center gap-2 shrink-0">
-            <div class="ms-char-plate rounded-lg overflow-hidden flex items-stretch shrink-0">
+    <div class="ms-hud-bar safe-pb w-full px-2 sm:px-3 py-1.5 sm:py-2 z-30 flex flex-wrap lg:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 shrink-0">
+        <!-- 區塊 A：經典楓之谷 LV 橘色方塊數字 + 銀灰職業銘牌 + 內凹 MESO 框（手機版單行自適應寬度） -->
+        <div class="w-full lg:w-auto flex items-center justify-between lg:justify-start gap-1.5 sm:gap-2 shrink-0">
+            <div class="ms-char-plate rounded-lg overflow-hidden flex items-stretch min-w-0 flex-1 sm:flex-initial">
                 <!-- 左側黑底 LV. + 橘色小方塊數字 -->
-                <div class="ms-lv-box px-2.5 py-1.5 flex items-center gap-1.5">
-                    <span class="text-white font-black text-xs sm:text-sm tracking-tight ms-text-outline">LV.</span>
+                <div class="ms-lv-box px-2 sm:px-2.5 py-1 sm:py-1.5 flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <span class="text-white font-black text-[11px] sm:text-sm tracking-tight ms-text-outline">LV.</span>
                     <div id="uiLevelTiles" class="flex items-center gap-0.5">
-                        <span class="ms-lv-tile w-4 h-5 rounded-[3px] flex items-center justify-center text-white font-black text-xs">1</span>
+                        <span class="ms-lv-tile w-3.5 h-4 sm:w-4 sm:h-5 rounded-[3px] flex items-center justify-center text-white font-black text-[11px] sm:text-xs">1</span>
                     </div>
                 </div>
                 <!-- 右側銀灰漸層職業、ATK 與角色 ID -->
-                <div class="ms-job-plate px-2.5 py-1 flex items-center justify-between gap-2.5 min-w-[148px]">
-                    <div class="flex flex-col justify-center">
-                        <span id="uiJobName" class="text-white font-black text-[11px] sm:text-xs leading-tight ms-text-outline whitespace-nowrap">初心者</span>
+                <div class="ms-job-plate px-2 sm:px-2.5 py-1 flex items-center justify-between gap-1.5 sm:gap-2.5 min-w-0 flex-1 sm:min-w-[148px]">
+                    <div class="flex flex-col justify-center min-w-0">
+                        <span id="uiJobName" class="text-white font-black text-[10px] sm:text-xs leading-tight ms-text-outline truncate">初心者</span>
                         <span class="text-slate-100 font-black text-[10px] sm:text-[11px] leading-tight whitespace-nowrap">ATK <span id="uiAtkVal" class="text-amber-300">14</span></span>
                     </div>
-                    <span id="uiHudPlayerId" class="px-1.5 py-0.5 rounded bg-slate-900/55 border border-slate-300/40 text-amber-200 font-black text-[10px] sm:text-[11px] whitespace-nowrap ms-text-outline">
+                    <span id="uiHudPlayerId" class="px-1.5 py-0.5 rounded bg-slate-900/55 border border-slate-300/40 text-amber-200 font-black text-[9px] sm:text-[11px] truncate max-w-[74px] sm:max-w-none ms-text-outline">
                         獵人冒險家
                     </span>
                 </div>
             </div>
 
             <!-- 楓幣金屬外框 + 內凹 MESO 黑框 -->
-            <div class="ms-char-plate px-2 py-1 rounded-lg flex items-center gap-2 shrink-0">
-                <span class="w-5 h-5 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 border border-amber-900 text-amber-950 font-black text-[11px] flex items-center justify-center shadow-xs">🍁</span>
-                <div class="ms-lv-box px-2.5 py-1 rounded flex items-center gap-1.5 min-w-[96px] justify-between">
-                    <span class="text-amber-400 font-black text-[10px] tracking-wider">MESO</span>
-                    <span id="uiMesos" class="text-amber-200 font-black text-xs sm:text-sm whitespace-nowrap">0</span>
+            <div class="ms-char-plate px-1.5 sm:px-2 py-1 rounded-lg flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 border border-amber-900 text-amber-950 font-black text-[10px] sm:text-[11px] flex items-center justify-center shadow-xs">🍁</span>
+                <div class="ms-lv-box px-2 sm:px-2.5 py-0.5 sm:py-1 rounded flex items-center gap-1 sm:gap-1.5 min-w-[76px] sm:min-w-[96px] justify-between">
+                    <span class="text-amber-400 font-black text-[9px] sm:text-[10px] tracking-wider">MESO</span>
+                    <span id="uiMesos" class="text-amber-200 font-black text-[11px] sm:text-sm whitespace-nowrap">0</span>
                 </div>
             </div>
         </div>
 
         <!-- 區塊 B：楓之谷經典 HP / MP / EXP 三條量表 -->
-        <div class="w-full lg:flex-1 min-w-[260px] grid grid-cols-3 gap-1.5">
+        <div class="w-full lg:flex-1 min-w-0 grid grid-cols-3 gap-1 sm:gap-1.5">
             <!-- HP 量表 -->
-            <div class="ms-gauge-frame h-7 rounded-md p-0.5 flex items-center gap-1 relative overflow-hidden">
-                <span class="px-1.5 h-full rounded-[3px] bg-gradient-to-b from-rose-500 to-red-700 text-white font-black text-[10px] flex items-center justify-center shrink-0 border border-rose-300/60">HP</span>
+            <div class="ms-gauge-frame h-6 sm:h-7 rounded-md p-0.5 flex items-center gap-0.5 sm:gap-1 relative overflow-hidden">
+                <span class="px-1 sm:px-1.5 h-full rounded-[3px] bg-gradient-to-b from-rose-500 to-red-700 text-white font-black text-[9px] sm:text-[10px] flex items-center justify-center shrink-0 border border-rose-300/60">HP</span>
                 <div class="flex-1 h-full bg-slate-950 rounded-[3px] relative overflow-hidden">
                     <div id="barHpFill" class="h-full bg-gradient-to-r from-red-600 via-rose-500 to-red-400 transition-all duration-100" style="width:100%"></div>
                     <div class="ms-gauge-gloss absolute inset-0 pointer-events-none"></div>
-                    <span id="barHpText" class="absolute inset-0 flex items-center justify-center text-[10px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">[120/120]</span>
+                    <span id="barHpText" class="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">[120/120]</span>
                 </div>
             </div>
 
             <!-- MP 量表 -->
-            <div class="ms-gauge-frame h-7 rounded-md p-0.5 flex items-center gap-1 relative overflow-hidden">
-                <span class="px-1.5 h-full rounded-[3px] bg-gradient-to-b from-sky-400 to-blue-700 text-white font-black text-[10px] flex items-center justify-center shrink-0 border border-sky-200/60">MP</span>
+            <div class="ms-gauge-frame h-6 sm:h-7 rounded-md p-0.5 flex items-center gap-0.5 sm:gap-1 relative overflow-hidden">
+                <span class="px-1 sm:px-1.5 h-full rounded-[3px] bg-gradient-to-b from-sky-400 to-blue-700 text-white font-black text-[9px] sm:text-[10px] flex items-center justify-center shrink-0 border border-sky-200/60">MP</span>
                 <div class="flex-1 h-full bg-slate-950 rounded-[3px] relative overflow-hidden">
                     <div id="barMpFill" class="h-full bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 transition-all duration-100" style="width:100%"></div>
                     <div class="ms-gauge-gloss absolute inset-0 pointer-events-none"></div>
-                    <span id="barMpText" class="absolute inset-0 flex items-center justify-center text-[10px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">[60/60]</span>
+                    <span id="barMpText" class="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">[60/60]</span>
                 </div>
             </div>
 
             <!-- EXP 量表 -->
-            <div class="ms-gauge-frame h-7 rounded-md p-0.5 flex items-center gap-1 relative overflow-hidden">
-                <span class="px-1.5 h-full rounded-[3px] bg-gradient-to-b from-amber-400 to-yellow-600 text-slate-950 font-black text-[10px] flex items-center justify-center shrink-0 border border-yellow-200/80">EXP</span>
+            <div class="ms-gauge-frame h-6 sm:h-7 rounded-md p-0.5 flex items-center gap-0.5 sm:gap-1 relative overflow-hidden">
+                <span class="px-1 sm:px-1.5 h-full rounded-[3px] bg-gradient-to-b from-amber-400 to-yellow-600 text-slate-950 font-black text-[9px] sm:text-[10px] flex items-center justify-center shrink-0 border border-yellow-200/80">EXP</span>
                 <div class="flex-1 h-full bg-slate-950 rounded-[3px] relative overflow-hidden">
                     <div id="barExpFill" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-lime-300 transition-all duration-150" style="width:0%"></div>
                     <!-- 10% 分段刻度 -->
@@ -391,23 +403,23 @@
                         <div class="border-r border-black/35"></div><div></div>
                     </div>
                     <div class="ms-gauge-gloss absolute inset-0 pointer-events-none"></div>
-                    <span id="barExpText" class="absolute inset-0 flex items-center justify-center text-[10px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">0.0%</span>
+                    <span id="barExpText" class="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">0.0%</span>
                 </div>
             </div>
         </div>
 
-        <!-- 區塊 C：Q/W/E/A/S/D 技能快捷欄 + 1/2 紅藍藥水 -->
-        <div class="w-full lg:w-auto flex items-center justify-center gap-1 shrink-0">
-            <div id="skillHotbar" class="flex items-center gap-1"></div>
-            <div class="w-px h-7 bg-slate-500 mx-0.5"></div>
+        <!-- 區塊 C：Q/W/E/A/S/D 技能快捷欄 + 1/2 紅藍藥水（手機版8格等寬觸控按鈕） -->
+        <div class="w-full lg:w-auto grid grid-cols-8 sm:flex items-center justify-center gap-1 shrink-0">
+            <div id="skillHotbar" class="contents sm:flex sm:items-center sm:gap-1"></div>
+            <div class="hidden sm:block w-px h-7 bg-slate-500 mx-0.5"></div>
             <!-- 紅色藥水 (鍵盤 1) -->
-            <button onclick="usePotion('hp')" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 border-slate-400 relative flex items-center justify-center shadow active:scale-95" title="紅色藥水 (快捷鍵 1)">
+            <button onclick="usePotion('hp')" class="h-9 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 border-slate-400 relative flex items-center justify-center shadow active:scale-95" title="紅色藥水 (快捷鍵 1)">
                 <span class="text-base">🧪</span>
                 <span class="absolute top-0 left-1 text-[9px] font-black text-amber-300 ms-text-outline">1</span>
                 <span id="uiHpPotCount" class="absolute bottom-0 right-1 text-[9px] font-black text-white ms-text-outline">5</span>
             </button>
             <!-- 藍色藥水 (鍵盤 2) -->
-            <button onclick="usePotion('mp')" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 border-slate-400 relative flex items-center justify-center shadow active:scale-95" title="藍色藥水 (快捷鍵 2)">
+            <button onclick="usePotion('mp')" class="h-9 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 border-slate-400 relative flex items-center justify-center shadow active:scale-95" title="藍色藥水 (快捷鍵 2)">
                 <span class="text-base">💧</span>
                 <span class="absolute top-0 left-1 text-[9px] font-black text-amber-300 ms-text-outline">2</span>
                 <span id="uiMpPotCount" class="absolute bottom-0 right-1 text-[9px] font-black text-white ms-text-outline">5</span>
@@ -416,11 +428,11 @@
     </div>
 
     <!-- ==================== 4. 通用遊戲功能彈窗 ==================== -->
-    <div id="modalOverlay" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
-        <div id="modalBox" class="ms-panel w-full max-w-2xl max-h-[86vh] rounded-2xl flex flex-col overflow-hidden">
-            <div class="px-4 py-2.5 bg-gradient-to-r from-slate-800 to-slate-700 text-white flex items-center justify-between border-b-2 border-slate-900">
-                <h2 id="modalTitle" class="text-sm sm:text-base font-black text-amber-300">視窗標題</h2>
-                <button onclick="closeModal()" class="w-7 h-7 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950">✕</button>
+    <div id="modalOverlay" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div id="modalBox" class="ms-panel w-full max-w-2xl max-h-[88dvh] sm:max-h-[86vh] rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden safe-pb">
+            <div class="px-3.5 sm:px-4 py-2.5 bg-gradient-to-r from-slate-800 to-slate-700 text-white flex items-center justify-between border-b-2 border-slate-900 shrink-0">
+                <h2 id="modalTitle" class="text-sm sm:text-base font-black text-amber-300 truncate pr-2">視窗標題</h2>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950 shrink-0">✕</button>
             </div>
             <div id="modalBody" class="p-3 sm:p-4 overflow-y-auto space-y-3 text-slate-900"></div>
         </div>
@@ -428,9 +440,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 23 次 = v0.2.3）
+        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 24 次 = v0.2.4）
         // ============================================================================
-        const REVISION_COUNT = 23;
+        const REVISION_COUNT = 24;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -442,12 +454,12 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.2.3',
+                ver: 'v0.2.4',
                 date: '當前版本更新資訊',
                 highlight: true,
                 items: [
-                    '❤️ 重新設計全 85 道關卡小怪與 BOSS 魔王血量曲線，提升各階段坦度與技能連擊爽快感。',
-                    '👑 強化 BOSS 魔王關首領血量倍率（提升至小怪 6.5 倍），讓 60 秒限時討伐更具挑戰性。'
+                    '📱 新增全方位手機畫面自適應（支援動態視窗高度 100dvh、安全區域邊距與直向窄螢幕戰鬥距離調整）。',
+                    '👆 優化手機觸控體驗：頂部六大功能鍵與底部 8 格技能／藥水快捷欄改為大面積觸控排版，彈窗改為手機底部抽屜式全寬面板。'
                 ]
             }
         ];
@@ -1309,20 +1321,24 @@
         function spawnMonster(isBoss = false, offsetX = 0) {
             const stageEl = document.getElementById('battleStage');
             const stageW = stageEl ? stageEl.clientWidth : window.innerWidth;
+            const isMobile = stageW < 640;
             const st = STAGES[gameState.stageIdx] || STAGES[0];
             const uid = monsterUidCounter++;
             const maxHp = isBoss ? Math.round(st.mobHp * 6.5) : st.mobHp;
             const mDef = isBoss ? st.boss : st.mob;
-            const size = isBoss ? 116 : 68;
-            const x = Math.max(240, stageW - 95 - offsetX);
+            const size = isBoss ? (isMobile ? 92 : 116) : (isMobile ? 54 : 68);
+            const minSpawnX = isMobile ? 165 : 240;
+            const rightPad = isMobile ? 48 : 95;
+            const scaledOffset = isMobile ? Math.round(offsetX * 0.55) : offsetX;
+            const x = Math.max(minSpawnX, stageW - rightPad - scaledOffset);
 
             const dom = document.createElement('div');
             dom.id = `mob_${uid}`;
-            dom.className = 'absolute bottom-10 sm:bottom-11 flex flex-col items-center pointer-events-none transition-transform duration-75';
+            dom.className = 'absolute bottom-9 sm:bottom-11 flex flex-col items-center pointer-events-none transition-transform duration-75';
             dom.style.left = `${x}px`;
             dom.style.transform = 'translateX(-50%)';
             dom.innerHTML = `
-                <div class="w-20 sm:w-24 h-2.5 bg-slate-950 rounded-full border border-slate-500 overflow-hidden mb-1 shadow">
+                <div class="w-16 sm:w-24 h-2 sm:h-2.5 bg-slate-950 rounded-full border border-slate-500 overflow-hidden mb-1 shadow">
                     <div id="mob_hp_${uid}" class="h-full ${isBoss ? 'bg-gradient-to-r from-rose-600 to-amber-400' : 'bg-rose-500'}" style="width:100%"></div>
                 </div>
                 <div id="mob_spr_${uid}" style="width:${size}px;height:${size}px" class="flex items-end justify-center anim-monster-hop"></div>
@@ -1344,7 +1360,7 @@
                 speed: isBoss ? 22 : (st.isSwarmStage ? 44 : 32),
                 atkCd: 1.0,
                 stunTimer: 0,
-                radius: isBoss ? 48 : 30
+                radius: isBoss ? (isMobile ? 38 : 48) : (isMobile ? 24 : 30)
             });
         }
 
@@ -1369,8 +1385,9 @@
         function fireProjectile(opts) {
             const stageEl = document.getElementById('battleStage');
             const stageH = stageEl ? stageEl.clientHeight : window.innerHeight;
-            const startX = window.innerWidth < 640 ? 64 : 104;
-            const startY = stageH - 86 + (opts.offsetY || 0);
+            const isMobile = window.innerWidth < 640;
+            const startX = isMobile ? 54 : 104;
+            const startY = stageH - (isMobile ? 68 : 86) + (opts.offsetY || 0);
             gameState.arrows.push({
                 x: startX,
                 y: startY,
@@ -1837,7 +1854,7 @@
                 const skId = gameState.hotbar[idx];
                 const def = SKILL_DEFS.find(s => s.id === skId);
                 return `
-                    <button onclick="castSkill('${skId}', false)" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 ${def ? 'border-amber-400' : 'border-slate-500'} relative flex items-center justify-center shadow active:scale-95" title="${def ? def.name + ' (' + key + ')' : '空技能槽 (' + key + ')'}">
+                    <button onclick="castSkill('${skId}', false)" class="h-9 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 ${def ? 'border-amber-400' : 'border-slate-500'} relative flex items-center justify-center shadow active:scale-95" title="${def ? def.name + ' (' + key + ')' : '空技能槽 (' + key + ')'}">
                         <span class="text-base">${def ? def.icon : ''}</span>
                         <span class="absolute top-0 left-1 text-[9px] font-black text-amber-300 ms-text-outline">${key}</span>
                     </button>
