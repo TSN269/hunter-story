@@ -1623,7 +1623,10 @@
         function renderActiveBuffs() {
             const bar = document.getElementById('activeBuffBar');
             if (!bar) return;
-            const entries = Object.entries(gameState.buffs).filter(([, b]) => b && b.rem > 0);
+            const priorityOrder = { exp_coupon: 1, snowflake: 2 };
+            const entries = Object.entries(gameState.buffs)
+                .filter(([, b]) => b && b.rem > 0)
+                .sort(([idA], [idB]) => (priorityOrder[idA] || 99) - (priorityOrder[idB] || 99));
             if (entries.length === 0) {
                 bar.innerHTML = '';
                 return;
