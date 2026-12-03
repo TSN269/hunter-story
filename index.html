@@ -145,7 +145,7 @@
         <div class="relative z-10 w-full max-w-2xl flex flex-col items-center text-center my-auto">
             <div class="mb-1.5 sm:mb-2 inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-slate-900/85 border border-amber-400/80 text-amber-300 text-[11px] sm:text-xs font-black tracking-wider shadow-lg">
                 <span>🍁</span>
-                <span id="introVersionLabel">HUNTER STORY IDLE · v0.3.3</span>
+                <span id="introVersionLabel">HUNTER STORY IDLE · v0.3.4</span>
                 <button onclick="openChangelogModal()" class="ml-0.5 px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">
                     📢 更新公告
                 </button>
@@ -195,7 +195,7 @@
                 <button onclick="openSaveModal()" class="px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-sky-700/95 hover:bg-sky-600 text-white font-black text-xs sm:text-sm border-2 border-sky-950 shadow-xl active:scale-95 transition ms-text-outline">
                     📥 讀取外部存檔
                 </button>
-                <button onclick="openChangelogModal()" class="px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 font-black text-xs sm:text-sm border-2 border-amber-400/80 shadow-xl active:scale-95 transition">
+                <button onclick="openVersionHistoryModal()" class="px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 font-black text-xs sm:text-sm border-2 border-amber-400/80 shadow-xl active:scale-95 transition">
                     📜 更新日誌
                 </button>
                 <a href="https://www.threads.com/share/BAa7y_lwN_" target="_blank" rel="noopener noreferrer" class="col-span-2 sm:col-span-1 px-3 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-sky-300 hover:text-amber-300 font-black text-xs sm:text-sm border-2 border-sky-400/80 shadow-xl active:scale-95 transition underline decoration-sky-400/80 underline-offset-4">
@@ -205,23 +205,23 @@
         </div>
     </div>
 
-    <!-- ==================== 開頭版本更新公告彈窗 ==================== -->
+    <!-- ==================== 開頭版本更新公告與日誌彈窗 ==================== -->
     <div id="changelogModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
         <div class="ms-panel w-full max-w-lg rounded-2xl flex flex-col overflow-hidden border-2 border-amber-500 shadow-2xl">
             <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between border-b-2 border-amber-500/80">
                 <div class="flex items-center gap-2">
                     <span class="text-lg">📢</span>
-                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.3.3</h2>
+                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.3.4</h2>
                 </div>
                 <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950">✕</button>
             </div>
             <div id="changelogBody" class="p-3 sm:p-4 space-y-3 text-slate-900 max-h-[68vh] overflow-y-auto text-xs sm:text-sm"></div>
             <div class="px-3 sm:px-4 py-2.5 bg-slate-100 border-t border-slate-300 flex flex-wrap items-center justify-between gap-2">
-                <label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 cursor-pointer">
+                <label id="changelogHideOptLabel" class="flex items-center gap-1.5 text-xs font-bold text-slate-600 cursor-pointer">
                     <input id="chkHideChangelogVer" type="checkbox" class="rounded border-slate-400 w-4 h-4" />
                     <span>此版本不再自動彈出</span>
                 </label>
-                <button onclick="closeChangelogModal()" class="px-4 py-2 rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm border border-amber-900 shadow">
+                <button id="changelogConfirmBtn" onclick="closeChangelogModal()" class="ml-auto px-4 py-2 rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm border border-amber-900 shadow">
                     我知道了，開始冒險！
                 </button>
             </div>
@@ -427,9 +427,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 33 次 = v0.3.3）
+        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 34 次 = v0.3.4）
         // ============================================================================
-        const REVISION_COUNT = 33;
+        const REVISION_COUNT = 34;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -441,12 +441,118 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.3.3',
-                date: '當前版本更新資訊',
+                ver: 'v0.3.4',
+                date: '當前最新版本',
                 highlight: true,
                 items: [
-                    '📏 參考楓之谷原版比例調整小怪尺寸：小怪改以原版像素等比例（1.35x）呈現，與主角體型比例更貼近原版楓之谷。',
-                    '🛡️ 裝備與自動補水整合：支援穿戴／卸下全部位裝備並即時同步角色外觀，頂部新增自動補水開關與門檻設定。'
+                    '📢 分離「更新公告」與「更新日誌」按鈕功能：更新公告專注顯示當前最新重點；更新日誌完整收錄歷代每一版的更新紀錄。'
+                ]
+            },
+            {
+                ver: 'v0.3.3',
+                date: '比例與體驗調校',
+                items: [
+                    '📏 參考楓之谷原版比例調整小怪尺寸（1.35x 原版像素倍率），與主角站在一起時體型比例更加協調。'
+                ]
+            },
+            {
+                ver: 'v0.3.2',
+                date: '戰鬥視覺強化',
+                items: [
+                    '👾 放大戰鬥舞台上的小怪與 BOSS 顯示容器與碰撞判定位移，提升打擊辨識度。'
+                ]
+            },
+            {
+                ver: 'v0.3.1',
+                date: '外觀與怪物校準',
+                items: [
+                    '🎩 修復穿戴帽子／裝備時角色懸空變小的問題（替換原版冒險家頭巾並貼齊地面錨點）。',
+                    '🛡️ 商店新增「卸下裝備」功能，可隨時取消穿戴武器或防具。',
+                    '🟢 修正綠水靈森林、藍水靈等關卡怪物 ID 對應關係。'
+                ]
+            },
+            {
+                ver: 'v0.3.0',
+                date: '自動補水系統',
+                items: [
+                    '🧪 頂部新增「自動補水」開關與門檻設定，紅／藍水任一低於設定瓶數時自動各買 10 瓶（楓幣不足則買入最大可負擔數量）。'
+                ]
+            },
+            {
+                ver: 'v0.2.9',
+                date: '原版攻擊動作',
+                items: [
+                    '🏹 新增角色原版拉弓射擊 (shoot1) 與投擲 (swingO1) 攻擊動畫切換。'
+                ]
+            },
+            {
+                ver: 'v0.2.8',
+                date: '紙娃娃即時換裝',
+                items: [
+                    '👕 穿戴武器與各部位防具時，主角楓之谷紙娃娃立繪即時換上對應裝備外觀。',
+                    '🔗 開頭畫面新增「By TSN」作者連結。'
+                ]
+            },
+            {
+                ver: 'v0.2.7',
+                date: '成就擴充與手套調整',
+                items: [
+                    '🏆 成就殿堂擴增至 120 項里程碑，SP 獎勵全面減半平衡。',
+                    '🧤 手套屬性改為提供物理攻擊力（數值為原防禦力減半）。',
+                    '🗺️ 精準校準全 85 關小怪與關卡名稱對應。'
+                ]
+            },
+            {
+                ver: 'v0.2.6',
+                date: '五大防具部位擴充',
+                items: [
+                    '🛡️ 防具擴充為「帽子、衣服/套服、手套、鞋子、披風」五大部位並新增額外 MP 上限屬性。',
+                    '🙈 成就視窗新增「隱藏已領取獎勵」篩選勾選框。'
+                ]
+            },
+            {
+                ver: 'v0.2.5',
+                date: '原版升等特效',
+                items: [
+                    '✨ 新增楓之谷原版金色聖光柱與 LEVEL UP! 升等特效。',
+                    '📖 調整 Lv.10 一轉前每升 1 等獲得 1 點 SP，一轉後每升 1 等獲得 3 點 SP。'
+                ]
+            },
+            {
+                ver: 'v0.2.4',
+                date: '手機直式螢幕適配',
+                items: [
+                    '📱 新增全方位手機畫面自適應與可視視窗動態高度鎖定，解決手機直式瀏覽器底部裁切問題。'
+                ]
+            },
+            {
+                ver: 'v0.2.3',
+                date: '怪物與首領血量重設計',
+                items: [
+                    '❤️ 重新設計分段階梯血量成長曲線，BOSS 總血量提升至同關小怪 6.5 倍。'
+                ]
+            },
+            {
+                ver: 'v0.2.2',
+                date: '存檔匯出匯入與純淨戰鬥介面',
+                items: [
+                    '📤 新增匯出存檔代碼／下載 .json 備份檔與讀取外部存檔功能。',
+                    '👾 隱藏小怪與 BOSS 頭頂文字名稱並全面使用楓之谷原版動態怪物素材。'
+                ]
+            },
+            {
+                ver: 'v0.2.1',
+                date: '原版主角立繪修復',
+                items: [
+                    '🧍 修復楓之谷原版人物紙娃娃渲染，修正多組怪物與首領素材編號。'
+                ]
+            },
+            {
+                ver: 'v0.2.0',
+                date: '強化系統與 16x 加速',
+                items: [
+                    '📜 修正衝卷楓幣檢查、設定武器強化上限為 7 次，並加回「重置強化」與「重置技能點數」。',
+                    '⚡ 戰鬥倍速擴充支援至 16x 速度。'
                 ]
             }
         ];
@@ -495,7 +601,7 @@
             { name: '黃獨角獅', id: 5120001 }, { name: '藍獨角獅', id: 5120002 },
             { name: '星光精靈', id: 3210200 }, { name: '小雪球', id: 5100000 }, { name: '野狼', id: 5130104 },
             { name: '白狼人', id: 7130000 }, { name: '酷寒殭屍', id: 6230600 }, { name: '地獄獵犬', id: 7130001 },
-            { name: '發條熊', id: 3210800 }, { name: '幽魂發條熊', id: 6230400 },
+            { name: '發條熊', id: 3210800 }, { name: '幽魂發條熊', id: 6230100 },
             { name: '機器章魚', id: 3230302 }, { name: '積木泥人', id: 4230109 },
             { name: '維京海盜', id: 7130100 }, { name: '邪惡半人馬', id: 7130002 }, { name: '噴火龍', id: 8150101 },
             { name: '藍翼龍', id: 8150100 }, { name: '回憶守護兵', id: 8200001 }, { name: '後悔守護兵', id: 8200003 },
@@ -503,41 +609,41 @@
         ];
 
         const STAGE_MOB_NAMES = [
-            // Page 1 (1-5)
+            // Page 1 (1-5): 蝸牛小徑, 藍蝸牛草原, 菇菇寶貝山丘, 綠水靈樹林, 巨無霸紅蝸牛王
             '綠蝸牛', '藍蝸牛', '菇菇寶貝', '綠水靈', '紅蝸牛',
-            // Page 2 (6-10)
+            // Page 2 (6-10): 綠菇菇小徑, 刺菇菇訓練場, 肥肥海岸邊境, 緞帶肥肥牧場, 菇菇王的森林
             '綠菇菇', '刺菇菇', '肥肥', '緞帶肥肥', '刺菇菇',
-            // Page 3 (11-15)
+            // Page 3 (11-15): 大木林入口, 綠風妖精小徑, 黑斧木妖樹洞, 詛咒娃娃樹屋, 樹妖王深處
             '木妖', '綠風妖精', '黑斧木妖', '詛咒娃娃', '黑斧木妖',
-            // Page 4 (16-20)
-            '木妖', '黑肥肥', '野豬', '火獨眼獸', '黑肥肥',
-            // Page 5 (21-25)
-            '綠水靈', '章魚怪', '鱷魚', '藍水靈', '藍水靈',
-            // Page 6 (26-30)
+            // Page 4 (16-20): 岩石荒野 I, 黑肥肥領土, 野豬之地 II, 火獨眼獸洞穴, 鋼之肥肥王
+            '黑肥肥', '黑肥肥', '野豬', '火獨眼獸', '黑肥肥',
+            // Page 5 (21-25): 工地北方, 章魚怪大樓, 鱷魚潭沼澤, 地下鐵 B1 車廂, 超級綠水靈王
+            '章魚怪', '章魚怪', '鱷魚', '藍水靈', '藍水靈',
+            // Page 6 (26-30): 螞蟻洞廣場 I, 刺菇菇地下道, 殭屍菇菇殿堂, 青龍洞穴入口, 巴洛古守衛
             '刺菇菇', '刺菇菇', '殭屍菇菇', '青龍', '殭屍菇菇',
-            // Page 7 (31-35)
+            // Page 7 (31-35): 螞蟻洞廣場 V, 青龍峽谷, 紅龍峭壁, 被遺忘的祭壇, 魔王巴洛古
             '殭屍菇菇', '青龍', '紅龍', '火肥肥', '紅龍',
-            // Page 8 (36-40)
-            '星光精靈', '黃獨角獅', '紅獨角獅', '星光精靈', '紅獨角獅',
-            // Page 9 (41-45)
+            // Page 8 (36-40): 雲彩公園 I, 三色庭園, 紅獨角獅山丘, 星光精靈庭院, 艾利傑的庭園
+            '星光精靈', '黃獨角獅', '紅獨角獅', '星光精靈', '藍獨角獅',
+            // Page 9 (41-45): 冰面 I, 小雪球山谷, 野狼領域, 白狼人雪原, 雪毛怪人與企鵝王
             '小雪球', '小雪球', '野狼', '白狼人', '白狼人',
-            // Page 10 (46-50)
-            '地獄獵犬', '酷寒殭屍', '地獄獵犬', '火肥肥', '地獄獵犬',
-            // Page 11 (51-55)
+            // Page 10 (46-50): 試煉洞穴 I, 酷寒殭屍墓地, 地獄獵犬巢穴, 殘暴炎魔祭壇, 殘暴炎魔·本體
+            '酷寒殭屍', '酷寒殭屍', '地獄獵犬', '火肥肥', '地獄獵犬',
+            // Page 11 (51-55): 愛奧斯塔 100 層, 發條熊工廠, 機器章魚車間, 積木泥人城牆, 巨型積木泥人王
             '發條熊', '發條熊', '機器章魚', '積木泥人', '積木泥人',
-            // Page 12 (56-60)
-            '幽魂發條熊', '幽魂發條熊', '維京海盜', '幽魂發條熊', '維京海盜',
-            // Page 13 (61-65)
+            // Page 12 (56-60): 時間之路 I, 幽魂發條熊領地, 維京戰艦甲板, 扭曲時間迴廊, 拉圖斯·時間之王
+            '幽魂發條熊', '幽魂發條熊', '維京海盜', '維京海盜', '維京海盜',
+            // Page 13 (61-65): 米納爾森林西邊, 半人馬領土, 噴火龍棲息地, 翼龍峽谷深處, 闇黑龍王·覺醒
             '邪惡半人馬', '邪惡半人馬', '噴火龍', '藍翼龍', '藍翼龍',
-            // Page 14 (66-70)
+            // Page 14 (66-70): 回憶之路 1, 後悔之路 3, 忘卻之路 4, 神之黃昏前哨, 守護獸·多多
             '回憶守護兵', '後悔守護兵', '忘卻守護兵', '忘卻守護兵', '忘卻守護兵',
-            // Page 15 (71-75)
+            // Page 15 (71-75): 時間裂縫, 混沌守護軍團, 女神之鏡殿堂, 皮卡啾祭壇入口, 混沌皮卡啾
             '維京海盜', '藍翼龍', '星光精靈', '忘卻守護兵', '忘卻守護兵',
-            // Page 16 (76-78)
+            // Page 16 (76-78): 暗黑軍團前線, 黑魔法師禁衛軍, 終極世界決戰·第78關
             '邪惡半人馬', '忘卻守護兵', '藍翼龍',
-            // Page 17 (79-82)
+            // Page 17 (79-82): 混沌試煉 I ~ 混沌遠征隊首領
             '噴火龍', '藍翼龍', '忘卻守護兵', '忘卻守護兵',
-            // Page 18 (83-85)
+            // Page 18 (83-85): 神話殿堂·序章 ~ 創世神話·最終試煉
             '回憶守護兵', '忘卻守護兵', '藍翼龍'
         ];
 
@@ -616,7 +722,7 @@
             // 初心者 (Tier 0)
             { id: 'snail_throw', tier: 0, name: '嫩寶丟擲術', type: 'active', maxLv: 3, mpCost: 4, cd: 1.8, icon: '🐚', desc: '消耗 MP 投擲強力蝸牛殼造成固定高傷' },
             { id: 'recovery', tier: 0, name: '生命治癒', type: 'buff', maxLv: 3, mpCost: 12, cd: 10, icon: '💚', desc: '立即恢復大量 HP（最高恢復 45% 最大生命）' },
-            { id: 'nimble_feet', tier: 0, name: '疾風步', type: 'passive', maxLv: 3, mpCost: 0, cd: 0, icon: '👟', desc: '永久提升基礎攻擊速度與閃避能力' },
+            { id: 'nimble_feet', tier: 0, name: '疾風步', type: 'passive', maxLv: 3, mpCost: 0, cd: 0, icon: '👟', desc: '永久提升基礎攻撃速度與閃避能力' },
 
             // 一轉·弓箭手 (Tier 1)
             { id: 'arrow_blow', tier: 1, name: '斷魂箭', type: 'active', maxLv: 20, mpCost: 10, cd: 2.2, icon: '🏹', desc: '凝聚魔力射出強力一擊，最高造成 260% 傷害' },
@@ -654,16 +760,16 @@
 
         const HOTBAR_KEYS = ['Q', 'W', 'E', 'A', 'S', 'D'];
 
-        const ARMOR_SLOTS = ['hat', 'body', 'gloves', 'shoes', 'cape'];
-        const ARMOR_SLOT_NAMES = {
-            hat: '🎩 帽子',
-            body: '👕 衣服/套服',
-            gloves: '🧤 手套',
-            shoes: '👢 鞋子',
-            cape: '🧣 披風'
+        const ARMOR_SLOTS = ['hat', 'armor', 'gloves', 'shoes', 'cape'];
+        const ARMOR_SLOT_META = {
+            hat: { label: '🎩 帽子', icon: '🎩' },
+            armor: { label: '👕 衣服/套服', icon: '👕' },
+            gloves: { label: '🧤 手套', icon: '🧤' },
+            shoes: { label: '👢 鞋子', icon: '👢' },
+            cape: { label: '🧣 披風', icon: '🧣' }
         };
 
-        // 武器 (12 把) + 五大防具部位 (共 25 件，含 HP 與 MP 屬性；手套改加 ATK 且數值減半)
+        // 武器 (12 把) + 五大部位防具 (25 件，皆含額外 MP 屬性；手套改為增加物理攻擊力且數值減半)
         const EQUIP_DEFS = [
             // 武器 (12 把)
             { id: 'w_short_bow', slot: 'weapon', name: '木製短弓', reqLv: 1, atk: 8, crit: 2, price: 150, itemId: 1452002 },
@@ -679,40 +785,40 @@
             { id: 'w_timeless', slot: 'weapon', name: '時間神弓·永恆', reqLv: 120, atk: 2400, crit: 28, price: 2200000, itemId: 1452057 },
             { id: 'w_cygnus', slot: 'weapon', name: '女皇·希納斯風神弓', reqLv: 140, atk: 4200, crit: 32, price: 5500000, itemId: 1452108 },
 
-            // 🎩 帽子 (5 件)
-            { id: 'h_novice_bandana', slot: 'hat', name: '冒險家藍色頭巾', reqLv: 1, hp: 35, mp: 20, def: 2, price: 100, itemId: 1002010 },
-            { id: 'h_archer_hood', slot: 'hat', name: '弓箭手綠林羽毛帽', reqLv: 15, hp: 140, mp: 75, def: 8, price: 1400, itemId: 1002016 },
-            { id: 'h_maple_hat', slot: 'hat', name: '🍁 楓葉頭巾帽', reqLv: 35, hp: 420, mp: 210, def: 20, price: 12000, itemId: 1002419 },
-            { id: 'h_zakum_helm', slot: 'hat', name: '殘暴炎魔頭盔', reqLv: 50, hp: 1150, mp: 550, def: 48, price: 68000, itemId: 1002357 },
-            { id: 'h_cygnus_crown', slot: 'hat', name: '女皇·希納斯風神帽', reqLv: 120, hp: 5200, mp: 2400, def: 140, price: 1850000, itemId: 1003175 },
+            // 衣服/套服 (8 件)
+            { id: 'a_novice_set', slot: 'armor', name: '冒險家粗布衫', reqLv: 1, hp: 60, mp: 20, def: 3, price: 120, itemId: 1040036 },
+            { id: 'a_archer_green', slot: 'armor', name: '弓箭手綠林皮甲', reqLv: 10, hp: 180, mp: 55, def: 8, price: 850, itemId: 1040046 },
+            { id: 'a_hunter_mail', slot: 'armor', name: '森林斥候輕甲', reqLv: 25, hp: 420, mp: 120, def: 18, price: 4800, itemId: 1040076 },
+            { id: 'a_shadow_ranger', slot: 'armor', name: '暗影獵手鎖子甲', reqLv: 50, hp: 1350, mp: 320, def: 52, price: 58000, itemId: 1050076 },
+            { id: 'a_maple_gala', slot: 'armor', name: '🍁 楓葉慶典戰袍', reqLv: 64, hp: 2200, mp: 520, def: 80, price: 165000, itemId: 1052165 },
+            { id: 'a_dragon_scale', slot: 'armor', name: '神木村·龍鱗遊俠甲', reqLv: 105, hp: 6400, mp: 1350, def: 190, price: 1150000, itemId: 1050126 },
+            { id: 'a_timeless_suit', slot: 'armor', name: '時間神殿·永恆套服', reqLv: 120, hp: 10500, mp: 2200, def: 280, price: 2500000, itemId: 1052167 },
+            { id: 'a_cygnus_suit', slot: 'armor', name: '女皇·希納斯風神套裝', reqLv: 140, hp: 18500, mp: 3800, def: 420, price: 5800000, itemId: 1052316 },
 
-            // 👕 衣服/套服 (6 件)
-            { id: 'a_novice_set', slot: 'body', name: '冒險家粗布衫', reqLv: 1, hp: 60, mp: 30, def: 3, price: 120, itemId: 1040036 },
-            { id: 'a_archer_green', slot: 'body', name: '弓箭手綠林皮甲', reqLv: 10, hp: 180, mp: 90, def: 8, price: 850, itemId: 1040046 },
-            { id: 'a_hunter_mail', slot: 'body', name: '森林斥候輕甲', reqLv: 25, hp: 420, mp: 200, def: 18, price: 4800, itemId: 1040076 },
-            { id: 'a_maple_gala', slot: 'body', name: '🍁 楓葉慶典戰袍', reqLv: 64, hp: 2200, mp: 1050, def: 80, price: 165000, itemId: 1052165 },
-            { id: 'a_dragon_scale', slot: 'body', name: '神木村·龍鱗遊俠甲', reqLv: 105, hp: 6400, mp: 3100, def: 190, price: 1150000, itemId: 1050126 },
-            { id: 'a_cygnus_suit', slot: 'body', name: '女皇·希納斯風神套裝', reqLv: 140, hp: 18500, mp: 8800, def: 420, price: 5800000, itemId: 1052316 },
+            // 帽子 (5 件)
+            { id: 'h_novice_cap', slot: 'hat', name: '藍色冒險家頭巾', reqLv: 1, hp: 40, mp: 25, def: 2, price: 100, itemId: 1002010 },
+            { id: 'h_archer_hood', slot: 'hat', name: '綠林羽毛獵帽', reqLv: 15, hp: 160, mp: 75, def: 8, price: 1200, itemId: 1002016 },
+            { id: 'h_maple_bandana', slot: 'hat', name: '🍁 楓葉頭巾', reqLv: 35, hp: 520, mp: 220, def: 24, price: 14500, itemId: 1002419 },
+            { id: 'h_dragon_helm', slot: 'hat', name: '神木村·龍神獵冠', reqLv: 90, hp: 2600, mp: 880, def: 95, price: 520000, itemId: 1002553 },
+            { id: 'h_cygnus_crown', slot: 'hat', name: '女皇·希納斯風神帽', reqLv: 140, hp: 7800, mp: 2400, def: 220, price: 3200000, itemId: 1003175 },
 
-            // 🧤 手套 (5 件，改為加攻擊力且數值為原防禦減半)
-            { id: 'g_work_gloves', slot: 'gloves', name: '白色工作手套', reqLv: 1, hp: 25, mp: 15, atk: 1, price: 110, itemId: 1082002 },
-            { id: 'g_archer_bracer', slot: 'gloves', name: '獵人皮護手', reqLv: 20, hp: 160, mp: 85, atk: 5, price: 2400, itemId: 1082024 },
-            { id: 'g_maple_gloves', slot: 'gloves', name: '🍁 楓葉慶典手套', reqLv: 64, hp: 920, mp: 460, atk: 18, price: 88000, itemId: 1082246 },
-            { id: 'g_timeless_glove', slot: 'gloves', name: '時間神殿·永恆手套', reqLv: 110, hp: 3200, mp: 1550, atk: 48, price: 780000, itemId: 1082245 },
-            { id: 'g_cygnus_glove', slot: 'gloves', name: '女皇·希納斯風神手套', reqLv: 135, hp: 7800, mp: 3600, atk: 105, price: 2900000, itemId: 1082298 },
+            // 手套 (4 件 - 改為加攻擊力且數值減半)
+            { id: 'g_work_gloves', slot: 'gloves', name: '白色工作手套', reqLv: 5, hp: 35, mp: 20, atk: 2, price: 250, itemId: 1082002 },
+            { id: 'g_archer_bracer', slot: 'gloves', name: '獵人皮護手', reqLv: 25, hp: 220, mp: 95, atk: 6, price: 3600, itemId: 1082041 },
+            { id: 'g_maple_gloves', slot: 'gloves', name: '🍁 楓葉慶典手套', reqLv: 64, hp: 1100, mp: 420, atk: 22, price: 120000, itemId: 1082223 },
+            { id: 'g_cygnus_gloves', slot: 'gloves', name: '女皇·希納斯風神手套', reqLv: 140, hp: 6200, mp: 1950, atk: 95, price: 2900000, itemId: 1082298 },
 
-            // 👢 鞋子 (5 件)
-            { id: 's_red_shoes', slot: 'shoes', name: '冒險家紅皮鞋', reqLv: 1, hp: 30, mp: 20, def: 2, price: 100, itemId: 1072003 },
-            { id: 's_forest_boots', slot: 'shoes', name: '綠林疾風長靴', reqLv: 22, hp: 190, mp: 100, def: 10, price: 2600, itemId: 1072035 },
-            { id: 's_maple_boots', slot: 'shoes', name: '🍁 楓葉慶典戰靴', reqLv: 64, hp: 980, mp: 500, def: 38, price: 92000, itemId: 1072368 },
-            { id: 's_dragon_boots', slot: 'shoes', name: '神木村·龍鱗長靴', reqLv: 100, hp: 3400, mp: 1700, def: 98, price: 820000, itemId: 1072294 },
-            { id: 's_cygnus_boots', slot: 'shoes', name: '女皇·希納斯風神戰靴', reqLv: 135, hp: 8200, mp: 3900, def: 215, price: 3100000, itemId: 1072488 },
+            // 鞋子 (4 件)
+            { id: 's_leather_boots', slot: 'shoes', name: '紅色冒險家短靴', reqLv: 1, hp: 45, mp: 20, def: 2, price: 110, itemId: 1072003 },
+            { id: 's_hunter_boots', slot: 'shoes', name: '疾風獵人長靴', reqLv: 20, hp: 210, mp: 85, def: 10, price: 2400, itemId: 1072053 },
+            { id: 's_maple_boots', slot: 'shoes', name: '🍁 楓葉慶典戰靴', reqLv: 64, hp: 1150, mp: 440, def: 46, price: 125000, itemId: 1072356 },
+            { id: 's_cygnus_boots', slot: 'shoes', name: '女皇·希納斯風神靴', reqLv: 140, hp: 6500, mp: 2100, def: 195, price: 3000000, itemId: 1072488 },
 
-            // 🧣 披風 (4 件)
-            { id: 'c_adventurer_cape', slot: 'cape', name: '冒險家舊披風', reqLv: 15, hp: 120, mp: 80, def: 6, price: 1200, itemId: 1102054 },
-            { id: 'c_maple_cape', slot: 'cape', name: '🍁 楓葉英雄披風', reqLv: 55, hp: 850, mp: 480, def: 32, price: 65000, itemId: 1102041 },
-            { id: 'c_pink_bean_cape', slot: 'cape', name: '混沌皮卡啾羽翼披風', reqLv: 95, hp: 3100, mp: 1650, def: 90, price: 720000, itemId: 1102222 },
-            { id: 'c_cygnus_cape', slot: 'cape', name: '女皇·希納斯風神披風', reqLv: 140, hp: 8600, mp: 4200, def: 230, price: 3400000, itemId: 1102278 }
+            // 披風 (4 件)
+            { id: 'c_adventurer_cape', slot: 'cape', name: '冒險家破舊披風', reqLv: 15, hp: 140, mp: 80, def: 6, price: 1400, itemId: 1102054 },
+            { id: 'c_icarus_cape', slot: 'cape', name: '伊卡路斯疾風披風', reqLv: 42, hp: 680, mp: 310, def: 28, price: 32000, itemId: 1102042 },
+            { id: 'c_maple_cape', slot: 'cape', name: '🍁 楓葉英雄披風', reqLv: 75, hp: 2400, mp: 960, def: 85, price: 360000, itemId: 1102041 },
+            { id: 'c_cygnus_cape', slot: 'cape', name: '女皇·希納斯風神披風', reqLv: 140, hp: 8200, mp: 2800, def: 240, price: 3600000, itemId: 1102278 }
         ];
 
         // 完整 120 項成就定義（SP 獎勵全數減半）
@@ -723,24 +829,24 @@
                 list.push({ id, cat, icon, title, desc, target, getVal: getter, rewardMeso: meso, rewardSp: halvedSp });
             };
 
-            // 1. 狩獵討伐 (30 項)
+            // 1. 狩獵討伐 (30 項：15 擊殺 + 15 BOSS)
             const killTiers = [
-                [10, '新手獵人', 250, 2], [50, '弓箭學徒', 600, 2], [150, '百獸狩獵者', 1500, 2],
-                [400, '維多利亞清道夫', 4000, 4], [1000, '千人斬遊俠', 10000, 4], [2500, '荒野獵魔專家', 25000, 6],
-                [5000, '天空之城守護者', 60000, 6], [10000, '萬魔寂滅射手', 150000, 8], [25000, '神木村龍族剋星', 380000, 10],
-                [50000, '時間神殿征服者', 850000, 12], [100000, '十萬獵殺神話', 2000000, 16], [250000, '楓之谷永恆傳說', 5000000, 20],
-                [500000, '五十萬獵魔聖者', 12000000, 24], [1000000, '百萬狩獵創世神', 28000000, 30], [2500000, '無盡次元獵殺者', 60000000, 36]
+                [10, '新手獵人', 250, 2], [30, '蝸牛清道夫', 450, 2], [80, '弓箭學徒', 850, 2],
+                [200, '百獸狩獵者', 1800, 2], [500, '維多利亞巡林員', 4200, 4], [1200, '千人斬遊俠', 10000, 4],
+                [3000, '荒野獵魔專家', 26000, 6], [6000, '天空之城守護者', 65000, 6], [12000, '萬魔寂滅射手', 160000, 8],
+                [25000, '神木村龍族剋星', 380000, 10], [50000, '時間神殿征服者', 850000, 12], [100000, '十萬獵殺神話', 2000000, 16],
+                [200000, '極限狩獵大師', 4200000, 18], [350000, '次元獵魔統帥', 8500000, 20], [500000, '楓之谷永恆傳說', 16000000, 24]
             ];
             killTiers.forEach(([t, name, m, sp], i) => {
                 add(`kill_${i}`, 'hunt', '🏹', name, `累計擊殺 ${t.toLocaleString()} 隻怪物`, t, s => s.totalKills, m, sp);
             });
 
             const bossTiers = [
-                [1, '初嘗勝果', 500, 2], [3, '首領獵人', 1500, 2], [8, '魔王剋星', 4500, 4],
-                [15, '遠征隊先鋒', 12000, 4], [30, '史詩討伐者', 35000, 6], [60, '炎魔終結者', 90000, 8],
-                [120, '龍王屠戮者', 220000, 10], [250, '混沌遠征統帥', 550000, 12], [500, '神話首領主宰', 1300000, 16],
-                [1000, '千王之王', 3200000, 20], [2000, '創世討伐神祇', 6800000, 24], [5000, '不朽傳奇獵神', 15000000, 30],
-                [10000, '萬王破滅神射手', 32000000, 34], [25000, '混沌遠征永恆主宰', 68000000, 38], [50000, '次元首領終焉者', 120000000, 42]
+                [1, '初嘗勝果', 500, 2], [3, '首領獵人', 1500, 2], [6, '魔王挑戰者', 3200, 4],
+                [12, '魔王剋星', 7500, 4], [25, '遠征隊先鋒', 18000, 6], [45, '史詩討伐者', 45000, 6],
+                [80, '炎魔終結者', 110000, 8], [140, '龍王屠戮者', 260000, 10], [250, '混沌遠征統帥', 580000, 12],
+                [450, '神話首領主宰', 1300000, 16], [800, '百王斬神射手', 2800000, 18], [1200, '千王之王', 4800000, 20],
+                [2000, '創世討伐神祇', 8500000, 22], [3500, '深淵首領主宰', 14000000, 24], [5000, '不朽傳奇獵神', 25000000, 30]
             ];
             bossTiers.forEach(([t, name, m, sp], i) => {
                 add(`boss_${i}`, 'hunt', '👹', name, `累計擊敗 ${t.toLocaleString()} 隻關卡 BOSS`, t, s => s.bossKills, m, sp);
@@ -750,12 +856,12 @@
             const lvTiers = [
                 [5, '離開楓之島', 300, 2], [10, '一轉·正式弓箭手', 1000, 4], [15, '弓箭手村新星', 2200, 2],
                 [20, '魔法森林探險家', 4500, 2], [25, '奇幻村勇者', 8000, 4], [30, '二轉·資深獵人', 15000, 6],
-                [40, '天空之城旅人', 28000, 4], [50, '冰原雪域生存者', 52000, 4], [60, '玩具城守護者', 95000, 6],
-                [70, '三轉·神射遊俠', 180000, 8], [85, '神木村馴龍者', 350000, 6], [100, '百級榮耀達成', 700000, 8],
-                [110, '時間神殿朝聖者', 1200000, 8], [120, '四轉·箭神降臨', 2500000, 12], [140, '女皇騎士團盟友', 4800000, 12],
-                [160, '超凡箭聖', 9000000, 16], [180, '超越極限之人', 16000000, 20], [200, 'Lv.200 封頂傳說', 35000000, 30],
-                [220, '奧術之河先驅', 55000000, 32], [240, '極限突破神射', 85000000, 36], [260, '創世聖箭覺醒', 130000000, 40],
-                [275, 'Lv.275 終極神話巔峰', 200000000, 46]
+                [35, '楓葉武器見習生', 22000, 4], [45, '天空之城旅人', 38000, 4], [55, '冰原雪域生存者', 68000, 4],
+                [65, '玩具城守護者', 120000, 6], [70, '三轉·神射遊俠', 180000, 8], [80, '神木村馴龍者', 310000, 6],
+                [90, '龍神峽谷勇者', 520000, 6], [100, '百級榮耀達成', 850000, 8], [110, '時間神殿朝聖者', 1350000, 8],
+                [120, '四轉·箭神降臨', 2500000, 12], [135, '永恆神兵駕馭者', 4200000, 12], [150, '女皇騎士團盟友', 6800000, 14],
+                [165, '超凡箭聖', 11000000, 16], [180, '超越極限之人', 18000000, 20], [190, '神話領域踏足者', 26000000, 24],
+                [200, 'Lv.200 封頂傳說', 45000000, 30]
             ];
             lvTiers.forEach(([lv, name, m, sp], i) => {
                 add(`lv_${i}`, 'level', '⭐', name, `角色等級達到 Lv.${lv}`, lv, () => gameState.level, m, sp);
@@ -763,70 +869,70 @@
 
             // 3. 關卡探索 (22 項)
             const stageTiers = [
-                [2, '藍蝸牛草原踏破', 200, 2], [5, '征服弓箭手村', 400, 2], [10, '南部森林制霸', 1200, 2],
+                [3, '踏出弓箭手村', 250, 2], [5, '征服弓箭手村', 450, 2], [10, '南部森林制霸', 1200, 2],
                 [15, '魔法森林制霸', 2800, 2], [20, '勇士之村制霸', 6000, 4], [25, '墮落城市制霸', 13000, 4],
                 [30, '奇幻村外圍制霸', 26000, 4], [35, '奇幻村深處制霸', 50000, 6], [40, '雲彩公園制霸', 95000, 6],
                 [45, '冰原雪域制霸', 180000, 6], [50, '廢礦坑炎魔制霸', 340000, 8], [55, '愛奧斯塔制霸', 620000, 8],
                 [60, '時間塔拉圖斯制霸', 1100000, 8], [65, '生命之穴龍王制霸', 2000000, 10], [70, '回憶之路制霸', 3600000, 10],
-                [75, '神之黃昏皮卡啾制霸', 6500000, 12], [78, '楓之谷主線全通關', 12000000, 16], [80, '混沌深淵前哨突破', 16500000, 18],
-                [82, '混沌深淵隱藏征服者', 22000000, 20], [83, '神話殿堂·序章突破', 30000000, 24], [84, '神話殿堂·極限突破', 40000000, 28],
-                [85, '創世神話最終試煉制霸', 55000000, 32]
+                [75, '神之黃昏皮卡啾制霸', 6500000, 12], [78, '楓之谷主線全通關', 12000000, 16], [80, '混沌深淵探索者', 18000000, 18],
+                [82, '混沌深淵隱藏征服者', 25000000, 20], [83, '神話殿堂初探', 34000000, 22], [84, '神話殿堂極限突破', 45000000, 24],
+                [85, '創世神話最終試煉制霸', 65000000, 30]
             ];
             stageTiers.forEach(([st, name, m, sp], i) => {
                 add(`stage_${i}`, 'stage', '🗺️', name, `推進並解鎖至第 ${st} 關`, st, () => gameState.maxUnlockedStage + 1, m, sp);
             });
 
-            // 4. 戰鬥技巧 (24 項)
+            // 4. 戰鬥技巧 (24 項：8 爆擊 + 8 射箭 + 8 單擊傷害)
             const critTiers = [
-                [25, '銳利眼神', 400, 2], [100, '會心一擊達人', 1800, 2], [500, '精準弱點打擊', 8500, 4],
-                [2000, '爆擊風暴', 38000, 6], [10000, '百發百中神射手', 180000, 8], [50000, '宿命一擊主宰', 850000, 12],
-                [200000, '極限會心聖域', 3500000, 16], [1000000, '百萬宿命爆擊神', 15000000, 22]
+                [25, '銳利眼神', 400, 2], [100, '會心一擊達人', 1800, 2], [400, '精準弱點打擊', 7500, 4],
+                [1500, '爆擊風暴', 32000, 6], [5000, '神射手直覺', 120000, 8], [15000, '百發百中神射手', 420000, 10],
+                [40000, '致命弱點洞悉者', 1200000, 12], [100000, '宿命一擊主宰', 3500000, 16]
             ];
             critTiers.forEach(([c, name, m, sp], i) => {
                 add(`crit_${i}`, 'combat', '💥', name, `累計觸發 ${c.toLocaleString()} 次爆擊`, c, s => s.totalCrits, m, sp);
             });
 
             const arrowTiers = [
-                [200, '拉弓練習生', 350, 2], [1500, '箭矢如雨', 2500, 2], [10000, '萬箭穿心之境', 18000, 4],
-                [50000, '無盡箭袋', 95000, 6], [200000, '暴風連射機器', 480000, 10], [1000000, '百萬神箭傳奇', 2400000, 16],
-                [5000000, '五百萬光箭風暴', 11000000, 20], [20000000, '兩千萬星辰箭雨', 45000000, 26]
+                [200, '拉弓練習生', 350, 2], [1000, '箭矢如雨', 2000, 2], [5000, '萬箭穿心之境', 12000, 4],
+                [20000, '無盡箭袋', 55000, 6], [80000, '暴風連射機器', 240000, 8], [250000, '神風連射大師', 950000, 10],
+                [600000, '無影神箭傳人', 2600000, 12], [1500000, '百萬神箭傳奇', 6800000, 16]
             ];
             arrowTiers.forEach(([a, name, m, sp], i) => {
                 add(`arrow_${i}`, 'combat', '🎯', name, `累計射出 ${a.toLocaleString()} 支箭矢`, a, s => s.arrowsFired, m, sp);
             });
 
             const hitTiers = [
-                [500, '初露鋒芒', 800, 2], [5000, '萬箭齊發威力', 12000, 4], [50000, '毀天滅地一擊', 95000, 6],
-                [250000, '破界神射奧義', 450000, 8], [1000000, '百萬傷害突破', 2000000, 12], [5000000, '神話級終極爆傷', 9500000, 20],
-                [25000000, '兩千五百萬創世一箭', 38000000, 24], [100000000, '一億頂傷破限神話', 95000000, 30]
+                [500, '初露鋒芒', 800, 2], [3000, '強力一擊', 8500, 4], [15000, '萬箭齊發威力', 45000, 6],
+                [60000, '毀天滅地一擊', 180000, 8], [250000, '破界神射奧義', 650000, 10], [1000000, '百萬傷害突破', 2200000, 12],
+                [3500000, '千萬神話箭威', 6500000, 16], [10000000, '神話級終極爆傷', 16000000, 20]
             ];
             hitTiers.forEach(([h, name, m, sp], i) => {
                 add(`hit_${i}`, 'combat', '⚡', name, `單次最高傷害達到 ${h.toLocaleString()}`, h, s => s.highestHit, m, sp);
             });
 
-            // 5. 財富衝卷 (22 項)
+            // 5. 財富衝卷 (22 項：8 楓幣 + 7 衝卷 + 7 裝備收藏)
             const mesoTiers = [
-                [1000, '第一桶楓幣', 300, 2], [10000, '弓箭手村小富豪', 2500, 2], [100000, '十萬楓幣收藏家', 18000, 4],
-                [1000000, '百萬大亨', 120000, 6], [10000000, '千萬商會會長', 950000, 8], [100000000, '億萬楓之谷首富', 8000000, 16],
-                [500000000, '五億皇家金庫主', 35000000, 22], [2000000000, '二十億楓葉財閥', 120000000, 28]
+                [1000, '第一桶楓幣', 300, 2], [10000, '弓箭手村小富豪', 2500, 2], [50000, '五萬楓幣儲蓄家', 11000, 4],
+                [250000, '二十五萬商旅', 48000, 6], [1000000, '百萬大亨', 180000, 8], [10000000, '千萬商會會長', 1200000, 10],
+                [50000000, '五千萬財團總裁', 4500000, 14], [200000000, '億萬楓之谷首富', 15000000, 18]
             ];
             mesoTiers.forEach(([ms, name, m, sp], i) => {
                 add(`meso_${i}`, 'wealth', '💰', name, `生涯累計獲得 ${ms.toLocaleString()} 楓幣`, ms, s => s.totalMesosEarned, m, sp);
             });
 
             const scrollTiers = [
-                [1, '初次衝卷體驗', 400, 2], [10, '衝卷狂熱者', 4000, 4], [30, '卷軸鑑定師', 22000, 4],
-                [60, '神匠鍛造大師', 95000, 6], [120, '天選歐皇鍛造師', 420000, 10], [220, '全套神裝極限強化', 1800000, 16],
-                [350, '三百五十卷傳奇工匠', 6500000, 20]
+                [1, '初次衝卷體驗', 400, 2], [8, '衝卷狂熱者', 3500, 4], [25, '卷軸鑑定師', 18000, 4],
+                [50, '神匠鍛造大師', 75000, 6], [100, '天選歐皇鍛造師', 320000, 10], [180, '傳說卷軸收藏家', 1100000, 14],
+                [300, '全套神裝極限強化', 3600000, 18]
             ];
             scrollTiers.forEach(([sc, name, m, sp], i) => {
                 add(`scroll_${i}`, 'wealth', '📜', name, `累計使用 ${sc} 張 60% 裝備強化卷軸`, sc, s => s.scrollsUsed, m, sp);
             });
 
             const gearTiers = [
-                [2, '整裝待發', 500, 2], [5, '裝備收藏家', 4500, 2], [10, '楓葉系列愛好者', 32000, 4],
-                [15, '獵人軍械庫', 160000, 6], [22, '傳說神兵鑑賞家', 750000, 10], [30, '皇家軍械博物館', 3200000, 14],
-                [37, '全武器防具37件制霸', 9500000, 20]
+                [2, '整裝待發', 500, 2], [6, '裝備收藏家', 4500, 2], [12, '楓葉系列愛好者', 28000, 4],
+                [18, '獵人軍械庫', 140000, 6], [24, '全部位防具鑑賞家', 580000, 10], [30, '傳說神兵陳列館', 2200000, 14],
+                [37, '全武器防具制霸', 6800000, 18]
             ];
             gearTiers.forEach(([g, name, m, sp], i) => {
                 add(`gear_${i}`, 'wealth', '🛡️', name, `累計擁有 ${g} 件武器或防具`, g, () => gameState.ownedWeapons.length + gameState.ownedArmors.length, m, sp);
@@ -853,6 +959,8 @@
             mesos: 0,
             hpPots: 5,
             mpPots: 5,
+            autoBuyPots: false,
+            autoPotThreshold: 10,
             stageIdx: 0,
             maxUnlockedStage: 0,
             mapPage: 1,
@@ -860,12 +968,16 @@
             bossSpawned: false,
             bossTimer: 60,
             autoBattle: true,
-            autoBuyPots: false,
-            autoPotThreshold: 10,
             autoAdvanceStage: true,
             gameSpeed: 1,
             equippedWeapon: null,
-            equippedArmors: { hat: null, body: null, gloves: null, shoes: null, cape: null },
+            equippedArmors: {
+                hat: null,
+                armor: null,
+                gloves: null,
+                shoes: null,
+                cape: null
+            },
             ownedWeapons: [],
             ownedArmors: [],
             shopArmorFilter: 'all',
@@ -880,7 +992,7 @@
             drops: [],
             particles: [],
             damagePopups: [],
-            levelUpVfx: [],
+            levelUpEffects: [],
             damageLog: [],
             unlockedAchievements: {},
             claimedAchievements: {},
@@ -902,25 +1014,23 @@
         };
 
         // ============================================================================
-        // 3. MapleStory.io 素材 URL、原版攻擊動作切換與離線備援圖示
+        // 3. MapleStory.io 素材 URL 與原版攻擊動作切換
         // ============================================================================
-        let heroPose = 'stand1';
-        let heroPoseTimer = null;
+        let heroCurrentAnim = 'stand1';
+        let heroAnimTimer = null;
 
-        function getHeroPaperdollUrls(pose = heroPose) {
+        function getHeroPaperdollUrls(anim = 'stand1') {
             const job = JOB_TIERS[gameState.jobIdx] || JOB_TIERS[0];
             const wDef = EQUIP_DEFS.find(e => e.id === gameState.equippedWeapon);
-            const hatDef = EQUIP_DEFS.find(e => e.id === gameState.equippedArmors?.hat);
-            const bodyDef = EQUIP_DEFS.find(e => e.id === gameState.equippedArmors?.body);
-            const glovesDef = EQUIP_DEFS.find(e => e.id === gameState.equippedArmors?.gloves);
-            const shoesDef = EQUIP_DEFS.find(e => e.id === gameState.equippedArmors?.shoes);
-            const capeDef = EQUIP_DEFS.find(e => e.id === gameState.equippedArmors?.cape);
+            const eq = gameState.equippedArmors || {};
 
-            const hasBow = gameState.jobIdx > 0 || !!wDef;
-            const bowId = wDef ? wDef.itemId : job.bowId;
-            const resolvedPose = pose === 'attack' ? (hasBow ? 'shoot1' : 'swingO1') : 'stand1';
+            const hatDef = eq.hat ? EQUIP_DEFS.find(e => e.id === eq.hat) : null;
+            const topDef = eq.armor ? EQUIP_DEFS.find(e => e.id === eq.armor) : null;
+            const gloveDef = eq.gloves ? EQUIP_DEFS.find(e => e.id === eq.gloves) : null;
+            const shoeDef = eq.shoes ? EQUIP_DEFS.find(e => e.id === eq.shoes) : null;
+            const capeDef = eq.cape ? EQUIP_DEFS.find(e => e.id === eq.cape) : null;
 
-            const buildCharUrl = (ver, includeEquip, anim) => {
+            const buildCharUrl = (ver, includeEquip, pose) => {
                 const items = [
                     { itemId: 2000, region: 'GMS', version: ver },
                     { itemId: 12000, region: 'GMS', version: ver },
@@ -928,47 +1038,43 @@
                     { itemId: 30000, region: 'GMS', version: ver }
                 ];
 
-                const topItemId = bodyDef ? bodyDef.itemId : (includeEquip && gameState.jobIdx > 0 ? job.topId : 1040036);
-                const isOverall = topItemId >= 1050000 && topItemId < 1060000;
-                items.push({ itemId: topItemId, region: 'GMS', version: ver });
+                if (includeEquip) {
+                    if (hatDef) items.push({ itemId: hatDef.itemId, region: 'GMS', version: ver });
 
-                if (!isOverall) {
-                    const bottomItemId = (!bodyDef && includeEquip && gameState.jobIdx > 0 && job.bottomId) ? job.bottomId : 1060026;
-                    items.push({ itemId: bottomItemId, region: 'GMS', version: ver });
-                }
+                    const activeTopId = topDef ? topDef.itemId : 1040036;
+                    items.push({ itemId: activeTopId, region: 'GMS', version: ver });
 
-                const shoesItemId = shoesDef ? shoesDef.itemId : 1072003;
-                items.push({ itemId: shoesItemId, region: 'GMS', version: ver });
+                    // 若非連身套服 (105xxxx)，則穿上對應下衣避免缺褲子
+                    if (activeTopId < 1050000 || activeTopId >= 1060000) {
+                        items.push({ itemId: 1060026, region: 'GMS', version: ver });
+                    }
 
-                if (hatDef) {
-                    items.push({ itemId: hatDef.itemId, region: 'GMS', version: ver });
-                }
-                if (glovesDef) {
-                    items.push({ itemId: glovesDef.itemId, region: 'GMS', version: ver });
-                }
-                if (capeDef) {
-                    items.push({ itemId: capeDef.itemId, region: 'GMS', version: ver });
-                }
-                if (hasBow) {
-                    items.push({ itemId: bowId, region: 'GMS', version: ver });
+                    items.push({ itemId: shoeDef ? shoeDef.itemId : 1072003, region: 'GMS', version: ver });
+                    if (gloveDef) items.push({ itemId: gloveDef.itemId, region: 'GMS', version: ver });
+                    if (capeDef) items.push({ itemId: capeDef.itemId, region: 'GMS', version: ver });
+                    if (wDef) items.push({ itemId: wDef.itemId, region: 'GMS', version: ver });
+                } else {
+                    items.push({ itemId: 1040036, region: 'GMS', version: ver });
+                    items.push({ itemId: 1060026, region: 'GMS', version: ver });
+                    items.push({ itemId: 1072003, region: 'GMS', version: ver });
                 }
 
                 const encoded = items.map(it => encodeURIComponent(JSON.stringify(it))).join(',');
-                return `https://maplestory.io/api/character/${encoded}/${anim}/0?resize=1.5`;
+                return `https://maplestory.io/api/character/${encoded}/${pose}/0?resize=1.5`;
             };
 
             return [
-                buildCharUrl('255', true, resolvedPose),
+                buildCharUrl('255', true, anim),
                 buildCharUrl('255', true, 'stand1'),
-                buildCharUrl('255', false, 'stand1'),
+                buildCharUrl('255', false, anim),
                 buildCharUrl('210', false, 'stand1'),
                 `https://maplestory.io/api/GMS/255/npc/1012100/render/stand`
             ];
         }
 
         function getHeroFallbackSvg() {
-            const hasBow = gameState.jobIdx > 0 || !!gameState.equippedWeapon;
-            return `<svg viewBox="0 0 64 80" class="w-16 h-20">
+            const hasBow = !!gameState.equippedWeapon;
+            return `<svg viewBox="0 0 64 80" class="w-16 h-20 sm:w-20 sm:h-24">
                 <rect x="20" y="6" width="24" height="8" rx="3" fill="#1e293b"/>
                 <rect x="18" y="12" width="28" height="22" rx="6" fill="#fde68a" stroke="#1e293b" stroke-width="2.5"/>
                 <rect x="23" y="20" width="4" height="6" rx="1" fill="#0f172a"/>
@@ -987,7 +1093,7 @@
             let idx = 0;
             const img = document.createElement('img');
             img.alt = altText || '';
-            img.className = imgClass || 'w-auto h-auto max-w-none object-contain object-bottom pixel-art shrink-0';
+            img.className = imgClass || 'max-w-full max-h-full object-contain pixel-art';
             img.onerror = () => {
                 idx++;
                 if (idx < urlList.length) {
@@ -1001,26 +1107,25 @@
             container.appendChild(img);
         }
 
-        function refreshHeroSprite(pose = heroPose) {
-            heroPose = pose;
-            const urls = getHeroPaperdollUrls(pose);
+        function refreshHeroSprite(anim = heroCurrentAnim, updateIntro = true) {
+            heroCurrentAnim = anim;
+            const urls = getHeroPaperdollUrls(anim);
             const fb = getHeroFallbackSvg();
-            const heroImgCls = 'w-auto h-auto max-w-none object-contain object-bottom pixel-art shrink-0';
-            mountImgWithFallback(document.getElementById('heroSpriteWrap'), urls, '主角弓箭手', fb, heroImgCls);
-            if (pose === 'stand1') {
-                mountImgWithFallback(document.getElementById('introHeroSprite'), urls, '主角弓箭手', fb, heroImgCls);
+            const fixedHeroClass = 'w-auto h-auto max-w-none shrink-0 object-bottom pixel-art';
+            mountImgWithFallback(document.getElementById('heroSpriteWrap'), urls, '主角弓箭手', fb, fixedHeroClass);
+            if (updateIntro) {
+                mountImgWithFallback(document.getElementById('introHeroSprite'), getHeroPaperdollUrls('stand1'), '主角弓箭手', fb, fixedHeroClass);
             }
         }
 
-        function getMobSpriteUrls(mobId) {
+        function getMobSpriteUrls(mobId, resizeScale = 1.35) {
             return [
-                `https://maplestory.io/api/GMS/255/mob/${mobId}/render/stand`,
-                `https://maplestory.io/api/GMS/255/mob/${mobId}/render/move`,
-                `https://maplestory.io/api/GMS/255/mob/${mobId}/render/hit1`,
-                `https://maplestory.io/api/GMS/210/mob/${mobId}/render/stand`,
-                `https://maplestory.io/api/GMS/210/mob/${mobId}/render/move`,
-                `https://maplestory.io/api/KMS/389/mob/${mobId}/render/stand`,
-                `https://maplestory.io/api/GMS/255/mob/100100/render/stand`
+                `https://maplestory.io/api/GMS/255/mob/${mobId}/render/stand?resize=${resizeScale}`,
+                `https://maplestory.io/api/GMS/255/mob/${mobId}/render/move?resize=${resizeScale}`,
+                `https://maplestory.io/api/GMS/255/mob/${mobId}/render/hit1?resize=${resizeScale}`,
+                `https://maplestory.io/api/GMS/210/mob/${mobId}/render/stand?resize=${resizeScale}`,
+                `https://maplestory.io/api/KMS/389/mob/${mobId}/render/stand?resize=${resizeScale}`,
+                `https://maplestory.io/api/GMS/255/mob/100100/render/stand?resize=${resizeScale}`
             ];
         }
 
@@ -1032,7 +1137,7 @@
         }
 
         // ============================================================================
-        // 4. 楓之谷經典街機粗體傷害數字與原版升等特效
+        // 4. 楓之谷經典街機粗體傷害數字精靈圖快取 & 升等聖光特效
         // ============================================================================
         const digitSpriteCache = {};
         function getMapleDigitCanvas(char, isCrit) {
@@ -1096,28 +1201,31 @@
             });
         }
 
-        function triggerLevelUpEffect(newLv) {
+        function triggerMapleLevelUpEffect(newLv) {
             const stageEl = document.getElementById('battleStage');
             const stageH = stageEl ? stageEl.clientHeight : window.innerHeight;
             const isMobile = window.innerWidth < 640;
             const heroX = isMobile ? 48 : 96;
-            const heroFootY = stageH - (isMobile ? 32 : 44);
+            const footY = stageH - (isMobile ? 34 : 44);
+
             const sparks = [];
-            for (let i = 0; i < 28; i++) {
+            for (let i = 0; i < 26; i++) {
                 sparks.push({
-                    ox: (Math.random() - 0.5) * 76,
-                    oy: -Math.random() * 45,
-                    vy: 55 + Math.random() * 95,
-                    size: 2.5 + Math.random() * 3.5,
+                    ox: (Math.random() - 0.5) * 68,
+                    oy: -Math.random() * 40,
+                    vy: -(55 + Math.random() * 85),
+                    vx: (Math.random() - 0.5) * 28,
+                    size: 3 + Math.random() * 4,
                     phase: Math.random() * Math.PI * 2
                 });
             }
-            gameState.levelUpVfx.push({
+
+            gameState.levelUpEffects.push({
                 x: heroX,
-                y: heroFootY,
+                footY,
                 lv: newLv,
                 age: 0,
-                maxAge: 2.0,
+                maxAge: 1.9,
                 sparks
             });
         }
@@ -1134,8 +1242,6 @@
             let crit = 0;
             let hp = 0;
             let mp = 0;
-            let def = 0;
-
             if (gameState.equippedWeapon) {
                 const w = EQUIP_DEFS.find(e => e.id === gameState.equippedWeapon);
                 if (w) {
@@ -1144,25 +1250,19 @@
                     crit += w.crit + Math.floor(succ * 0.8);
                 }
             }
-
+            const eqArmors = gameState.equippedArmors || {};
             ARMOR_SLOTS.forEach(slot => {
-                const eqId = gameState.equippedArmors ? gameState.equippedArmors[slot] : null;
+                const eqId = eqArmors[slot];
                 if (!eqId) return;
                 const a = EQUIP_DEFS.find(e => e.id === eqId);
                 if (a) {
                     const succ = gameState.scrollSuccessCounts[a.id] ?? (gameState.scrollCounts[a.id] || 0);
-                    hp += (a.hp || 0) + succ * Math.max(25, Math.round((a.hp || 0) * 0.14));
-                    mp += (a.mp || 0) + succ * Math.max(12, Math.round((a.mp || 0) * 0.14));
-                    if (a.atk) {
-                        atk += a.atk + succ * Math.max(1, Math.round(a.atk * 0.15));
-                    }
-                    if (a.def) {
-                        def += a.def + succ * Math.max(2, Math.round(a.def * 0.15));
-                    }
+                    if (a.hp) hp += a.hp + succ * Math.max(20, Math.round(a.hp * 0.14));
+                    if (a.mp) mp += a.mp + succ * Math.max(10, Math.round(a.mp * 0.14));
+                    if (a.atk) atk += a.atk + succ * Math.max(1, Math.round(a.atk * 0.15));
                 }
             });
-
-            return { atk, crit, hp, mp, def };
+            return { atk, crit, hp, mp };
         }
 
         function getHeroStats() {
@@ -1223,7 +1323,6 @@
                 critMult,
                 maxHp: Math.max(100, Math.round(maxHp)),
                 maxMp: Math.max(50, Math.round(maxMp)),
-                def: eq.def,
                 attackInterval
             };
         }
@@ -1305,9 +1404,12 @@
             }
 
             const lvStr = String(gameState.level);
-            document.getElementById('uiLevelTiles').innerHTML = lvStr.split('').map(ch =>
-                `<span class="ms-lv-tile w-3.5 h-4 sm:w-4 sm:h-5 rounded-[3px] flex items-center justify-center text-white font-black text-[10px] sm:text-xs">${ch}</span>`
-            ).join('');
+            const lvTiles = document.getElementById('uiLevelTiles');
+            if (lvTiles) {
+                lvTiles.innerHTML = lvStr.split('').map(ch =>
+                    `<span class="ms-lv-tile w-3.5 h-4 sm:w-4 sm:h-5 rounded-[3px] flex items-center justify-center text-white font-black text-[10px] sm:text-xs">${ch}</span>`
+                ).join('');
+            }
             document.getElementById('uiJobName').textContent = job.name;
             document.getElementById('uiAtkVal').textContent = st.atk.toLocaleString();
             document.getElementById('uiHudPlayerId').textContent = gameState.playerName;
@@ -1339,7 +1441,7 @@
             const unclaimed = getUnclaimedAchievementCount();
             if (unclaimed > 0) {
                 achBadge.classList.remove('hidden');
-                achBadge.textContent = unclaimed > 99 ? '99+' : unclaimed;
+                achBadge.textContent = unclaimed;
             } else {
                 achBadge.classList.add('hidden');
             }
@@ -1386,7 +1488,7 @@
         }
 
         // ============================================================================
-        // 6. 關卡載入、怪物生成與戰鬥物理引擎
+        // 6. 關卡載入、怪物生成與戰鬥物理引擎 (Sub-stepping 防 16x 穿模)
         // ============================================================================
         let monsterUidCounter = 1;
         let spawnCooldown = 0;
@@ -1428,9 +1530,9 @@
             const uid = monsterUidCounter++;
             const maxHp = isBoss ? Math.round(st.mobHp * 6.5) : st.mobHp;
             const mDef = isBoss ? st.boss : st.mob;
-            const minBoxSize = isBoss ? (isMobile ? 96 : 124) : (isMobile ? 48 : 60);
+            const mobResize = isBoss ? (isMobile ? 1.15 : 1.4) : (isMobile ? 1.15 : 1.35);
             const minSpawnX = isMobile ? 165 : 240;
-            const rightPad = isMobile ? 48 : 95;
+            const rightPad = isMobile ? 54 : 105;
             const scaledOffset = isMobile ? Math.round(offsetX * 0.55) : offsetX;
             const x = Math.max(minSpawnX, stageW - rightPad - scaledOffset);
 
@@ -1443,17 +1545,13 @@
                 <div class="w-16 sm:w-24 h-2 sm:h-2.5 bg-slate-950 rounded-full border border-slate-500 overflow-hidden mb-1 shadow">
                     <div id="mob_hp_${uid}" class="h-full ${isBoss ? 'bg-gradient-to-r from-rose-600 to-amber-400' : 'bg-rose-500'}" style="width:100%"></div>
                 </div>
-                <div id="mob_spr_${uid}" style="min-width:${minBoxSize}px;min-height:${minBoxSize}px" class="flex items-end justify-center anim-monster-hop"></div>
+                <div id="mob_spr_${uid}" class="flex items-end justify-center anim-monster-hop"></div>
             `;
             document.getElementById('monstersLayer').appendChild(dom);
 
             const sprWrap = document.getElementById(`mob_spr_${uid}`);
-            const mobScaleClass = isBoss
-                ? (isMobile ? 'scale-[1.15]' : 'scale-[1.35]')
-                : (isMobile ? 'scale-[1.15]' : 'scale-[1.35]');
-            const imgCls = `w-auto h-auto max-w-none max-h-[165px] object-contain pixel-art origin-bottom ${mobScaleClass}`;
-            const backupImg = `<img src="https://maplestory.io/api/GMS/255/mob/${isBoss ? 6130101 : 100100}/render/stand" alt="" class="${imgCls}" />`;
-            mountImgWithFallback(sprWrap, getMobSpriteUrls(mDef.id), '', backupImg, imgCls);
+            const backupImg = `<img src="https://maplestory.io/api/GMS/255/mob/${isBoss ? 6130101 : 100100}/render/stand?resize=${mobResize}" alt="" class="w-auto h-auto max-w-none object-bottom pixel-art" />`;
+            mountImgWithFallback(sprWrap, getMobSpriteUrls(mDef.id, mobResize), '', backupImg, 'w-auto h-auto max-w-none object-bottom pixel-art');
 
             gameState.monsters.push({
                 uid,
@@ -1466,7 +1564,7 @@
                 speed: isBoss ? 22 : (st.isSwarmStage ? 44 : 32),
                 atkCd: 1.0,
                 stunTimer: 0,
-                radius: isBoss ? (isMobile ? 42 : 54) : (isMobile ? 26 : 34)
+                radius: isBoss ? (isMobile ? 42 : 56) : (isMobile ? 24 : 32)
             });
         }
 
@@ -1487,13 +1585,16 @@
             void el.offsetWidth;
             el.classList.add('anim-hero-shoot');
 
-            if (heroPose !== 'attack') {
-                refreshHeroSprite('attack');
+            const targetPose = gameState.equippedWeapon ? 'shoot1' : 'swingO1';
+            if (heroCurrentAnim !== targetPose) {
+                refreshHeroSprite(targetPose, false);
             }
-            clearTimeout(heroPoseTimer);
-            heroPoseTimer = setTimeout(() => {
-                refreshHeroSprite('stand1');
-            }, 340);
+            clearTimeout(heroAnimTimer);
+            heroAnimTimer = setTimeout(() => {
+                if (heroCurrentAnim !== 'stand1') {
+                    refreshHeroSprite('stand1', false);
+                }
+            }, 260);
         }
 
         function fireProjectile(opts) {
@@ -1501,7 +1602,7 @@
             const stageH = stageEl ? stageEl.clientHeight : window.innerHeight;
             const isMobile = window.innerWidth < 640;
             const startX = isMobile ? 54 : 104;
-            const startY = stageH - (isMobile ? 64 : 84) + (opts.offsetY || 0);
+            const startY = stageH - (isMobile ? 64 : 86) + (opts.offsetY || 0);
             gameState.arrows.push({
                 x: startX,
                 y: startY,
@@ -1514,7 +1615,7 @@
                 forceCrit: !!opts.forceCrit,
                 pierce: opts.pierce || 1,
                 hitSet: new Set(),
-                kind: opts.kind || (gameState.jobIdx === 0 && !gameState.equippedWeapon ? 'snail' : 'arrow'),
+                kind: opts.kind || (!gameState.equippedWeapon ? 'snail' : 'arrow'),
                 aoeRadius: opts.aoeRadius || 0,
                 stunSec: opts.stunSec || 0,
                 life: 2.2
@@ -1680,12 +1781,9 @@
             while (gameState.exp >= gameState.maxExp) {
                 gameState.exp -= gameState.maxExp;
                 gameState.level += 1;
-                const spGain = gameState.level < 10 ? 1 : 3;
-                gameState.skillPoints += spGain;
+                gameState.skillPoints += (gameState.level < 10 ? 1 : 3);
                 gameState.maxExp = getRequiredExpForLevel(gameState.level);
                 leveledUp = true;
-
-                triggerLevelUpEffect(gameState.level);
 
                 for (let i = JOB_TIERS.length - 1; i >= 0; i--) {
                     if (gameState.level >= JOB_TIERS[i].reqLv && gameState.jobIdx < i) {
@@ -1699,6 +1797,7 @@
                 }
             }
             if (leveledUp) {
+                triggerMapleLevelUpEffect(gameState.level);
                 recalcVitals(false);
                 if (currentModalType === 'shop') renderShopModal();
             }
@@ -1725,47 +1824,55 @@
             updateHud();
         }
 
-        function checkAutoBuyPotions() {
+        let autoPotCooldown = 0;
+        function checkAndAutoBuyPotions() {
             if (!gameState.autoBuyPots) return;
             const thresh = Math.max(1, gameState.autoPotThreshold || 10);
             if (gameState.hpPots >= thresh && gameState.mpPots >= thresh) return;
 
-            const hpNeed = Math.min(10, 99 - gameState.hpPots);
-            const mpNeed = Math.min(10, 99 - gameState.mpPots);
-            if (hpNeed <= 0 && mpNeed <= 0) return;
+            const hpSpace = Math.max(0, 99 - gameState.hpPots);
+            const mpSpace = Math.max(0, 99 - gameState.mpPots);
+            let wantHp = Math.min(10, hpSpace);
+            let wantMp = Math.min(10, mpSpace);
+            if (wantHp === 0 && wantMp === 0) return;
 
-            const fullCost = hpNeed * 30 + mpNeed * 40;
+            const fullCost = wantHp * 30 + wantMp * 40;
+            if (gameState.mesos >= fullCost) {
+                gameState.mesos -= fullCost;
+                gameState.hpPots += wantHp;
+                gameState.mpPots += wantMp;
+                showToast(`🧪 自動補水：購入紅水 +${wantHp}、藍水 +${wantMp}（花費 ${fullCost} 楓幣）`);
+                updateHud();
+                return;
+            }
+
+            if (gameState.mesos < 30) return;
+
             let buyHp = 0;
             let buyMp = 0;
-
-            if (gameState.mesos >= fullCost) {
-                buyHp = hpNeed;
-                buyMp = mpNeed;
-            } else {
-                // 楓幣不足各買 10 瓶時，依現有楓幣平均買入紅藍水最大可買數量
-                let remMesos = Math.floor(gameState.mesos);
-                const maxPairs = Math.min(hpNeed, mpNeed, Math.floor(remMesos / 70));
-                buyHp += maxPairs;
-                buyMp += maxPairs;
-                remMesos -= maxPairs * 70;
-
-                if (buyHp < hpNeed && remMesos >= 30) {
-                    const extraHp = Math.min(hpNeed - buyHp, Math.floor(remMesos / 30));
-                    buyHp += extraHp;
-                    remMesos -= extraHp * 30;
+            let budget = Math.floor(gameState.mesos);
+            while ((buyHp < wantHp || buyMp < wantMp) && budget >= 30) {
+                let boughtThisRound = false;
+                if (buyHp < wantHp && budget >= 30) {
+                    buyHp++;
+                    budget -= 30;
+                    boughtThisRound = true;
                 }
-                if (buyMp < mpNeed && remMesos >= 40) {
-                    const extraMp = Math.min(mpNeed - buyMp, Math.floor(remMesos / 40));
-                    buyMp += extraMp;
-                    remMesos -= extraMp * 40;
+                if (buyMp < wantMp && budget >= 40) {
+                    buyMp++;
+                    budget -= 40;
+                    boughtThisRound = true;
                 }
+                if (!boughtThisRound) break;
             }
 
             if (buyHp > 0 || buyMp > 0) {
-                gameState.mesos -= (buyHp * 30 + buyMp * 40);
+                const spent = buyHp * 30 + buyMp * 40;
+                gameState.mesos -= spent;
                 gameState.hpPots += buyHp;
                 gameState.mpPots += buyMp;
-                showToast(`🧪 自動補水：購入紅水 +${buyHp} 瓶、藍水 +${buyMp} 瓶！`);
+                showToast(`🧪 楓幣有限自動買入最大值：紅水 +${buyHp}、藍水 +${buyMp}（花費 ${spent} 楓幣）`);
+                updateHud();
             }
         }
 
@@ -1805,7 +1912,11 @@
                 }
             }
 
-            checkAutoBuyPotions();
+            autoPotCooldown -= rawDt;
+            if (autoPotCooldown <= 0) {
+                autoPotCooldown = 0.6;
+                checkAndAutoBuyPotions();
+            }
 
             const subSteps = Math.max(1, gameState.gameSpeed);
             const dt = scaledDt / subSteps;
@@ -1902,9 +2013,7 @@
                         if (m.atkCd <= 0) {
                             m.atkCd = 1.25;
                             const puppetReduc = Math.min(0.45, getSkillLv('puppet') * 0.02);
-                            const defVal = getHeroStats().def || 0;
-                            const reduced = Math.max(1, m.atk - Math.floor(defVal * 0.25));
-                            const taken = Math.max(1, Math.round(reduced * (1 - puppetReduc)));
+                            const taken = Math.max(1, Math.round(m.atk * (1 - puppetReduc)));
                             gameState.hp = Math.max(0, gameState.hp - taken);
                             if (gameState.hp <= 0) {
                                 gameState.hpPots = Math.min(99, Math.max(1, Math.ceil(gameState.hpPots / 2)));
@@ -1925,13 +2034,14 @@
                 if (p.age >= p.maxAge) gameState.damagePopups.splice(i, 1);
             }
 
-            for (let i = gameState.levelUpVfx.length - 1; i >= 0; i--) {
-                const v = gameState.levelUpVfx[i];
-                v.age += rawDt;
-                v.sparks.forEach(sp => {
-                    sp.oy -= sp.vy * rawDt;
+            for (let i = gameState.levelUpEffects.length - 1; i >= 0; i--) {
+                const ef = gameState.levelUpEffects[i];
+                ef.age += rawDt;
+                ef.sparks.forEach(sp => {
+                    sp.oy += sp.vy * rawDt;
+                    sp.ox += sp.vx * rawDt;
                 });
-                if (v.age >= v.maxAge) gameState.levelUpVfx.splice(i, 1);
+                if (ef.age >= ef.maxAge) gameState.levelUpEffects.splice(i, 1);
             }
 
             updateHud();
@@ -1948,57 +2058,72 @@
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // 繪製楓之谷原版升等特效 (金色聖光柱 + 旋轉光環 + 上升星芒 + LEVEL UP! 街機字標)
-            gameState.levelUpVfx.forEach(v => {
-                const t = v.age / v.maxAge;
+            // 1. 楓之谷原版金色聖光柱與 LEVEL UP! 特效
+            gameState.levelUpEffects.forEach(ef => {
+                const t = ef.age / ef.maxAge;
                 const alpha = t < 0.15 ? (t / 0.15) : (t > 0.72 ? Math.max(0, 1 - (t - 0.72) / 0.28) : 1);
                 ctx.save();
                 ctx.globalAlpha = alpha;
 
-                const beamHalfW = 36 + Math.sin(t * Math.PI) * 18;
-                const beamGrad = ctx.createLinearGradient(v.x, v.y - 240, v.x, v.y);
-                beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0)');
-                beamGrad.addColorStop(0.45, 'rgba(253, 224, 71, 0.42)');
-                beamGrad.addColorStop(1, 'rgba(245, 158, 11, 0.72)');
+                const pillarW = 68 + Math.sin(t * Math.PI) * 24;
+                const pillarH = 260;
+                const beamGrad = ctx.createLinearGradient(ef.x, ef.footY, ef.x, ef.footY - pillarH);
+                beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
+                beamGrad.addColorStop(0.45, 'rgba(251, 191, 36, 0.55)');
+                beamGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
                 ctx.fillStyle = beamGrad;
-                ctx.fillRect(v.x - beamHalfW, v.y - 240, beamHalfW * 2, 240);
+                ctx.fillRect(ef.x - pillarW / 2, ef.footY - pillarH, pillarW, pillarH);
 
-                ctx.strokeStyle = '#fef08a';
+                const innerW = pillarW * 0.42;
+                const coreGrad = ctx.createLinearGradient(ef.x, ef.footY, ef.x, ef.footY - pillarH * 0.9);
+                coreGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+                coreGrad.addColorStop(0.6, 'rgba(254, 249, 195, 0.45)');
+                coreGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = coreGrad;
+                ctx.fillRect(ef.x - innerW / 2, ef.footY - pillarH * 0.9, innerW, pillarH * 0.9);
+
+                ctx.strokeStyle = '#fde047';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
-                ctx.ellipse(v.x, v.y - 4, 34 + t * 24, 10 + t * 5, 0, 0, Math.PI * 2);
+                ctx.ellipse(ef.x, ef.footY, 34 + t * 28, 10 + t * 6, 0, 0, Math.PI * 2);
                 ctx.stroke();
 
-                v.sparks.forEach(sp => {
-                    const sx = v.x + sp.ox + Math.sin(v.age * 7 + sp.phase) * 6;
-                    const sy = v.y + sp.oy;
+                ef.sparks.forEach(sp => {
+                    const sx = ef.x + sp.ox;
+                    const sy = ef.footY + sp.oy;
                     ctx.fillStyle = '#fef9c3';
                     ctx.beginPath();
-                    ctx.arc(sx, sy, sp.size, 0, Math.PI * 2);
+                    ctx.moveTo(sx, sy - sp.size);
+                    ctx.lineTo(sx + sp.size * 0.4, sy);
+                    ctx.lineTo(sx, sy + sp.size);
+                    ctx.lineTo(sx - sp.size * 0.4, sy);
+                    ctx.closePath();
                     ctx.fill();
                 });
 
-                const bannerY = v.y - 122 - Math.min(28, t * 42);
+                const bannerY = ef.footY - 118 - Math.min(28, ef.age * 36);
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.font = '900 22px "Arial Black", "Noto Sans TC", sans-serif';
                 ctx.lineJoin = 'round';
                 ctx.lineWidth = 6;
                 ctx.strokeStyle = '#451a03';
-                ctx.strokeText('LEVEL UP!', v.x + 12, bannerY);
-                ctx.lineWidth = 2.8;
+                ctx.strokeText('LEVEL UP!', ef.x + 8, bannerY);
+                ctx.lineWidth = 2.5;
                 ctx.strokeStyle = '#ffffff';
-                ctx.strokeText('LEVEL UP!', v.x + 12, bannerY);
-                const textGrad = ctx.createLinearGradient(0, bannerY - 12, 0, bannerY + 12);
-                textGrad.addColorStop(0, '#fef08a');
-                textGrad.addColorStop(0.5, '#f59e0b');
-                textGrad.addColorStop(1, '#ea580c');
-                ctx.fillStyle = textGrad;
-                ctx.fillText('LEVEL UP!', v.x + 12, bannerY);
+                ctx.strokeText('LEVEL UP!', ef.x + 8, bannerY);
+
+                const txtGrad = ctx.createLinearGradient(0, bannerY - 12, 0, bannerY + 12);
+                txtGrad.addColorStop(0, '#fef08a');
+                txtGrad.addColorStop(0.5, '#f59e0b');
+                txtGrad.addColorStop(1, '#ea580c');
+                ctx.fillStyle = txtGrad;
+                ctx.fillText('LEVEL UP!', ef.x + 8, bannerY);
 
                 ctx.restore();
             });
 
+            // 2. 繪製投射物（未裝備武器時為初心者蝸牛殼，裝備弓箭後為箭矢）
             gameState.arrows.forEach(a => {
                 ctx.save();
                 ctx.translate(a.x, a.y);
@@ -2034,6 +2159,7 @@
                 ctx.restore();
             });
 
+            // 3. 繪製經典楓之谷街機傷害跳字
             gameState.damagePopups.forEach(p => {
                 const alpha = p.age > p.maxAge * 0.7 ? Math.max(0, 1 - (p.age - p.maxAge * 0.7) / (p.maxAge * 0.3)) : 1;
                 ctx.save();
@@ -2053,7 +2179,7 @@
         }
 
         // ============================================================================
-        // 7. 快捷欄渲染與自動控制開關
+        // 7. 快捷欄渲染與控制開關
         // ============================================================================
         function renderHotbar() {
             const bar = document.getElementById('skillHotbar');
@@ -2077,20 +2203,20 @@
         }
 
         function syncControlButtonsUi() {
-            const btnBattle = document.getElementById('btnAutoBattle');
-            if (btnBattle) {
-                btnBattle.textContent = `🤖 自動戰鬥: ${gameState.autoBattle ? '開' : '關'}`;
-                btnBattle.className = `px-2 py-1 sm:py-1.5 rounded-xl ${gameState.autoBattle ? 'bg-emerald-600 hover:bg-emerald-500 border-emerald-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-2 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap`;
+            const btnAuto = document.getElementById('btnAutoBattle');
+            if (btnAuto) {
+                btnAuto.textContent = `🤖 自動戰鬥: ${gameState.autoBattle ? '開' : '關'}`;
+                btnAuto.className = `px-2 py-1 sm:py-1.5 rounded-xl ${gameState.autoBattle ? 'bg-emerald-600 hover:bg-emerald-500 border-emerald-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-2 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap`;
             }
 
-            const btnAutoPot = document.getElementById('btnAutoBuyPots');
-            const btnThresh = document.getElementById('btnAutoPotThresh');
-            if (btnAutoPot) {
-                btnAutoPot.textContent = `🧪 自動補水: ${gameState.autoBuyPots ? '開' : '關'}`;
-                btnAutoPot.className = `flex-1 px-2 py-1 sm:py-1.5 ${gameState.autoBuyPots ? 'bg-rose-600 hover:bg-rose-500' : 'bg-slate-700 hover:bg-slate-600'} text-white text-[10px] sm:text-xs font-black active:scale-95 whitespace-nowrap`;
+            const btnPot = document.getElementById('btnAutoBuyPots');
+            const btnPotTh = document.getElementById('btnAutoPotThresh');
+            if (btnPot) {
+                btnPot.textContent = `🧪 自動補水: ${gameState.autoBuyPots ? '開' : '關'}`;
+                btnPot.className = `flex-1 px-2 py-1 sm:py-1.5 ${gameState.autoBuyPots ? 'bg-rose-600 hover:bg-rose-500' : 'bg-slate-700 hover:bg-slate-600'} text-white text-[10px] sm:text-xs font-black active:scale-95 whitespace-nowrap`;
             }
-            if (btnThresh) {
-                btnThresh.textContent = `<${gameState.autoPotThreshold}瓶`;
+            if (btnPotTh) {
+                btnPotTh.textContent = `<${gameState.autoPotThreshold}瓶`;
             }
 
             const btnAdv = document.getElementById('btnAutoAdvance');
@@ -2108,25 +2234,33 @@
         function toggleAutoBuyPots() {
             gameState.autoBuyPots = !gameState.autoBuyPots;
             syncControlButtonsUi();
-            showToast(gameState.autoBuyPots
-                ? `🧪 已開啟自動補水：任一藥水低於 ${gameState.autoPotThreshold} 瓶時自動各買 10 瓶！`
-                : '🧪 已關閉自動補水');
+            if (gameState.autoBuyPots) {
+                showToast(`🧪 已開啟自動補水（紅/藍水任一低於 ${gameState.autoPotThreshold} 瓶時自動各補買 10 瓶）`);
+                checkAndAutoBuyPotions();
+            } else {
+                showToast('🧪 已關閉自動補水');
+            }
+            if (currentModalType === 'shop') renderShopModal();
             saveGameProgress(true);
         }
 
         function cycleAutoPotThreshold() {
             const presets = [5, 10, 15, 20, 30, 50];
             const idx = presets.indexOf(gameState.autoPotThreshold);
-            gameState.autoPotThreshold = presets[(idx + 1) % presets.length];
+            const next = idx === -1 ? 10 : presets[(idx + 1) % presets.length];
+            gameState.autoPotThreshold = next;
             syncControlButtonsUi();
+            showToast(`🧪 自動補水門檻已設為：低於 ${next} 瓶時自動補買`);
+            if (gameState.autoBuyPots) checkAndAutoBuyPotions();
             if (currentModalType === 'shop') renderShopModal();
             saveGameProgress(true);
         }
 
-        function setAutoPotThresholdInput(val) {
+        function setAutoPotThreshold(val) {
             const parsed = Math.max(1, Math.min(90, parseInt(val, 10) || 10));
             gameState.autoPotThreshold = parsed;
             syncControlButtonsUi();
+            if (gameState.autoBuyPots) checkAndAutoBuyPotions();
             saveGameProgress(true);
         }
 
@@ -2452,33 +2586,34 @@
                 if (isWeapon) {
                     gameState.equippedWeapon = id;
                 } else {
+                    if (!gameState.equippedArmors) gameState.equippedArmors = {};
                     gameState.equippedArmors[def.slot] = id;
                 }
-                refreshHeroSprite();
-                showToast(`🎉 成功購買並裝備【${def.name}】！`);
+                showToast(`🎉 成功購買並穿戴【${def.name}】！`);
             } else {
                 const currentlyEquipped = isWeapon
                     ? gameState.equippedWeapon === id
-                    : gameState.equippedArmors[def.slot] === id;
+                    : (gameState.equippedArmors && gameState.equippedArmors[def.slot] === id);
+
                 if (currentlyEquipped) {
                     if (isWeapon) {
                         gameState.equippedWeapon = null;
                     } else {
                         gameState.equippedArmors[def.slot] = null;
                     }
-                    refreshHeroSprite();
-                    showToast(`🛡️ 已卸下【${def.name}】！`);
+                    showToast(`📦 已卸下【${def.name}】！`);
                 } else {
                     if (isWeapon) {
                         gameState.equippedWeapon = id;
                     } else {
+                        if (!gameState.equippedArmors) gameState.equippedArmors = {};
                         gameState.equippedArmors[def.slot] = id;
                     }
-                    refreshHeroSprite();
-                    showToast(`⚔️ 已裝備【${def.name}】！`);
+                    showToast(`⚔️ 已穿戴【${def.name}】！`);
                 }
             }
 
+            refreshHeroSprite();
             recalcVitals(false);
             checkAchievements();
             renderShopModal();
@@ -2548,7 +2683,7 @@
             const owned = ownedList.includes(def.id);
             const equipped = isWeapon
                 ? gameState.equippedWeapon === def.id
-                : (gameState.equippedArmors[def.slot] === def.id);
+                : (gameState.equippedArmors && gameState.equippedArmors[def.slot] === def.id);
             const locked = !owned && gameState.level < def.reqLv;
             const maxSlots = getMaxScrollSlots(def);
             const scUsed = gameState.scrollCounts[def.id] || 0;
@@ -2556,30 +2691,33 @@
             const remSlots = Math.max(0, maxSlots - scUsed);
             const scrollCost = Math.max(200, Math.round(def.price * 0.12));
             const canAffordScroll = remSlots > 0 && gameState.mesos >= scrollCost;
-            const slotBadge = !isWeapon ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9px] font-black">${ARMOR_SLOT_NAMES[def.slot]}</span>` : '';
-            const extraStat = def.atk ? `攻擊 +${def.atk}` : `防禦 +${def.def}`;
-            const statLine = isWeapon
-                ? `攻擊 +${def.atk} · 爆擊 +${def.crit}% · 上限${maxSlots}卷`
-                : `HP +${def.hp} · MP +${def.mp || 0} · ${extraStat} · 上限${maxSlots}卷`;
+            const slotMeta = !isWeapon ? ARMOR_SLOT_META[def.slot] : null;
+            const statParts = [];
+            if (def.atk) statParts.push(`攻擊 +${def.atk}`);
+            if (def.crit) statParts.push(`爆擊 +${def.crit}%`);
+            if (def.hp) statParts.push(`生命 +${def.hp}`);
+            if (def.mp) statParts.push(`魔力 +${def.mp}`);
+            if (def.def) statParts.push(`防禦 +${def.def}`);
+            statParts.push(`上限${maxSlots}卷`);
+            const statLine = statParts.join(' · ');
 
             return `
                 <div class="p-2.5 rounded-xl border ${equipped ? 'bg-amber-50 border-amber-500' : (locked ? 'bg-slate-100 border-slate-200 opacity-65' : 'bg-white border-slate-300')} flex flex-col justify-between gap-2">
                     <div class="flex items-center gap-2">
                         <div id="eq_icon_${def.id}" class="w-9 h-9 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center text-base shrink-0">
-                            ${isWeapon ? '🏹' : '🛡️'}
+                            ${isWeapon ? '🏹' : (slotMeta ? slotMeta.icon : '🛡️')}
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1 flex-wrap font-black text-xs text-slate-900">
-                                <span class="truncate">${def.name}</span>
-                                ${slotBadge}
-                                ${scSucc > 0 ? `<span class="text-rose-600">(+${scSucc})</span>` : ''}
+                            <div class="flex items-center gap-1 flex-wrap">
+                                ${slotMeta ? `<span class="px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 text-[9px] font-black">${slotMeta.label}</span>` : ''}
+                                <span class="font-black text-xs text-slate-900 truncate">${def.name} ${scSucc > 0 ? `<span class="text-rose-600">(+${scSucc})</span>` : ''}</span>
                             </div>
-                            <div class="text-[10px] font-bold text-slate-600">需求 Lv.${def.reqLv} · ${statLine}</div>
+                            <div class="text-[10px] font-bold text-slate-600 mt-0.5">需求 Lv.${def.reqLv} · ${statLine}</div>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-1 pt-1 border-t border-slate-200">
                         <button onclick="buyOrEquipGear('${def.id}')" ${locked ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-black border ${equipped ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-800' : (owned ? 'bg-blue-600 hover:bg-blue-500 text-white border-blue-800' : (locked ? 'bg-slate-300 text-slate-500 border-slate-400' : 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-800'))}">
-                            ${equipped ? '卸下裝備' : (owned ? '裝備' : (locked ? `🔒 Lv.${def.reqLv} 解鎖` : `💰 ${def.price.toLocaleString()}`))}
+                            ${equipped ? '卸下裝備' : (owned ? '穿戴' : (locked ? `🔒 Lv.${def.reqLv} 解鎖` : `💰 ${def.price.toLocaleString()}`))}
                         </button>
                         ${owned ? `
                             <div class="flex flex-wrap items-center gap-1">
@@ -2610,52 +2748,57 @@
                 ? allArmors
                 : allArmors.filter(e => e.slot === gameState.shopArmorFilter);
 
-            const armorFilterTabs = [
-                { id: 'all', label: '全部防具' },
-                { id: 'hat', label: '🎩 帽子' },
-                { id: 'body', label: '👕 衣服' },
-                { id: 'gloves', label: '🧤 手套' },
-                { id: 'shoes', label: '👢 鞋子' },
-                { id: 'cape', label: '🧣 披風' }
+            const slotFilterTabs = [
+                { id: 'all', label: `全部 (${allArmors.length})` },
+                ...ARMOR_SLOTS.map(s => ({ id: s, label: ARMOR_SLOT_META[s].label }))
             ];
 
             body.innerHTML = `
-                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs font-black">
+                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between text-xs font-black">
                     <span>持有楓幣：<span class="text-amber-700 text-sm">${Math.floor(gameState.mesos).toLocaleString()}</span></span>
-                    <div class="flex items-center gap-1.5">
-                        <span>自動補水門檻：低於</span>
-                        <input type="number" min="1" max="90" value="${gameState.autoPotThreshold}" onchange="setAutoPotThresholdInput(this.value)" class="w-12 px-1.5 py-0.5 rounded bg-white border border-amber-500 text-center font-black text-slate-900" />
-                        <span>瓶自動各買10瓶</span>
-                    </div>
+                    <span>角色等級：Lv.${gameState.level}</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div class="p-2.5 rounded-xl bg-white border border-slate-300 flex items-center justify-between">
-                        <div class="text-xs font-black">🧪 紅色藥水 (${gameState.hpPots}/99)</div>
-                        <div class="flex gap-1">
-                            <button onclick="buyPotion('hp', 5)" ${gameState.hpPots >= 99 ? 'disabled' : ''} class="px-2 py-1 rounded bg-rose-500 hover:bg-rose-400 text-white text-[11px] font-black">+5 (150)</button>
-                            <button onclick="buyPotion('hp', 20)" ${gameState.hpPots >= 99 ? 'disabled' : ''} class="px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-black">+20 (600)</button>
+                <div class="p-2.5 rounded-xl bg-white border border-slate-300 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 text-xs">
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleAutoBuyPots()" class="px-2.5 py-1 rounded-lg font-black border ${gameState.autoBuyPots ? 'bg-rose-600 text-white border-rose-900' : 'bg-slate-200 text-slate-700 border-slate-400'}">
+                                🧪 自動補水：${gameState.autoBuyPots ? '開啟中' : '已關閉'}
+                            </button>
+                            <span class="font-bold text-slate-700">當紅/藍水低於</span>
+                            <input type="number" min="1" max="90" value="${gameState.autoPotThreshold}" onchange="setAutoPotThreshold(this.value)" class="w-14 px-1.5 py-0.5 rounded border border-slate-400 font-black text-center text-slate-900 bg-slate-50" />
+                            <span class="font-bold text-slate-700">瓶時各買 10 瓶</span>
                         </div>
+                        <span class="text-[10px] font-bold text-slate-500">楓幣不足各10瓶時自動買最大可負擔量</span>
                     </div>
-                    <div class="p-2.5 rounded-xl bg-white border border-slate-300 flex items-center justify-between">
-                        <div class="text-xs font-black">💧 藍色藥水 (${gameState.mpPots}/99)</div>
-                        <div class="flex gap-1">
-                            <button onclick="buyPotion('mp', 5)" ${gameState.mpPots >= 99 ? 'disabled' : ''} class="px-2 py-1 rounded bg-sky-500 hover:bg-sky-400 text-white text-[11px] font-black">+5 (200)</button>
-                            <button onclick="buyPotion('mp', 20)" ${gameState.mpPots >= 99 ? 'disabled' : ''} class="px-2 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white text-[11px] font-black">+20 (800)</button>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                            <div class="text-xs font-black">🧪 紅色藥水 (${gameState.hpPots}/99)</div>
+                            <div class="flex gap-1">
+                                <button onclick="buyPotion('hp', 5)" ${gameState.hpPots >= 99 ? 'disabled' : ''} class="px-2 py-1 rounded bg-rose-500 hover:bg-rose-400 text-white text-[11px] font-black">+5 (150)</button>
+                                <button onclick="buyPotion('hp', 20)" ${gameState.hpPots >= 99 ? 'disabled' : ''} class="px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-black">+20 (600)</button>
+                            </div>
+                        </div>
+                        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                            <div class="text-xs font-black">💧 藍色藥水 (${gameState.mpPots}/99)</div>
+                            <div class="flex gap-1">
+                                <button onclick="buyPotion('mp', 5)" ${gameState.mpPots >= 99 ? 'disabled' : ''} class="px-2 py-1 rounded bg-sky-500 hover:bg-sky-400 text-white text-[11px] font-black">+5 (200)</button>
+                                <button onclick="buyPotion('mp', 20)" ${gameState.mpPots >= 99 ? 'disabled' : ''} class="px-2 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white text-[11px] font-black">+20 (800)</button>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div class="space-y-2">
-                        <div class="text-xs font-black text-slate-800 px-1">🏹 弓箭武器舖 (${weapons.length}款 · 上限7卷)</div>
+                        <div class="text-xs font-black text-slate-800 px-1">🏹 弓箭武器舖 (${weapons.length}款)</div>
                         ${weapons.map(renderEquipCard).join('')}
                     </div>
                     <div class="space-y-2">
-                        <div class="flex items-center justify-between flex-wrap gap-1 px-1">
-                            <span class="text-xs font-black text-slate-800">🛡️ 五大部位防具舖 (${filteredArmors.length}件)</span>
+                        <div class="flex flex-wrap items-center justify-between gap-1 px-1">
+                            <span class="text-xs font-black text-slate-800">🛡️ 五大部位防具舖 (+HP/+MP)</span>
                         </div>
                         <div class="flex flex-wrap gap-1">
-                            ${armorFilterTabs.map(t => `
-                                <button onclick="setShopArmorFilter('${t.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-black border ${gameState.shopArmorFilter === t.id ? 'bg-blue-600 text-white border-blue-800' : 'bg-white text-slate-700 border-slate-300'}">
+                            ${slotFilterTabs.map(t => `
+                                <button onclick="setShopArmorFilter('${t.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-black border ${gameState.shopArmorFilter === t.id ? 'bg-blue-600 text-white border-blue-800' : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'}">
                                     ${t.label}
                                 </button>
                             `).join('')}
@@ -2668,7 +2811,8 @@
             [...weapons, ...filteredArmors].forEach(def => {
                 const el = document.getElementById(`eq_icon_${def.id}`);
                 if (el) {
-                    mountImgWithFallback(el, getEquipIconUrls(def.itemId), def.name, def.slot === 'weapon' ? '🏹' : '🛡️', 'w-7 h-7 object-contain pixel-art');
+                    const fallbackEmoji = def.slot === 'weapon' ? '🏹' : (ARMOR_SLOT_META[def.slot]?.icon || '🛡️');
+                    mountImgWithFallback(el, getEquipIconUrls(def.itemId), def.name, fallbackEmoji, 'w-7 h-7 object-contain pixel-art');
                 }
             });
         }
@@ -2745,7 +2889,7 @@
                 <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs font-black">
                     <div class="flex flex-wrap items-center gap-3">
                         <span>已達成進度：${unlockedTotal} / ${ACHIEVEMENT_DEFS.length} 項</span>
-                        <label class="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer bg-white px-2.5 py-1 rounded-lg border border-slate-300">
+                        <label class="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer bg-white px-2 py-1 rounded-lg border border-amber-300">
                             <input type="checkbox" ${gameState.hideClaimedAch ? 'checked' : ''} onchange="toggleHideClaimedAch(this.checked)" class="rounded border-slate-400 w-3.5 h-3.5" />
                             <span>🙈 隱藏已領取獎勵</span>
                         </label>
@@ -2763,8 +2907,8 @@
                 </div>
                 <div class="space-y-2">
                     ${list.length === 0 ? `
-                        <div class="p-6 text-center text-xs font-black text-slate-500 bg-white rounded-xl border border-slate-300">
-                            🎉 本分類所有成就獎勵皆已領取完畢！
+                        <div class="p-6 text-center text-xs font-black text-slate-500 bg-white rounded-xl border border-slate-200">
+                            🎉 此分類的所有成就獎勵皆已全數領取完畢！
                         </div>
                     ` : list.map(ach => {
                         const unlocked = !!gameState.unlockedAchievements[ach.id];
@@ -2835,7 +2979,7 @@
         }
 
         // ============================================================================
-        // 9. 存檔系統、公告彈窗、手機可視視窗高度鎖定與初始化
+        // 9. 存檔系統、公告彈窗與初始化
         // ============================================================================
         const SAVE_KEY = 'hunter_story_idle_save_v1';
 
@@ -2850,12 +2994,12 @@
                 skillPoints: gameState.skillPoints,
                 hpPots: gameState.hpPots,
                 mpPots: gameState.mpPots,
+                autoBuyPots: gameState.autoBuyPots,
+                autoPotThreshold: gameState.autoPotThreshold,
                 mesos: gameState.mesos,
                 stageIdx: gameState.stageIdx,
                 maxUnlockedStage: gameState.maxUnlockedStage,
                 autoBattle: gameState.autoBattle,
-                autoBuyPots: gameState.autoBuyPots,
-                autoPotThreshold: gameState.autoPotThreshold,
                 autoAdvanceStage: gameState.autoAdvanceStage,
                 equippedWeapon: gameState.equippedWeapon,
                 equippedArmors: gameState.equippedArmors,
@@ -2867,7 +3011,6 @@
                 hotbar: gameState.hotbar,
                 unlockedAchievements: gameState.unlockedAchievements,
                 claimedAchievements: gameState.claimedAchievements,
-                hideClaimedAch: gameState.hideClaimedAch,
                 stats: gameState.stats
             };
         }
@@ -2984,23 +3127,31 @@
             gameState.skillPoints = Math.max(0, data.skillPoints ?? 1);
             gameState.hpPots = Math.min(99, Math.max(0, data.hpPots ?? 5));
             gameState.mpPots = Math.min(99, Math.max(0, data.mpPots ?? 5));
+            gameState.autoBuyPots = !!data.autoBuyPots;
+            gameState.autoPotThreshold = Math.max(1, Math.min(90, data.autoPotThreshold || 10));
             gameState.mesos = Math.max(0, data.mesos || 0);
             gameState.maxUnlockedStage = Math.max(0, Math.min(STAGES.length - 1, data.maxUnlockedStage || 0));
             gameState.stageIdx = Math.max(0, Math.min(gameState.maxUnlockedStage, data.stageIdx || 0));
             gameState.autoBattle = data.autoBattle !== false;
-            gameState.autoBuyPots = !!data.autoBuyPots;
-            gameState.autoPotThreshold = Math.max(1, Math.min(90, data.autoPotThreshold || 10));
             gameState.autoAdvanceStage = data.autoAdvanceStage !== false;
             gameState.equippedWeapon = data.equippedWeapon || null;
-
-            const armors = { hat: null, body: null, gloves: null, shoes: null, cape: null };
             if (data.equippedArmors && typeof data.equippedArmors === 'object') {
-                ARMOR_SLOTS.forEach(s => { armors[s] = data.equippedArmors[s] || null; });
-            } else if (data.equippedArmor) {
-                armors.body = data.equippedArmor;
+                gameState.equippedArmors = {
+                    hat: data.equippedArmors.hat || null,
+                    armor: data.equippedArmors.armor || null,
+                    gloves: data.equippedArmors.gloves || null,
+                    shoes: data.equippedArmors.shoes || null,
+                    cape: data.equippedArmors.cape || null
+                };
+            } else {
+                gameState.equippedArmors = {
+                    hat: null,
+                    armor: data.equippedArmor || null,
+                    gloves: null,
+                    shoes: null,
+                    cape: null
+                };
             }
-            gameState.equippedArmors = armors;
-
             gameState.ownedWeapons = Array.isArray(data.ownedWeapons) ? data.ownedWeapons : [];
             gameState.ownedArmors = Array.isArray(data.ownedArmors) ? data.ownedArmors : [];
             gameState.scrollCounts = data.scrollCounts || {};
@@ -3009,7 +3160,6 @@
             gameState.hotbar = Array.isArray(data.hotbar) && data.hotbar.length === 6 ? data.hotbar : ['snail_throw', '', '', '', '', ''];
             gameState.unlockedAchievements = data.unlockedAchievements || {};
             gameState.claimedAchievements = data.claimedAchievements || {};
-            gameState.hideClaimedAch = !!data.hideClaimedAch;
             if (data.stats) Object.assign(gameState.stats, data.stats);
             return true;
         }
@@ -3071,15 +3221,53 @@
             const modal = document.getElementById('changelogModal');
             const title = document.getElementById('changelogTitle');
             const body = document.getElementById('changelogBody');
+            const hideLabel = document.getElementById('changelogHideOptLabel');
+            const confirmBtn = document.getElementById('changelogConfirmBtn');
             if (!modal || !body) return;
-            title.textContent = `版本更新公告 · ${CURRENT_VERSION}`;
-            body.innerHTML = CHANGELOG_ENTRIES.map(entry => `
-                <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+
+            const latestEntry = CHANGELOG_ENTRIES[0];
+            title.textContent = `📢 最新版本更新公告 · ${CURRENT_VERSION}`;
+            if (hideLabel) hideLabel.classList.remove('hidden');
+            if (confirmBtn) confirmBtn.textContent = '我知道了，開始冒險！';
+
+            body.innerHTML = `
+                <div class="p-3.5 rounded-xl bg-gradient-to-b from-amber-50 to-orange-50/70 border-2 border-amber-400 space-y-2 shadow-xs">
                     <div class="flex items-center justify-between font-black text-slate-900">
-                        <span class="text-sm text-amber-800">🍁 ${entry.ver}</span>
-                        <span class="text-[11px] text-slate-500">${entry.date}</span>
+                        <span class="text-sm sm:text-base text-amber-800">🍁 ${latestEntry.ver} 最新公告</span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-400/80 text-[11px] text-slate-950">${latestEntry.date}</span>
                     </div>
-                    <ul class="space-y-1 text-xs font-bold text-slate-800 list-disc pl-4">
+                    <ul class="space-y-1.5 text-xs sm:text-sm font-bold text-slate-800 list-disc pl-5">
+                        ${latestEntry.items.map(it => `<li>${it}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="text-center text-[11px] font-bold text-slate-500">
+                    想查看過往每一版的詳細改動？請點擊首頁的【📜 更新日誌】按鈕！
+                </div>
+            `;
+            modal.classList.remove('hidden');
+        }
+
+        function openVersionHistoryModal() {
+            const modal = document.getElementById('changelogModal');
+            const title = document.getElementById('changelogTitle');
+            const body = document.getElementById('changelogBody');
+            const hideLabel = document.getElementById('changelogHideOptLabel');
+            const confirmBtn = document.getElementById('changelogConfirmBtn');
+            if (!modal || !body) return;
+
+            title.textContent = `📜 歷代版本更新日誌（共 ${CHANGELOG_ENTRIES.length} 版紀錄）`;
+            if (hideLabel) hideLabel.classList.add('hidden');
+            if (confirmBtn) confirmBtn.textContent = '關閉日誌';
+
+            body.innerHTML = CHANGELOG_ENTRIES.map((entry, idx) => `
+                <div class="p-3 rounded-xl ${idx === 0 ? 'bg-amber-50 border-2 border-amber-400' : 'bg-white border border-slate-300'} space-y-1.5">
+                    <div class="flex items-center justify-between font-black text-slate-900">
+                        <span class="text-sm ${idx === 0 ? 'text-amber-800' : 'text-blue-800'}">
+                            ${idx === 0 ? '🍁' : '📌'} ${entry.ver}
+                        </span>
+                        <span class="text-[11px] font-bold ${idx === 0 ? 'text-amber-700' : 'text-slate-500'}">${entry.date}</span>
+                    </div>
+                    <ul class="space-y-1 text-xs font-bold text-slate-700 list-disc pl-4">
                         ${entry.items.map(it => `<li>${it}</li>`).join('')}
                     </ul>
                 </div>
@@ -3088,8 +3276,9 @@
         }
 
         function closeChangelogModal() {
+            const hideLabel = document.getElementById('changelogHideOptLabel');
             const chk = document.getElementById('chkHideChangelogVer');
-            if (chk && chk.checked) {
+            if (hideLabel && !hideLabel.classList.contains('hidden') && chk && chk.checked) {
                 localStorage.setItem('hunter_story_hide_ver', CURRENT_VERSION);
             }
             document.getElementById('changelogModal').classList.add('hidden');
