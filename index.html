@@ -145,7 +145,7 @@
         <div class="relative z-10 w-full max-w-2xl flex flex-col items-center text-center my-auto">
             <div class="mb-1.5 sm:mb-2 inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-slate-900/85 border border-amber-400/80 text-amber-300 text-[11px] sm:text-xs font-black tracking-wider shadow-lg">
                 <span>🍁</span>
-                <span id="introVersionLabel">HUNTER STORY IDLE · v0.4.3</span>
+                <span id="introVersionLabel">HUNTER STORY IDLE · v0.4.8</span>
                 <button onclick="openChangelogModal()" class="ml-0.5 px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">
                     📢 更新公告
                 </button>
@@ -211,7 +211,7 @@
             <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between border-b-2 border-amber-500/80">
                 <div class="flex items-center gap-2">
                     <span class="text-lg">📢</span>
-                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.4.3</h2>
+                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.4.8</h2>
                 </div>
                 <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950">✕</button>
             </div>
@@ -223,6 +223,28 @@
                 </label>
                 <button id="changelogConfirmBtn" onclick="closeChangelogModal()" class="ml-auto px-4 py-2 rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm border border-amber-900 shadow">
                     我知道了，開始冒險！
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 本機存檔後是否回到開頭確認彈窗 ==================== -->
+    <div id="returnIntroConfirmModal" class="hidden fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="ms-panel w-full max-w-sm rounded-2xl flex flex-col overflow-hidden border-2 border-amber-500 shadow-2xl">
+            <div class="px-4 py-3 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between border-b-2 border-amber-500/80">
+                <h3 class="text-sm sm:text-base font-black text-amber-300">💾 本機存檔完成</h3>
+                <button onclick="closeReturnIntroConfirm()" class="w-7 h-7 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs flex items-center justify-center border border-rose-950">✕</button>
+            </div>
+            <div class="p-4 text-center space-y-2 text-slate-900">
+                <div class="text-sm font-black">✅ 冒險進度已成功儲存至本機！</div>
+                <div class="text-xs font-bold text-slate-600">請問是否要回到遊戲開頭畫面？</div>
+            </div>
+            <div class="px-4 py-3 bg-slate-100 border-t border-slate-300 grid grid-cols-2 gap-2">
+                <button onclick="closeReturnIntroConfirm()" class="px-3 py-2 rounded-xl bg-slate-600 hover:bg-slate-500 text-white font-black text-xs sm:text-sm border border-slate-800 shadow">
+                    ⚔️ 繼續冒險
+                </button>
+                <button onclick="confirmReturnToIntro()" class="px-3 py-2 rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm border border-amber-900 shadow">
+                    🏠 回到開頭
                 </button>
             </div>
         </div>
@@ -440,9 +462,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 45 次 = v0.4.5）
+        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 48 次 = v0.4.8）
         // ============================================================================
-        const REVISION_COUNT = 45;
+        const REVISION_COUNT = 48;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -454,119 +476,164 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.4.5',
+                ver: 'v0.4.8',
                 date: '當前最新版本',
                 highlight: true,
                 items: [
-                    '⚔️ 怪物數值平衡調整：全關卡怪物與首領整體血量減少 20%，擊殺經驗值增加 50%！',
-                    '🏆 成就列表智慧排序：「已達成但未領取獎勵」的成就會自動優先置頂顯示，方便一鍵領獎。',
-                    '✨ 裝備衝卷數值即時顯示：裝備強化成功後，商店卡片上的攻擊／HP／防禦會直接更新為強化後的總數值並標註 (+強化加成)，強化前後一目了然！'
+                    '📜 衝卷按鈕改為「剩餘強化次數遞減顯示」（例如 7/7 → 6/7 → 0/7，套服 10/10 → 0/10，防具 5/5 → 0/5），更直覺掌握剩餘卷數！',
+                    '🏹 新增 Lv.140 ～ Lv.200 終極畢業武器：法弗納風追者之弓 (Lv.150)、航海師埃蘇萊布斯弓 (Lv.160)、神秘冥界弓箭手之弓 (Lv.180)、創世·封印解除神弓 (Lv.200)！',
+                    '🛡️ 全面擴充 Lv.140 ～ Lv.200 六大部位防具（上衣、褲子、套服、帽子、手套、鞋子、披風）：包含深淵、航海師、神秘冥界與創世永恆神話系列裝備！'
                 ]
             },
             {
-                ver: 'v0.4.4',
-                date: '楓之谷 10% 卷軸數值與分級顏色',
+                ver: 'v0.4.7',
+                date: '衝卷膠囊按鈕與存檔返回確認',
                 items: [
-                    '📜 衝卷數值還原楓之谷 10% 卷軸經典數值：武器每 +1 增加「弓攻擊卷 10%」(+5 ATK)；防具(排除手套)每 +1 增加「防禦卷 10% + 生命卷 10%」(+5 DEF、+30 HP)；手套每 +1 增加「手套攻擊卷 10%」(+3 ATK)。',
-                    '🎨 新增楓之谷經典衝卷數字分級顏色：武器 (+1~+7) 對應 白/橘/藍/紫/金/綠/紅；防具(排除套服) (+1~+5) 對應 藍/紫/金/綠/紅；套服 (+1~+3 ~ +10) 對應 灰/白/橘/藍/紫/金/綠/紅。'
+                    '📜 還原商店衝卷按鈕經典膠囊外觀：「📜 60% (剩餘/上限)」、「⚡ 一鍵強化」與「🔄 重置強化」清晰易讀！',
+                    '🏷️ 存檔管理視窗頂部資訊列新增顯示「當前遊戲版號」。',
+                    '💾 點擊「本機存檔」儲存成功後，新增彈出「是否回到開頭畫面」的確認視窗，方便隨時返回封面或繼續掛機。'
                 ]
             },
             {
-                ver: 'v0.4.3',
-                date: 'Lv.140 全武器與手套/鞋子/披風擴充',
+                ver: 'v0.4.6',
+                date: '商店智慧排序與 180 項成就擴充',
                 items: [
-                    '🏹 武器庫完整擴充至 Lv.140（共 12 把經典弓箭：新增楓葉神弓、赤紅毒蛇弓、楓葉慶典之弓、天箭神弓·尼絲、神木村·龍神之弓、時間神弓·永恆、女皇·希納斯風神弓）。',
-                    '🧤 全面擴充「手套、鞋子、披風」防具陣容至 Lv.140（各部位皆擴增至 10 件，涵蓋 Lv.5 ～ Lv.140 完整成長曲線與經典楓葉／BOSS 系列）。'
+                    '🏪 商店武器與防具自動依「可購買項目 → 當前穿戴中 → 需求等級順序」智慧排序。',
+                    '🏆 新增 60 項成就（總計 180 項），並將成就 SP 獎勵曲線上限調整為 +5 SP。'
                 ]
             },
             {
-                ver: 'v0.4.2',
-                date: '首領即時血量倒數進度條',
+                ver: 'v0.4.5',
+                date: '怪物平衡與強化數值即時顯示',
                 items: [
-                    '👹 首領決戰時上方進度條升級為「BOSS 即時血量倒數進度條」（鮮紅漸層血條，隨首領受擊即時扣減並顯示剩餘 HP 數值與百分比）。'
-                ]
-            },
-            {
-                ver: 'v0.4.1',
-                date: '現實時間時鐘與 BUFF 置頂排序',
-                items: [
-                    '🕒 左上角關卡資訊卡右下角新增即時跳動的「現實時間時鐘 (HH:MM:SS)」，方便掛機時隨時查看時間。',
-                    '🔝 優化 BUFF 顯示排序：「經驗加倍券」與「雪花祝福」固定優先置頂顯示，高於所有職業技能 BUFF。',
-                    '🛠️ 修復頂部關卡卡片外框佈局跑位問題。'
-                ]
-            },
-            {
-                ver: 'v0.4.0',
-                date: '商城道具、套服重算與統計擴充',
-                items: [
-                    '🎫 商店新增「經驗加倍券(10分)」(2倍經驗，上限疊加至60分) 與「雪花」(HP/MP/防禦/ATK +20% 持續5分，上限疊加至30分)，售價皆為 20 萬楓幣！',
-                    '⏱️ BUFF 倒數顯示優化：1 分鐘以上顯示分鐘數、1 分鐘內顯示秒數。',
-                    '👕 擴充更多上衣與褲子防具，並將 Lv.50 起套服數值精準校準為「對應上衣 + 褲子總和少 5%」。',
-                    '🏆 成就 SP 獎勵改為從第 6 個里程碑開始才發放（上限仍為 +10 SP）。',
-                    '📊 修復統計視窗「即時 DPS」即時刷新，並新增「待最久關卡 / 死亡次數 / 生涯花費楓幣 / 10分與60分經驗獲取量 / 預估升等時間」。'
-                ]
-            },
-            {
-                ver: 'v0.3.9',
-                date: '成就 SP 上限封頂調整',
-                items: [
-                    '🏆 調整 120 項成就 SP 獎勵曲線上限：所有成就的 SP 獎勵最高不超過 +10 SP，第 4 項起由 +1 SP 平滑遞增至封頂 +10 SP。'
-                ]
-            },
-            {
-                ver: 'v0.3.8',
-                date: '原版小怪比例鎖定與 SP 起始階梯',
-                items: [
-                    '👾 重新套用並鎖定楓之谷原版小怪體型比例（一般小怪 0.95x / 手機 0.85x 原版像素比例，首領 1.2x / 手機 1.0x）。',
-                    '🏆 調整 120 項成就 SP 獎勵曲線：各系列前 3 項入門成就僅給楓幣，從第 4 項成就開始給 SP 且曲線由 +1 SP 平滑遞增。'
-                ]
-            },
-            {
-                ver: 'v0.3.7',
-                date: '炎盔、金勾帽與全防具擴充',
-                items: [
-                    '🔥 新增經典 BOSS 帽子防具：「炎魔頭盔（炎盔）」與「金勾海賊王帽」，穿戴後即時顯示於角色頭頂外觀！',
-                    '🛡️ 大幅擴充防具陣容：除套服外，為上衣、褲子、帽子、手套、鞋子、披風全面新增多款各階段裝備。',
-                    '📜 上衣強化上限調整為 5 次（套服維持 10 次、武器 7 次、其餘防具 5 次）。'
-                ]
-            },
-            {
-                ver: 'v0.3.6',
-                date: '褲子與套服互斥機制',
-                items: [
-                    '👖 新增「褲子」防具部位並與「套服」互斥（穿戴褲子自動脫下套服，穿戴套服自動脫下褲子；上衣則可與褲子同時穿戴）。',
-                    '👕 「衣服/套服」同分類內明確標註「上衣」或「套服」標籤。',
-                    '📜 防具強化上限調整：衣服/套服為 10 次，帽子／褲子／手套／鞋子／披風強化上限調整為 5 次。'
-                ]
-            },
-            {
-                ver: 'v0.3.5',
-                date: '原版小怪體型比例調整',
-                items: [
-                    '👾 參考楓之谷原版比例重新校準小怪（0.95x）與首領（1.2x）像素倍率。'
-                ]
-            },
-            {
-                ver: 'v0.3.4',
-                date: '更新公告與歷代更新日誌分離',
-                items: [
-                    '📢 「更新公告」專注展示最新版本重點，「更新日誌」獨立展示歷代完整改版紀錄。'
-                ]
-            },
-            {
-                ver: 'v0.3.1',
-                date: '頭巾外觀修復、卸下裝備與水靈校正',
-                items: [
-                    '🧢 修復冒險家頭巾光環拉高畫布問題，新增「卸下裝備」功能並修正綠水靈／藍水靈／木妖編號。'
-                ]
-            },
-            {
-                ver: 'v0.3.0',
-                date: '角色原比例鎖定與自動補水系統',
-                items: [
-                    '🧪 戰鬥控制列新增「自動補水」開關與門檻設定，紅藍水不足時自動購入。'
+                    '⚖️ 怪物整體血量減少 20%、經驗獲得增加 50%。',
+                    '🏆 已達成但未領取的成就優先置頂顯示；裝備卡片即時顯示強化後的數值總和。'
                 ]
             }
+        ];
+
+        // 完整武器與六大部位防具（含炎盔、金勾帽及至 Lv.200 全系列擴充裝備）
+        const EQUIP_DEFS = [
+            // 武器 (16 把：Lv.1 ～ Lv.200)
+            { id: 'w_short_bow', slot: 'weapon', name: '木製短弓', reqLv: 1, atk: 8, crit: 2, price: 150, itemId: 1452002 },
+            { id: 'w_hunter_bow', slot: 'weapon', name: '獵人短弓', reqLv: 10, atk: 24, crit: 4, price: 900, itemId: 1452005 },
+            { id: 'w_battle_bow', slot: 'weapon', name: '戰弓', reqLv: 20, atk: 52, crit: 6, price: 3200, itemId: 1452008 },
+            { id: 'w_ryden', slot: 'weapon', name: '雷電之弓', reqLv: 30, atk: 98, crit: 8, price: 9500, itemId: 1452016 },
+            { id: 'w_maple_bow', slot: 'weapon', name: '🍁 楓葉之弓', reqLv: 35, atk: 145, crit: 12, price: 18000, itemId: 1452017 },
+            { id: 'w_maple_soul', slot: 'weapon', name: '🍁 楓葉神弓', reqLv: 43, atk: 230, crit: 15, price: 42000, itemId: 1452018 },
+            { id: 'w_red_viper', slot: 'weapon', name: '赤紅毒蛇弓', reqLv: 55, atk: 360, crit: 16, price: 95000, itemId: 1452019 },
+            { id: 'w_maple_kandiva', slot: 'weapon', name: '🍁 楓葉慶典之弓', reqLv: 64, atk: 540, crit: 20, price: 190000, itemId: 1452022 },
+            { id: 'w_metus', slot: 'weapon', name: '天箭神弓·尼絲', reqLv: 80, atk: 880, crit: 22, price: 420000, itemId: 1452044 },
+            { id: 'w_dragon_shiner', slot: 'weapon', name: '神木村·龍神之弓', reqLv: 100, atk: 1450, crit: 25, price: 950000, itemId: 1452045 },
+            { id: 'w_timeless', slot: 'weapon', name: '時間神弓·永恆', reqLv: 120, atk: 2400, crit: 28, price: 2200000, itemId: 1452057 },
+            { id: 'w_cygnus', slot: 'weapon', name: '女皇·希納斯風神弓', reqLv: 140, atk: 4200, crit: 32, price: 5500000, itemId: 1452108 },
+            { id: 'w_fafnir', slot: 'weapon', name: '深淵·法弗納風追者之弓', reqLv: 150, atk: 7400, crit: 35, price: 13500000, itemId: 1452205 },
+            { id: 'w_absolab', slot: 'weapon', name: '航海師·埃蘇萊布斯弓', reqLv: 160, atk: 12800, crit: 38, price: 32000000, itemId: 1452252 },
+            { id: 'w_arcane', slot: 'weapon', name: '神秘冥界·弓箭手之弓', reqLv: 180, atk: 22500, crit: 42, price: 78000000, itemId: 1452262 },
+            { id: 'w_genesis', slot: 'weapon', name: '👑 創世·封印解除神弓', reqLv: 200, atk: 40000, crit: 48, price: 195000000, itemId: 1452269 },
+
+            // 衣服/套服 (19 件：明確標註 上衣 或 套服；Lv.50 起套服數值為對應上衣+褲子總和少 5%)
+            { id: 'a_novice_set', slot: 'armor', isOverall: false, name: '冒險家粗布衫', reqLv: 1, hp: 60, mp: 20, def: 3, price: 120, itemId: 1040036 },
+            { id: 'a_archer_green', slot: 'armor', isOverall: false, name: '弓箭手綠林皮甲', reqLv: 10, hp: 180, mp: 55, def: 8, price: 850, itemId: 1040046 },
+            { id: 'a_hunter_mail', slot: 'armor', isOverall: false, name: '森林斥候上衣', reqLv: 25, hp: 420, mp: 120, def: 18, price: 4800, itemId: 1040076 },
+            { id: 'a_maple_top', slot: 'armor', isOverall: false, name: '🍁 楓葉慶典短袖上衣', reqLv: 35, hp: 680, mp: 210, def: 26, price: 14500, itemId: 1042167 },
+            { id: 'a_ranger_top', slot: 'armor', isOverall: false, name: '神射手精鋼輕甲上衣', reqLv: 55, hp: 1280, mp: 380, def: 46, price: 48000, itemId: 1040106 },
+            { id: 'a_dragon_top', slot: 'armor', isOverall: false, name: '神木村·龍鱗輕鎧上衣', reqLv: 75, hp: 2350, mp: 700, def: 78, price: 175000, itemId: 1040126 },
+            { id: 'a_temple_top', slot: 'armor', isOverall: false, name: '時間神殿·守護者上衣', reqLv: 95, hp: 3900, mp: 1180, def: 120, price: 480000, itemId: 1040136 },
+            { id: 'a_timeless_top', slot: 'armor', isOverall: false, name: '時間神殿·重生戰甲上衣', reqLv: 115, hp: 6200, mp: 1850, def: 175, price: 1250000, itemId: 1040146 },
+            { id: 'a_cygnus_top', slot: 'armor', isOverall: false, name: '女皇·希納斯風神輕甲上衣', reqLv: 135, hp: 9800, mp: 2900, def: 250, price: 3200000, itemId: 1042222 },
+            { id: 'a_fafnir_top', slot: 'armor', isOverall: false, name: '深淵·鷹眼遊俠上衣', reqLv: 150, hp: 15600, mp: 4600, def: 360, price: 8200000, itemId: 1042256 },
+            { id: 'a_arcane_top', slot: 'armor', isOverall: false, name: '神秘冥界·弓箭手戰甲上衣', reqLv: 180, hp: 25500, mp: 7500, def: 520, price: 24000000, itemId: 1042392 },
+            { id: 'a_eternal_top', slot: 'armor', isOverall: false, name: '👑 創世永恆·神射戰袍上衣', reqLv: 200, hp: 42000, mp: 12400, def: 760, price: 68000000, itemId: 1042435 },
+            // 50等套服數值 = 55等上衣(1280/380/46) + 45等褲子(920/260/34) 少 5% = 2090 / 608 / 76
+            { id: 'a_ranger_suit', slot: 'armor', isOverall: true, name: '神射手連身戰甲套服', reqLv: 50, hp: 2090, mp: 608, def: 76, price: 78000, itemId: 1050076 },
+            // 64等楓葉套服數值 = 75等上衣(2350/700/78) + 60等褲子(1520/440/54) 少 5% = 3677 / 1083 / 125
+            { id: 'a_maple_suit', slot: 'armor', isOverall: true, name: '🍁 楓葉慶典禮服套服', reqLv: 64, hp: 3677, mp: 1083, def: 125, price: 245000, itemId: 1052166 },
+            // 105等龍神套服數值 = 95等上衣(3900/1180/120) + 80等褲子(2600/760/86) 少 5% = 6175 / 1843 / 196
+            { id: 'a_dragon_suit', slot: 'armor', isOverall: true, name: '神木村·龍神連身戰袍', reqLv: 105, hp: 6175, mp: 1843, def: 196, price: 820000, itemId: 1050126 },
+            // 120等時間套服數值 = 115等上衣(6200/1850/175) + 110等褲子(4400/1300/135) 少 5% = 10070 / 2993 / 295
+            { id: 'a_timeless_suit', slot: 'armor', isOverall: true, name: '時間神殿·重生套服', reqLv: 120, hp: 10070, mp: 2993, def: 295, price: 2150000, itemId: 1050138 },
+            // 140等女皇套服數值 = 135等上衣(9800/2900/250) + 140等褲子(7400/2200/210) 少 5% = 16340 / 4845 / 437
+            { id: 'a_cygnus_suit', slot: 'armor', isOverall: true, name: '女皇·希納斯風神套服', reqLv: 140, hp: 16340, mp: 4845, def: 437, price: 5400000, itemId: 1052242 },
+            // 160等航海師套服數值 = 150等上衣(15600/4600/360) + 150等褲子(11800/3500/310) 少 5% = 26030 / 7695 / 637
+            { id: 'a_absolab_suit', slot: 'armor', isOverall: true, name: '航海師·弓箭手連身戰服', reqLv: 160, hp: 26030, mp: 7695, def: 637, price: 14500000, itemId: 1052888 },
+            // 190等創世套服數值 = 180等上衣(25500/7500/520) + 180等褲子(19200/5700/450) 少 5% = 42465 / 12540 / 922
+            { id: 'a_arcane_suit', slot: 'armor', isOverall: true, name: '神秘冥界·神射禮裝套服', reqLv: 190, hp: 42465, mp: 12540, def: 922, price: 42000000, itemId: 1053065 },
+
+            // 褲子 (12 件：不可與套服同時穿戴，可與上衣同時穿戴)
+            { id: 'b_novice_shorts', slot: 'bottom', name: '冒險家短褲', reqLv: 1, hp: 45, mp: 15, def: 2, price: 100, itemId: 1060026 },
+            { id: 'b_archer_pants', slot: 'bottom', name: '弓箭手綠林長褲', reqLv: 12, hp: 140, mp: 40, def: 6, price: 720, itemId: 1060035 },
+            { id: 'b_hunter_pants', slot: 'bottom', name: '森林斥候長褲', reqLv: 25, hp: 320, mp: 90, def: 14, price: 4100, itemId: 1060065 },
+            { id: 'b_maple_pants', slot: 'bottom', name: '🍁 楓葉慶典長褲', reqLv: 35, hp: 540, mp: 160, def: 22, price: 12500, itemId: 1062115 },
+            { id: 'b_shadow_pants', slot: 'bottom', name: '暗影遊俠緊身皮褲', reqLv: 45, hp: 920, mp: 260, def: 34, price: 32000, itemId: 1060096 },
+            { id: 'b_ranger_pants', slot: 'bottom', name: '神射手精鋼護腿長褲', reqLv: 60, hp: 1520, mp: 440, def: 54, price: 78000, itemId: 1060106 },
+            { id: 'b_dragon_pants', slot: 'bottom', name: '神木村·龍鱗護腿長褲', reqLv: 80, hp: 2600, mp: 760, def: 86, price: 210000, itemId: 1060116 },
+            { id: 'b_timeless_pants', slot: 'bottom', name: '時間神殿·重生戰褲', reqLv: 110, hp: 4400, mp: 1300, def: 135, price: 890000, itemId: 1060126 },
+            { id: 'b_cygnus_pants', slot: 'bottom', name: '女皇·希納斯風神長褲', reqLv: 140, hp: 7400, mp: 2200, def: 210, price: 2450000, itemId: 1062140 },
+            { id: 'b_fafnir_pants', slot: 'bottom', name: '深淵·魔術師/遊俠長褲', reqLv: 150, hp: 11800, mp: 3500, def: 310, price: 6800000, itemId: 1062168 },
+            { id: 'b_arcane_pants', slot: 'bottom', name: '神秘冥界·弓箭手戰褲', reqLv: 180, hp: 19200, mp: 5700, def: 450, price: 21000000, itemId: 1062259 },
+            { id: 'b_eternal_pants', slot: 'bottom', name: '👑 創世永恆·神射戰褲', reqLv: 200, hp: 31500, mp: 9300, def: 660, price: 58000000, itemId: 1062286 },
+
+            // 帽子 (13 件：含金勾帽、炎魔頭盔及至 Lv.200 帽子)
+            { id: 'h_bandana', slot: 'hat', name: '冒險家藍色頭巾', reqLv: 1, hp: 35, mp: 25, def: 2, price: 110, itemId: 1002010 },
+            { id: 'h_archer_cap', slot: 'hat', name: '綠林羽毛獵帽', reqLv: 12, hp: 110, mp: 75, def: 6, price: 780, itemId: 1002016 },
+            { id: 'h_hunter_hood', slot: 'hat', name: '森林遊俠兜帽', reqLv: 28, hp: 260, mp: 165, def: 14, price: 4200, itemId: 1002235 },
+            { id: 'h_maple_hat', slot: 'hat', name: '🍁 楓葉慶典羽帽', reqLv: 40, hp: 520, mp: 320, def: 24, price: 18500, itemId: 1002419 },
+            { id: 'h_lord_pirate', slot: 'hat', name: '🏴‍☠️ 金勾海賊王帽', reqLv: 55, hp: 1150, mp: 680, def: 45, price: 85000, itemId: 1002571 },
+            { id: 'h_zakum', slot: 'hat', name: '🔥 炎魔頭盔 (炎盔)', reqLv: 70, hp: 2200, mp: 1250, def: 78, price: 260000, itemId: 1002357 },
+            { id: 'h_dragon_helm', slot: 'hat', name: '神木村·龍騎士頭盔', reqLv: 95, hp: 3600, mp: 1950, def: 115, price: 680000, itemId: 1002553 },
+            { id: 'h_chaos_zakum', slot: 'hat', name: '🌋 混沌炎魔頭盔', reqLv: 115, hp: 5600, mp: 3100, def: 168, price: 1650000, itemId: 1003112 },
+            { id: 'h_cygnus_hat', slot: 'hat', name: '女皇·希納斯風神頭冠', reqLv: 140, hp: 8800, mp: 4800, def: 240, price: 4200000, itemId: 1003175 },
+            { id: 'h_fafnir_hat', slot: 'hat', name: '深淵·遊俠之帽', reqLv: 150, hp: 13800, mp: 7400, def: 340, price: 10500000, itemId: 1003799 },
+            { id: 'h_absolab_hat', slot: 'hat', name: '航海師·弓箭手帽', reqLv: 160, hp: 21500, mp: 11200, def: 480, price: 26000000, itemId: 1004424 },
+            { id: 'h_arcane_hat', slot: 'hat', name: '神秘冥界·弓箭手帽', reqLv: 180, hp: 34000, mp: 17500, def: 690, price: 64000000, itemId: 1004809 },
+            { id: 'h_eternal_hat', slot: 'hat', name: '👑 創世永恆·神射王冠', reqLv: 200, hp: 54000, mp: 28000, def: 980, price: 160000000, itemId: 1005982 },
+
+            // 手套 (13 件：Lv.8 ～ Lv.200，提供物理攻擊力加成)
+            { id: 'g_work_glove', slot: 'gloves', name: '白色工作手套', reqLv: 8, atk: 2, mp: 20, price: 320, itemId: 1082002 },
+            { id: 'g_archer_glove', slot: 'gloves', name: '弓箭手鹿皮手套', reqLv: 15, atk: 5, mp: 45, price: 1100, itemId: 1082005 },
+            { id: 'g_hunter_bracer', slot: 'gloves', name: '獵人皮護手', reqLv: 25, atk: 9, mp: 85, price: 3600, itemId: 1082035 },
+            { id: 'g_green_wind', slot: 'gloves', name: '綠林疾風護腕', reqLv: 35, atk: 14, mp: 140, price: 9800, itemId: 1082075 },
+            { id: 'g_maple_glove', slot: 'gloves', name: '🍁 楓葉慶典手套', reqLv: 48, atk: 22, mp: 230, price: 28000, itemId: 1082149 },
+            { id: 'g_shadow_glove', slot: 'gloves', name: '暗影遊俠黑曜護手', reqLv: 65, atk: 34, mp: 360, price: 75000, itemId: 1082165 },
+            { id: 'g_dragon_glove', slot: 'gloves', name: '神木村·龍鱗護手', reqLv: 85, atk: 52, mp: 550, price: 195000, itemId: 1082195 },
+            { id: 'g_timeless_glove', slot: 'gloves', name: '時間神殿·永恆手套', reqLv: 100, atk: 76, mp: 820, price: 480000, itemId: 1082223 },
+            { id: 'g_reverse_glove', slot: 'gloves', name: '時間神殿·重生護手', reqLv: 120, atk: 112, mp: 1200, price: 1250000, itemId: 1082232 },
+            { id: 'g_cygnus_glove', slot: 'gloves', name: '女皇·希納斯風神手套', reqLv: 140, atk: 165, mp: 1800, price: 3200000, itemId: 1082297 },
+            { id: 'g_absolab_glove', slot: 'gloves', name: '航海師·弓箭手手套', reqLv: 160, atk: 255, mp: 2750, price: 12000000, itemId: 1082638 },
+            { id: 'g_arcane_glove', slot: 'gloves', name: '神秘冥界·弓箭手手套', reqLv: 180, atk: 395, mp: 4200, price: 36000000, itemId: 1082696 },
+            { id: 'g_eternal_glove', slot: 'gloves', name: '👑 創世永恆·神射護手', reqLv: 200, atk: 620, mp: 6500, price: 98000000, itemId: 1082745 },
+
+            // 鞋子 (13 件：Lv.5 ～ Lv.200)
+            { id: 's_leather_boots', slot: 'shoes', name: '冒險家皮靴', reqLv: 5, hp: 35, mp: 20, def: 2, price: 180, itemId: 1072003 },
+            { id: 's_archer_shoes', slot: 'shoes', name: '弓箭手輕便獵鞋', reqLv: 15, hp: 110, mp: 55, def: 6, price: 950, itemId: 1072015 },
+            { id: 's_hunter_boots', slot: 'shoes', name: '森林斥候長筒靴', reqLv: 25, hp: 240, mp: 115, def: 13, price: 3400, itemId: 1072055 },
+            { id: 's_wind_boots', slot: 'shoes', name: '疾風獵人短靴', reqLv: 35, hp: 430, mp: 195, def: 21, price: 9200, itemId: 1072095 },
+            { id: 's_maple_boots', slot: 'shoes', name: '🍁 楓葉慶典長靴', reqLv: 48, hp: 760, mp: 330, def: 34, price: 26000, itemId: 1072239 },
+            { id: 's_shadow_boots', slot: 'shoes', name: '暗影遊俠輕羽長靴', reqLv: 65, hp: 1320, mp: 560, def: 52, price: 72000, itemId: 1072265 },
+            { id: 's_dragon_boots', slot: 'shoes', name: '神木村·龍鱗戰靴', reqLv: 85, hp: 2250, mp: 920, def: 80, price: 185000, itemId: 1072295 },
+            { id: 's_timeless_boots', slot: 'shoes', name: '時間神殿·永恆戰靴', reqLv: 100, hp: 3600, mp: 1450, def: 118, price: 460000, itemId: 1072344 },
+            { id: 's_reverse_boots', slot: 'shoes', name: '時間神殿·重生戰靴', reqLv: 120, hp: 5600, mp: 2200, def: 168, price: 1180000, itemId: 1072355 },
+            { id: 's_cygnus_boots', slot: 'shoes', name: '女皇·希納斯風神戰靴', reqLv: 140, hp: 8600, mp: 3400, def: 235, price: 2950000, itemId: 1072485 },
+            { id: 's_absolab_boots', slot: 'shoes', name: '航海師·弓箭手戰靴', reqLv: 160, hp: 13800, mp: 5400, def: 340, price: 11500000, itemId: 1073032 },
+            { id: 's_arcane_boots', slot: 'shoes', name: '神秘冥界·弓箭手戰靴', reqLv: 180, hp: 22000, mp: 8600, def: 495, price: 34000000, itemId: 1073159 },
+            { id: 's_eternal_boots', slot: 'shoes', name: '👑 創世永恆·神射戰靴', reqLv: 200, hp: 35000, mp: 13500, def: 720, price: 92000000, itemId: 1073215 },
+
+            // 披風 (14 件：Lv.15 ～ Lv.200)
+            { id: 'c_adventurer_cape', slot: 'cape', name: '冒險家布披風', reqLv: 15, hp: 95, mp: 60, def: 5, price: 1200, itemId: 1102003 },
+            { id: 'c_green_cape', slot: 'cape', name: '綠林守護者披風', reqLv: 25, hp: 220, mp: 130, def: 11, price: 4200, itemId: 1102025 },
+            { id: 'c_icarus_cape', slot: 'cape', name: '伊卡路斯疾風披風', reqLv: 38, hp: 460, mp: 260, def: 20, price: 14500, itemId: 1102041 },
+            { id: 'c_maple_cape', slot: 'cape', name: '🍁 楓葉慶典披風', reqLv: 50, hp: 850, mp: 460, def: 34, price: 38000, itemId: 1102054 },
+            { id: 'c_zakum_cape', slot: 'cape', name: '🔥 炎魔火焰羽翼披風', reqLv: 65, hp: 1480, mp: 780, def: 54, price: 96000, itemId: 1102084 },
+            { id: 'c_pink_gaia', slot: 'cape', name: '粉紅冒險家披風', reqLv: 80, hp: 2350, mp: 1220, def: 82, price: 240000, itemId: 1102042 },
+            { id: 'c_horntail_cape', slot: 'cape', name: '🐉 闇黑龍王之翼披風', reqLv: 95, hp: 3650, mp: 1850, def: 118, price: 580000, itemId: 1102135 },
+            { id: 'c_timeless_cape', slot: 'cape', name: '時間神殿·永恆披風', reqLv: 110, hp: 5400, mp: 2700, def: 162, price: 1350000, itemId: 1102172 },
+            { id: 'c_reverse_cape', slot: 'cape', name: '時間神殿·重生羽翼', reqLv: 125, hp: 7800, mp: 3900, def: 218, price: 2800000, itemId: 1102185 },
+            { id: 'c_cygnus_cape', slot: 'cape', name: '女皇·希納斯風神披風', reqLv: 140, hp: 11500, mp: 5600, def: 295, price: 5200000, itemId: 1102275 },
+            { id: 'c_tyrant_cape', slot: 'cape', name: '暴君·赫里希安神射披風', reqLv: 150, hp: 17500, mp: 8400, def: 410, price: 13000000, itemId: 1102483 },
+            { id: 'c_absolab_cape', slot: 'cape', name: '航海師·弓箭手披風', reqLv: 160, hp: 25500, mp: 12000, def: 560, price: 31000000, itemId: 1102777 },
+            { id: 'c_arcane_cape', slot: 'cape', name: '神秘冥界·弓箭手披風', reqLv: 180, hp: 38500, mp: 18000, def: 780, price: 76000000, itemId: 1102941 },
+            { id: 'c_eternal_cape', slot: 'cape', name: '👑 創世永恆·神射聖翼', reqLv: 200, hp: 58000, mp: 27000, def: 1100, price: 185000000, itemId: 1103070 }
         ];
 
         // ============================================================================
@@ -780,104 +847,12 @@
             { id: 'cape', icon: '🧣', label: '披風' }
         ];
 
-        // 完整武器與六大部位防具（含炎盔、金勾帽及至 Lv.140 全系列擴充裝備）
-        const EQUIP_DEFS = [
-            // 武器 (12 把：Lv.1 ～ Lv.140)
-            { id: 'w_short_bow', slot: 'weapon', name: '木製短弓', reqLv: 1, atk: 8, crit: 2, price: 150, itemId: 1452002 },
-            { id: 'w_hunter_bow', slot: 'weapon', name: '獵人短弓', reqLv: 10, atk: 24, crit: 4, price: 900, itemId: 1452005 },
-            { id: 'w_battle_bow', slot: 'weapon', name: '戰弓', reqLv: 20, atk: 52, crit: 6, price: 3200, itemId: 1452008 },
-            { id: 'w_ryden', slot: 'weapon', name: '雷電之弓', reqLv: 30, atk: 98, crit: 8, price: 9500, itemId: 1452016 },
-            { id: 'w_maple_bow', slot: 'weapon', name: '🍁 楓葉之弓', reqLv: 35, atk: 145, crit: 12, price: 18000, itemId: 1452017 },
-            { id: 'w_maple_soul', slot: 'weapon', name: '🍁 楓葉神弓', reqLv: 43, atk: 230, crit: 15, price: 42000, itemId: 1452018 },
-            { id: 'w_red_viper', slot: 'weapon', name: '赤紅毒蛇弓', reqLv: 55, atk: 360, crit: 16, price: 95000, itemId: 1452019 },
-            { id: 'w_maple_kandiva', slot: 'weapon', name: '🍁 楓葉慶典之弓', reqLv: 64, atk: 540, crit: 20, price: 190000, itemId: 1452022 },
-            { id: 'w_metus', slot: 'weapon', name: '天箭神弓·尼絲', reqLv: 80, atk: 880, crit: 22, price: 420000, itemId: 1452044 },
-            { id: 'w_dragon_shiner', slot: 'weapon', name: '神木村·龍神之弓', reqLv: 100, atk: 1450, crit: 25, price: 950000, itemId: 1452045 },
-            { id: 'w_timeless', slot: 'weapon', name: '時間神弓·永恆', reqLv: 120, atk: 2400, crit: 28, price: 2200000, itemId: 1452057 },
-            { id: 'w_cygnus', slot: 'weapon', name: '女皇·希納斯風神弓', reqLv: 140, atk: 4200, crit: 32, price: 5500000, itemId: 1452108 },
-
-            // 衣服/套服 (14 件：明確標註 上衣 或 套服；Lv.50 起套服數值為對應上衣+褲子總和少 5%)
-            { id: 'a_novice_set', slot: 'armor', isOverall: false, name: '冒險家粗布衫', reqLv: 1, hp: 60, mp: 20, def: 3, price: 120, itemId: 1040036 },
-            { id: 'a_archer_green', slot: 'armor', isOverall: false, name: '弓箭手綠林皮甲', reqLv: 10, hp: 180, mp: 55, def: 8, price: 850, itemId: 1040046 },
-            { id: 'a_hunter_mail', slot: 'armor', isOverall: false, name: '森林斥候上衣', reqLv: 25, hp: 420, mp: 120, def: 18, price: 4800, itemId: 1040076 },
-            { id: 'a_maple_top', slot: 'armor', isOverall: false, name: '🍁 楓葉慶典短袖上衣', reqLv: 35, hp: 680, mp: 210, def: 26, price: 14500, itemId: 1042167 },
-            { id: 'a_ranger_top', slot: 'armor', isOverall: false, name: '神射手精鋼輕甲上衣', reqLv: 55, hp: 1280, mp: 380, def: 46, price: 52000, itemId: 1041094 },
-            { id: 'a_shadow_top', slot: 'armor', isOverall: false, name: '暗影遊俠緊身上衣', reqLv: 75, hp: 2300, mp: 680, def: 78, price: 145000, itemId: 1040112 },
-            { id: 'a_dragon_top', slot: 'armor', isOverall: false, name: '神木村·龍鱗護胸上衣', reqLv: 95, hp: 4100, mp: 1180, def: 125, price: 520000, itemId: 1040132 },
-            { id: 'a_timeless_top', slot: 'armor', isOverall: false, name: '時間神殿·永恆上衣', reqLv: 115, hp: 6800, mp: 1920, def: 185, price: 1350000, itemId: 1042180 },
-            { id: 'a_cygnus_top', slot: 'armor', isOverall: false, name: '女皇·希納斯風神上衣', reqLv: 135, hp: 11200, mp: 3100, def: 270, price: 3200000, itemId: 1042228 },
-            // 套服系列：(55等上衣1280+45等褲子820)*0.95 = 1995 HP / (380+240)*0.95 = 589 MP / (46+30)*0.95 = 72 DEF，後面以此類推
-            { id: 'a_shadow_ranger', slot: 'armor', isOverall: true, name: '暗影獵手鎖子套服', reqLv: 50, hp: 1995, mp: 589, def: 72, price: 76000, itemId: 1050076 },
-            { id: 'a_maple_gala', slot: 'armor', isOverall: true, name: '🍁 楓葉慶典套服', reqLv: 64, hp: 3753, mp: 1102, def: 129, price: 230000, itemId: 1052165 },
-            { id: 'a_dragon_scale', slot: 'armor', isOverall: true, name: '神木村·龍鱗遊俠套服', reqLv: 105, hp: 7505, mp: 2119, def: 238, price: 1050000, itemId: 1050126 },
-            { id: 'a_timeless_suit', slot: 'armor', isOverall: true, name: '時間神殿·永恆套服', reqLv: 120, hp: 11970, mp: 3344, def: 337, price: 2550000, itemId: 1052167 },
-            { id: 'a_cygnus_suit', slot: 'armor', isOverall: true, name: '女皇·希納斯風神套服', reqLv: 140, hp: 20140, mp: 5415, def: 504, price: 5800000, itemId: 1052316 },
-
-            // 褲子 (10 件：不可與套服同時穿戴)
-            { id: 'b_novice_shorts', slot: 'bottom', name: '冒險家藍色短褲', reqLv: 1, hp: 40, mp: 15, def: 2, price: 100, itemId: 1060026 },
-            { id: 'b_archer_pants', slot: 'bottom', name: '弓箭手綠林長褲', reqLv: 12, hp: 140, mp: 45, def: 6, price: 780, itemId: 1060035 },
-            { id: 'b_hunter_pants', slot: 'bottom', name: '森林斥候長褲', reqLv: 28, hp: 340, mp: 100, def: 14, price: 4200, itemId: 1060065 },
-            { id: 'b_maple_pants', slot: 'bottom', name: '🍁 楓葉慶典長褲', reqLv: 45, hp: 820, mp: 240, def: 30, price: 28000, itemId: 1062115 },
-            { id: 'b_ranger_pants', slot: 'bottom', name: '暗影遊俠緊身皮褲', reqLv: 65, hp: 1650, mp: 480, def: 58, price: 98000, itemId: 1060092 },
-            { id: 'b_shadow_greaves', slot: 'bottom', name: '神射手精鋼護腿褲', reqLv: 80, hp: 2650, mp: 760, def: 88, price: 240000, itemId: 1060105 },
-            { id: 'b_dragon_pants', slot: 'bottom', name: '神木村·龍鱗護腿長褲', reqLv: 95, hp: 3800, mp: 1050, def: 125, price: 560000, itemId: 1060118 },
-            { id: 'b_timeless_pants', slot: 'bottom', name: '時間神殿·永恆長褲', reqLv: 110, hp: 5800, mp: 1600, def: 170, price: 1320000, itemId: 1062128 },
-            { id: 'b_cygnus_pants', slot: 'bottom', name: '女皇·希納斯風神長褲', reqLv: 130, hp: 8200, mp: 2200, def: 230, price: 2400000, itemId: 1062140 },
-            { id: 'b_mythic_pants', slot: 'bottom', name: '創世神話·天翼戰褲', reqLv: 140, hp: 10000, mp: 2600, def: 260, price: 3100000, itemId: 1062155 },
-
-            // 帽子 (8 件：含金勾帽與炎魔頭盔)
-            { id: 'h_blue_bandana', slot: 'hat', name: '藍色冒險家頭巾', reqLv: 5, hp: 80, mp: 30, def: 4, price: 320, itemId: 1002010 },
-            { id: 'h_green_hood', slot: 'hat', name: '綠林羽毛獵人帽', reqLv: 18, hp: 220, mp: 75, def: 10, price: 2100, itemId: 1002016 },
-            { id: 'h_maple_bandana', slot: 'hat', name: '🍁 楓葉頭巾', reqLv: 35, hp: 520, mp: 160, def: 22, price: 16500, itemId: 1002419 },
-            { id: 'h_lord_pirate', slot: 'hat', name: '🏴‍☠️ 金勾海賊王帽', reqLv: 55, hp: 1180, mp: 380, def: 48, crit: 4, price: 78000, itemId: 1002571 },
-            { id: 'h_zakum_helm', slot: 'hat', name: '🔥 炎魔頭盔 (炎盔)', reqLv: 70, hp: 2450, mp: 780, def: 95, crit: 7, price: 240000, itemId: 1002357 },
-            { id: 'h_ranger_beret', slot: 'hat', name: '神射手羽翼戰盔', reqLv: 90, hp: 3900, mp: 1150, def: 135, crit: 8, price: 620000, itemId: 1002553 },
-            { id: 'h_chaos_zakum', slot: 'hat', name: '🌋 混沌炎魔頭盔', reqLv: 115, hp: 6800, mp: 2050, def: 210, crit: 11, price: 1650000, itemId: 1003112 },
-            { id: 'h_cygnus_crown', slot: 'hat', name: '女皇·希納斯風神戰盔', reqLv: 135, hp: 9600, mp: 2800, def: 290, crit: 14, price: 3800000, itemId: 1003175 },
-
-            // 手套 (10 件：Lv.8 ～ Lv.140，提供攻擊力與 MP)
-            { id: 'g_work_glove', slot: 'gloves', name: '白色工作手套', reqLv: 8, atk: 3, mp: 25, crit: 1, price: 450, itemId: 1082002 },
-            { id: 'g_leather_mitts', slot: 'gloves', name: '弓箭手鹿皮手套', reqLv: 15, atk: 6, mp: 45, crit: 1, price: 1200, itemId: 1082012 },
-            { id: 'g_archer_glove', slot: 'gloves', name: '獵人皮護手', reqLv: 25, atk: 10, mp: 80, crit: 2, price: 3600, itemId: 1082024 },
-            { id: 'g_green_bracer', slot: 'gloves', name: '綠林疾風護腕', reqLv: 35, atk: 16, mp: 130, crit: 3, price: 12000, itemId: 1082054 },
-            { id: 'g_maple_glove', slot: 'gloves', name: '🍁 楓葉慶典手套', reqLv: 48, atk: 24, mp: 190, crit: 4, price: 34000, itemId: 1082223 },
-            { id: 'g_dark_willow', slot: 'gloves', name: '暗影遊俠黑曜護手', reqLv: 65, atk: 38, mp: 310, crit: 5, price: 115000, itemId: 1082112 },
-            { id: 'g_dragon_glove', slot: 'gloves', name: '神木村·龍鱗護手', reqLv: 85, atk: 58, mp: 480, crit: 6, price: 340000, itemId: 1082166 },
-            { id: 'g_reverse_glove', slot: 'gloves', name: '時間神殿·重生護手', reqLv: 105, atk: 88, mp: 700, crit: 7, price: 820000, itemId: 1082228 },
-            { id: 'g_timeless_glove', slot: 'gloves', name: '時間神殿·永恆手套', reqLv: 120, atk: 130, mp: 1020, crit: 9, price: 1850000, itemId: 1082232 },
-            { id: 'g_cygnus_glove', slot: 'gloves', name: '女皇·希納斯風神手套', reqLv: 140, atk: 195, mp: 1550, crit: 11, price: 4200000, itemId: 1082298 },
-
-            // 鞋子 (10 件：Lv.5 ～ Lv.140)
-            { id: 's_leather_boots', slot: 'shoes', name: '冒險家紅皮短靴', reqLv: 5, hp: 70, mp: 25, def: 3, price: 280, itemId: 1072003 },
-            { id: 's_archer_sandals', slot: 'shoes', name: '弓箭手輕便獵鞋', reqLv: 15, hp: 160, mp: 55, def: 7, price: 1150, itemId: 1072022 },
-            { id: 's_hunter_boots', slot: 'shoes', name: '綠林疾風獵靴', reqLv: 25, hp: 310, mp: 105, def: 14, price: 3400, itemId: 1072038 },
-            { id: 's_scout_greaves', slot: 'shoes', name: '森林斥候長筒靴', reqLv: 35, hp: 480, mp: 160, def: 21, price: 11500, itemId: 1072082 },
-            { id: 's_maple_boots', slot: 'shoes', name: '🍁 楓葉慶典戰靴', reqLv: 48, hp: 720, mp: 240, def: 32, price: 32000, itemId: 1072344 },
-            { id: 's_shadow_boots', slot: 'shoes', name: '暗影遊俠輕羽長靴', reqLv: 65, hp: 1280, mp: 420, def: 56, price: 110000, itemId: 1072195 },
-            { id: 's_dragon_boots', slot: 'shoes', name: '神木村·龍鱗長靴', reqLv: 85, hp: 2250, mp: 720, def: 94, price: 330000, itemId: 1072276 },
-            { id: 's_reverse_boots', slot: 'shoes', name: '時間神殿·重生戰靴', reqLv: 105, hp: 3650, mp: 1150, def: 142, price: 820000, itemId: 1072351 },
-            { id: 's_timeless_boots', slot: 'shoes', name: '時間神殿·永恆戰靴', reqLv: 120, hp: 5600, mp: 1720, def: 195, price: 1800000, itemId: 1072355 },
-            { id: 's_cygnus_boots', slot: 'shoes', name: '女皇·希納斯風神戰靴', reqLv: 140, hp: 8400, mp: 2500, def: 260, price: 4000000, itemId: 1072488 },
-
-            // 披風 (10 件：Lv.15 ～ Lv.140)
-            { id: 'c_adventurer_cape', slot: 'cape', name: '冒險家麻布披風', reqLv: 15, hp: 160, mp: 60, def: 7, price: 1500, itemId: 1102054 },
-            { id: 'c_guardian_cape', slot: 'cape', name: '綠林守護者披風', reqLv: 25, hp: 310, mp: 115, def: 14, crit: 1, price: 5400, itemId: 1102058 },
-            { id: 'c_gaia_cape', slot: 'cape', name: '蓋亞之翼披風', reqLv: 38, hp: 540, mp: 200, def: 24, crit: 2, price: 19500, itemId: 1102042 },
-            { id: 'c_icarus_cape', slot: 'cape', name: '伊卡路斯疾風披風', reqLv: 50, hp: 920, mp: 340, def: 38, crit: 3, price: 58000, itemId: 1102084 },
-            { id: 'c_maple_cape', slot: 'cape', name: '🍁 楓葉英雄披風', reqLv: 65, hp: 1550, mp: 560, def: 60, crit: 4, price: 145000, itemId: 1102041 },
-            { id: 'c_zakum_cape', slot: 'cape', name: '🔥 炎魔火焰羽翼披風', reqLv: 80, hp: 2350, mp: 840, def: 88, crit: 5, price: 320000, itemId: 1102145 },
-            { id: 'c_pink_bean_cape', slot: 'cape', name: '皮卡啾迷你羽翼披風', reqLv: 95, hp: 3500, mp: 1220, def: 125, crit: 6, price: 650000, itemId: 1102222 },
-            { id: 'c_horntail_cape', slot: 'cape', name: '🐉 闇黑龍王之翼披風', reqLv: 110, hp: 5100, mp: 1750, def: 168, crit: 7, price: 1250000, itemId: 1102205 },
-            { id: 'c_timeless_cape', slot: 'cape', name: '時間神殿·永恆披風', reqLv: 125, hp: 7400, mp: 2480, def: 225, crit: 9, price: 2450000, itemId: 1102172 },
-            { id: 'c_cygnus_cape', slot: 'cape', name: '女皇·希納斯風神披風', reqLv: 140, hp: 11200, mp: 3600, def: 310, crit: 11, price: 4900000, itemId: 1102275 }
-        ];
-
-        // 完整 120 項成就定義（各系列前 5 項不給 SP，從第 6 項開始由 +1 SP 平滑遞增，最高不超過 +10 SP）
+        // 完整 180 項成就定義（各系列前 5 項不給 SP，從第 6 項開始由 +1 SP 平滑遞增，最高不超過 +5 SP）
         const ACHIEVEMENT_DEFS = (() => {
             const list = [];
             const addSeries = (prefix, cat, icon, entries, getter) => {
                 entries.forEach(([target, title, desc, meso, sp], idx) => {
-                    const finalSp = idx < 5 ? 0 : Math.min(10, Math.max(1, sp));
+                    const finalSp = idx < 5 ? 0 : Math.min(5, Math.max(1, sp));
                     list.push({
                         id: `${prefix}_${idx}`,
                         cat,
@@ -892,7 +867,7 @@
                 });
             };
 
-            // 1. 狩獵討伐 (30 項)
+            // 1. 狩獵討伐 (42 項)
             addSeries('kill', 'hunt', '🏹', [
                 [10, '新手獵人', '累計擊殺 10 隻怪物', 250, 0],
                 [35, '蝸牛清道夫', '累計擊殺 35 隻怪物', 450, 0],
@@ -900,15 +875,21 @@
                 [160, '百獸狩獵者', '累計擊殺 160 隻怪物', 1600, 0],
                 [350, '維多利亞清道夫', '累計擊殺 350 隻怪物', 3600, 0],
                 [750, '森林巡守獵人', '累計擊殺 750 隻怪物', 7500, 1],
-                [1500, '千人斬遊俠', '累計擊殺 1,500 隻怪物', 15000, 2],
-                [3000, '荒野獵魔專家', '累計擊殺 3,000 隻怪物', 32000, 3],
-                [6000, '天空之城守護者', '累計擊殺 6,000 隻怪物', 70000, 3],
-                [12000, '萬魔寂滅射手', '累計擊殺 12,000 隻怪物', 160000, 4],
-                [25000, '神木村龍族剋星', '累計擊殺 25,000 隻怪物', 380000, 5],
-                [50000, '時間神殿征服者', '累計擊殺 50,000 隻怪物', 850000, 6],
-                [100000, '十萬獵殺神話', '累計擊殺 100,000 隻怪物', 2000000, 8],
-                [200000, '無盡荒野霸主', '累計擊殺 200,000 隻怪物', 4200000, 9],
-                [350000, '楓之谷永恆傳說', '累計擊殺 350,000 隻怪物', 8000000, 10]
+                [1500, '千人斬遊俠', '累計擊殺 1,500 隻怪物', 15000, 1],
+                [3000, '荒野獵魔專家', '累計擊殺 3,000 隻怪物', 32000, 2],
+                [6000, '天空之城守護者', '累計擊殺 6,000 隻怪物', 70000, 2],
+                [12000, '萬魔寂滅射手', '累計擊殺 12,000 隻怪物', 160000, 3],
+                [25000, '神木村龍族剋星', '累計擊殺 25,000 隻怪物', 380000, 3],
+                [50000, '時間神殿征服者', '累計擊殺 50,000 隻怪物', 850000, 4],
+                [100000, '十萬獵殺神話', '累計擊殺 100,000 隻怪物', 2000000, 4],
+                [200000, '無盡荒野霸主', '累計擊殺 200,000 隻怪物', 4200000, 4],
+                [350000, '楓之谷永恆傳說', '累計擊殺 350,000 隻怪物', 8000000, 5],
+                [500000, '五十萬破軍神射', '累計擊殺 500,000 隻怪物', 14000000, 5],
+                [750000, '七十五萬滅世獵手', '累計擊殺 750,000 隻怪物', 22000000, 5],
+                [1000000, '百萬狩獵創世神', '累計擊殺 1,000,000 隻怪物', 36000000, 5],
+                [1500000, '無垠星海討伐者', '累計擊殺 1,500,000 隻怪物', 55000000, 5],
+                [2500000, '超越次元狩獵之王', '累計擊殺 2,500,000 隻怪物', 88000000, 5],
+                [5000000, '五百萬永恆神話主宰', '累計擊殺 5,000,000 隻怪物', 150000000, 5]
             ], s => s.totalKills);
 
             addSeries('boss', 'hunt', '👹', [
@@ -918,18 +899,24 @@
                 [8, '魔王剋星', '累計擊敗 8 隻關卡 BOSS', 4500, 0],
                 [15, '遠征隊先鋒', '累計擊敗 15 隻關卡 BOSS', 12000, 0],
                 [25, '史詩討伐者', '累計擊敗 25 隻關卡 BOSS', 28000, 1],
-                [45, '炎魔終結者', '累計擊敗 45 隻關卡 BOSS', 68000, 2],
-                [80, '龍王屠戮者', '累計擊敗 80 隻關卡 BOSS', 165000, 3],
-                [150, '混沌遠征統帥', '累計擊敗 150 隻關卡 BOSS', 390000, 4],
-                [300, '神話首領主宰', '累計擊敗 300 隻關卡 BOSS', 950000, 5],
-                [600, '百王斬神射手', '累計擊敗 600 隻關卡 BOSS', 2200000, 6],
-                [1000, '千王之王', '累計擊敗 1,000 隻關卡 BOSS', 4800000, 7],
-                [2000, '創世討伐神祇', '累計擊敗 2,000 隻關卡 BOSS', 9500000, 8],
-                [3500, '時空首領終焉者', '累計擊敗 3,500 隻關卡 BOSS', 18000000, 9],
-                [5000, '不朽傳奇獵神', '累計擊敗 5,000 隻關卡 BOSS', 32000000, 10]
+                [45, '炎魔終結者', '累計擊敗 45 隻關卡 BOSS', 68000, 1],
+                [80, '龍王屠戮者', '累計擊敗 80 隻關卡 BOSS', 165000, 2],
+                [150, '混沌遠征統帥', '累計擊敗 150 隻關卡 BOSS', 390000, 2],
+                [300, '神話首領主宰', '累計擊敗 300 隻關卡 BOSS', 950000, 3],
+                [600, '百王斬神射手', '累計擊敗 600 隻關卡 BOSS', 2200000, 3],
+                [1000, '千王之王', '累計擊敗 1,000 隻關卡 BOSS', 4800000, 4],
+                [2000, '創世討伐神祇', '累計擊敗 2,000 隻關卡 BOSS', 9500000, 4],
+                [3500, '時空首領終焉者', '累計擊敗 3,500 隻關卡 BOSS', 18000000, 4],
+                [5000, '不朽傳奇獵神', '累計擊敗 5,000 隻關卡 BOSS', 32000000, 5],
+                [7500, '七千五百魔王噩夢', '累計擊敗 7,500 隻關卡 BOSS', 48000000, 5],
+                [10000, '萬王臣服神射聖者', '累計擊敗 10,000 隻關卡 BOSS', 72000000, 5],
+                [15000, '混沌軍團毀滅者', '累計擊敗 15,000 隻關卡 BOSS', 110000000, 5],
+                [25000, '黑魔法師宿敵', '累計擊敗 25,000 隻關卡 BOSS', 175000000, 5],
+                [40000, '太初神話討伐至尊', '累計擊敗 40,000 隻關卡 BOSS', 260000000, 5],
+                [60000, '六萬首領終極傳說', '累計擊敗 60,000 隻關卡 BOSS', 400000000, 5]
             ], s => s.bossKills);
 
-            // 2. 等級轉職 (22 項)
+            // 2. 等級轉職與歷練 (34 項)
             addSeries('lv', 'level', '⭐', [
                 [3, '初出茅廬', '角色等級達到 Lv.3', 180, 0],
                 [6, '離開楓之島', '角色等級達到 Lv.6', 380, 0],
@@ -937,23 +924,38 @@
                 [15, '弓箭手村新星', '角色等級達到 Lv.15', 2200, 0],
                 [20, '魔法森林探險家', '角色等級達到 Lv.20', 4500, 0],
                 [25, '奇幻村勇者', '角色等級達到 Lv.25', 8000, 1],
-                [30, '二轉·資深獵人', '角色等級達到 Lv.30', 15000, 2],
+                [30, '二轉·資深獵人', '角色等級達到 Lv.30', 15000, 1],
                 [38, '天空之城旅人', '角色等級達到 Lv.38', 26000, 2],
-                [46, '冰原雪域生存者', '角色等級達到 Lv.46', 48000, 3],
-                [55, '廢礦坑挑戰者', '角色等級達到 Lv.55', 78000, 3],
-                [62, '玩具城守護者', '角色等級達到 Lv.62', 115000, 4],
-                [70, '三轉·神射遊俠', '角色等級達到 Lv.70', 180000, 4],
-                [80, '時間塔探秘者', '角色等級達到 Lv.80', 280000, 5],
-                [90, '神木村馴龍者', '角色等級達到 Lv.90', 420000, 5],
-                [100, '百級榮耀達成', '角色等級達到 Lv.100', 700000, 6],
-                [110, '時間神殿朝聖者', '角色等級達到 Lv.110', 1200000, 6],
-                [120, '四轉·箭神降臨', '角色等級達到 Lv.120', 2500000, 7],
-                [135, '神之黃昏征戰者', '角色等級達到 Lv.135', 3800000, 8],
-                [150, '女皇騎士團盟友', '角色等級達到 Lv.150', 6200000, 8],
-                [170, '超凡箭聖', '角色等級達到 Lv.170', 11000000, 9],
-                [185, '超越極限之人', '角色等級達到 Lv.185', 19000000, 9],
-                [200, 'Lv.200 封頂傳說', '角色等級達到 Lv.200', 38000000, 10]
+                [46, '冰原雪域生存者', '角色等級達到 Lv.46', 48000, 2],
+                [55, '廢礦坑挑戰者', '角色等級達到 Lv.55', 78000, 2],
+                [62, '玩具城守護者', '角色等級達到 Lv.62', 115000, 3],
+                [70, '三轉·神射遊俠', '角色等級達到 Lv.70', 180000, 3],
+                [80, '時間塔探秘者', '角色等級達到 Lv.80', 280000, 3],
+                [90, '神木村馴龍者', '角色等級達到 Lv.90', 420000, 3],
+                [100, '百級榮耀達成', '角色等級達到 Lv.100', 700000, 4],
+                [110, '時間神殿朝聖者', '角色等級達到 Lv.110', 1200000, 4],
+                [120, '四轉·箭神降臨', '角色等級達到 Lv.120', 2500000, 4],
+                [135, '神之黃昏征戰者', '角色等級達到 Lv.135', 3800000, 4],
+                [150, '女皇騎士團盟友', '角色等級達到 Lv.150', 6200000, 5],
+                [170, '超凡箭聖', '角色等級達到 Lv.170', 11000000, 5],
+                [185, '超越極限之人', '角色等級達到 Lv.185', 19000000, 5],
+                [200, 'Lv.200 封頂傳說', '角色等級達到 Lv.200', 38000000, 5]
             ], () => gameState.level);
+
+            addSeries('time', 'level', '⏱️', [
+                [60, '初入楓之谷', '累計遊玩時間達到 1 分鐘', 200, 0],
+                [300, '五分鐘暖身', '累計遊玩時間達到 5 分鐘', 800, 0],
+                [900, '一刻鐘冒險者', '累計遊玩時間達到 15 分鐘', 3000, 0],
+                [1800, '半小時巡邏', '累計遊玩時間達到 30 分鐘', 9000, 0],
+                [3600, '一小時駐守', '累計遊玩時間達到 1 小時', 25000, 0],
+                [7200, '兩小時精進', '累計遊玩時間達到 2 小時', 65000, 1],
+                [14400, '四小時遠征', '累計遊玩時間達到 4 小時', 160000, 2],
+                [28800, '八小時苦修', '累計遊玩時間達到 8 小時', 420000, 3],
+                [54000, '十五小時守望者', '累計遊玩時間達到 15 小時', 1100000, 4],
+                [86400, '二十四小時全勤傳奇', '累計遊玩時間達到 24 小時', 2800000, 5],
+                [172800, '四十八小時不眠獵人', '累計遊玩時間達到 48 小時', 6500000, 5],
+                [360000, '百小時楓葉忠實勇者', '累計遊玩時間達到 100 小時', 16000000, 5]
+            ], s => s.playTimeSec);
 
             // 3. 關卡探索 (22 項)
             addSeries('stage', 'stage', '🗺️', [
@@ -963,25 +965,25 @@
                 [15, '魔法森林制霸', '推進並解鎖至第 15 關', 2800, 0],
                 [20, '勇士之村制霸', '推進並解鎖至第 20 關', 6000, 0],
                 [25, '墮落城市制霸', '推進並解鎖至第 25 關', 13000, 1],
-                [30, '奇幻村外圍制霸', '推進並解鎖至第 30 關', 26000, 2],
+                [30, '奇幻村外圍制霸', '推進並解鎖至第 30 關', 26000, 1],
                 [35, '奇幻村深處制霸', '推進並解鎖至第 35 關', 50000, 2],
-                [40, '雲彩公園制霸', '推進並解鎖至第 40 關', 95000, 3],
-                [45, '冰原雪域制霸', '推進並解鎖至第 45 關', 180000, 3],
-                [50, '廢礦坑炎魔制霸', '推進並解鎖至第 50 關', 340000, 4],
-                [55, '愛奧斯塔制霸', '推進並解鎖至第 55 關', 620000, 4],
-                [60, '時間塔拉圖斯制霸', '推進並解鎖至第 60 關', 1100000, 5],
-                [65, '生命之穴龍王制霸', '推進並解鎖至第 65 關', 2000000, 5],
-                [70, '回憶之路制霸', '推進並解鎖至第 70 關', 3600000, 6],
-                [75, '神之黃昏皮卡啾制霸', '推進並解鎖至第 75 關', 6500000, 6],
-                [78, '楓之谷主線全通關', '推進並解鎖至第 78 關', 12000000, 7],
-                [80, '混沌試煉先驅', '推進並解鎖至第 80 關', 16500000, 8],
-                [82, '混沌深淵隱藏征服者', '推進並解鎖至第 82 關', 22000000, 8],
-                [83, '神話殿堂序章突破', '推進並解鎖至第 83 關', 30000000, 9],
-                [84, '神話殿堂極限突破', '推進並解鎖至第 84 關', 40000000, 9],
-                [85, '創世神話最終試煉制霸', '推進並解鎖至第 85 關', 55000000, 10]
+                [40, '雲彩公園制霸', '推進並解鎖至第 40 關', 95000, 2],
+                [45, '冰原雪域制霸', '推進並解鎖至第 45 關', 180000, 2],
+                [50, '廢礦坑炎魔制霸', '推進並解鎖至第 50 關', 340000, 3],
+                [55, '愛奧斯塔制霸', '推進並解鎖至第 55 關', 620000, 3],
+                [60, '時間塔拉圖斯制霸', '推進並解鎖至第 60 關', 1100000, 3],
+                [65, '生命之穴龍王制霸', '推進並解鎖至第 65 關', 2000000, 4],
+                [70, '回憶之路制霸', '推進並解鎖至第 70 關', 3600000, 4],
+                [75, '神之黃昏皮卡啾制霸', '推進並解鎖至第 75 關', 6500000, 4],
+                [78, '楓之谷主線全通關', '推進並解鎖至第 78 關', 12000000, 4],
+                [80, '混沌試煉先驅', '推進並解鎖至第 80 關', 16500000, 5],
+                [82, '混沌深淵隱藏征服者', '推進並解鎖至第 82 關', 22000000, 5],
+                [83, '神話殿堂序章突破', '推進並解鎖至第 83 關', 30000000, 5],
+                [84, '神話殿堂極限突破', '推進並解鎖至第 84 關', 40000000, 5],
+                [85, '創世神話最終試煉制霸', '推進並解鎖至第 85 關', 55000000, 5]
             ], () => gameState.maxUnlockedStage + 1);
 
-            // 4. 戰鬥技巧 (24 項)
+            // 4. 戰鬥技巧 (46 項)
             addSeries('crit', 'combat', '💥', [
                 [15, '初現弱點', '累計觸發 15 次爆擊', 250, 0],
                 [50, '銳利眼神', '累計觸發 50 次爆擊', 650, 0],
@@ -989,8 +991,11 @@
                 [500, '精準弱點打擊', '累計觸發 500 次爆擊', 8500, 0],
                 [1500, '爆擊風暴', '累計觸發 1,500 次爆擊', 28000, 0],
                 [5000, '神射手直覺', '累計觸發 5,000 次爆擊', 95000, 1],
-                [15000, '百發百中神射手', '累計觸發 15,000 次爆擊', 260000, 3],
-                [50000, '宿命一擊主宰', '累計觸發 50,000 次爆擊', 950000, 5]
+                [15000, '百發百中神射手', '累計觸發 15,000 次爆擊', 260000, 2],
+                [50000, '宿命一擊主宰', '累計觸發 50,000 次爆擊', 950000, 3],
+                [150000, '十五萬會心極意', '累計觸發 150,000 次爆擊', 3200000, 4],
+                [400000, '四十萬必殺爆擊神', '累計觸發 400,000 次爆擊', 9500000, 5],
+                [1000000, '百萬會心之眼傳說', '累計觸發 1,000,000 次爆擊', 25000000, 5]
             ], s => s.totalCrits);
 
             addSeries('arrow', 'combat', '🎯', [
@@ -1000,8 +1005,11 @@
                 [8000, '萬箭穿心之境', '累計射出 8,000 支箭矢', 15000, 0],
                 [25000, '無盡箭袋', '累計射出 25,000 支箭矢', 58000, 0],
                 [80000, '疾風連射專家', '累計射出 80,000 支箭矢', 220000, 1],
-                [250000, '暴風連射機器', '累計射出 250,000 支箭矢', 680000, 3],
-                [1000000, '百萬神箭傳奇', '累計射出 1,000,000 支箭矢', 2600000, 6]
+                [250000, '暴風連射機器', '累計射出 250,000 支箭矢', 680000, 2],
+                [1000000, '百萬神箭傳奇', '累計射出 1,000,000 支箭矢', 2600000, 3],
+                [3000000, '三百萬箭雨風暴', '累計射出 3,000,000 支箭矢', 8200000, 4],
+                [8000000, '八百萬天穹神射', '累計射出 8,000,000 支箭矢', 22000000, 5],
+                [20000000, '兩千萬永恆箭神', '累計射出 20,000,000 支箭矢', 55000000, 5]
             ], s => s.arrowsFired);
 
             addSeries('hit', 'combat', '⚡', [
@@ -1011,11 +1019,30 @@
                 [25000, '萬箭齊發威力', '單次最高傷害達到 25,000', 52000, 0],
                 [100000, '毀天滅地一擊', '單次最高傷害達到 100,000', 180000, 0],
                 [400000, '破界神射奧義', '單次最高傷害達到 400,000', 650000, 1],
-                [1500000, '百萬傷害突破', '單次最高傷害達到 1,500,000', 2600000, 4],
-                [6000000, '神話級終極爆傷', '單次最高傷害達到 6,000,000', 11000000, 8]
+                [1500000, '百萬傷害突破', '單次最高傷害達到 1,500,000', 2600000, 2],
+                [6000000, '神話級終極爆傷', '單次最高傷害達到 6,000,000', 11000000, 3],
+                [20000000, '兩千萬貫穿蒼穹', '單次最高傷害達到 20,000,000', 28000000, 4],
+                [60000000, '六千萬滅世狙擊', '單次最高傷害達到 60,000,000', 65000000, 5],
+                [150000000, '一億五千萬創世神箭', '單次最高傷害達到 150,000,000', 140000000, 5]
             ], s => s.highestHit);
 
-            // 5. 財富衝卷 (22 項)
+            addSeries('skill', 'combat', '✨', [
+                [5, '技能初體驗', '累計施放 5 次主動或輔助技能', 180, 0],
+                [25, '魔力運用學徒', '累計施放 25 次主動或輔助技能', 550, 0],
+                [100, '百次奧義詠唱', '累計施放 100 次主動或輔助技能', 2200, 0],
+                [350, '熟練技能連攜', '累計施放 350 次主動或輔助技能', 8500, 0],
+                [1000, '千次魔箭釋放', '累計施放 1,000 次主動或輔助技能', 28000, 0],
+                [3000, '三千奧義大師', '累計施放 3,000 次主動或輔助技能', 85000, 1],
+                [8000, '八千風暴連擊手', '累計施放 8,000 次主動或輔助技能', 260000, 2],
+                [20000, '兩萬魔力湧泉', '累計施放 20,000 次主動或輔助技能', 780000, 3],
+                [50000, '五萬技能宗師', '累計施放 50,000 次主動或輔助技能', 2400000, 4],
+                [120000, '十二萬奧義支配者', '累計施放 120,000 次主動或輔助技能', 6800000, 5],
+                [300000, '三十萬無盡魔箭神', '累計施放 300,000 次主動或輔助技能', 18000000, 5],
+                [600000, '六十萬技能永恆傳說', '累計施放 600,000 次主動或輔助技能', 42000000, 5],
+                [1000000, '百萬奧義至尊', '累計施放 1,000,000 次主動或輔助技能', 90000000, 5]
+            ], s => s.skillsCast);
+
+            // 5. 財富衝卷 (36 項)
             addSeries('meso', 'wealth', '💰', [
                 [500, '零用錢收集者', '生涯累計獲得 500 楓幣', 200, 0],
                 [2500, '第一桶楓幣', '生涯累計獲得 2,500 楓幣', 600, 0],
@@ -1023,8 +1050,11 @@
                 [80000, '十萬楓幣收藏家', '生涯累計獲得 80,000 楓幣', 16000, 0],
                 [400000, '商業街投資客', '生涯累計獲得 400,000 楓幣', 65000, 0],
                 [1500000, '百萬大亨', '生涯累計獲得 1,500,000 楓幣', 240000, 1],
-                [10000000, '千萬商會會長', '生涯累計獲得 10,000,000 楓幣', 1200000, 4],
-                [100000000, '億萬楓之谷首富', '生涯累計獲得 100,000,000 楓幣', 9000000, 7]
+                [10000000, '千萬商會會長', '生涯累計獲得 10,000,000 楓幣', 1200000, 2],
+                [100000000, '億萬楓之谷首富', '生涯累計獲得 100,000,000 楓幣', 9000000, 3],
+                [500000000, '五億黃金帝國', '生涯累計獲得 500,000,000 楓幣', 35000000, 4],
+                [2000000000, '二十億財富神話', '生涯累計獲得 2,000,000,000 楓幣', 120000000, 5],
+                [10000000000, '百億楓幣世界主宰', '生涯累計獲得 10,000,000,000 楓幣', 450000000, 5]
             ], s => s.totalMesosEarned);
 
             addSeries('scroll', 'wealth', '📜', [
@@ -1034,7 +1064,10 @@
                 [35, '卷軸鑑定師', '累計使用 35 張 60% 裝備強化卷軸', 28000, 0],
                 [70, '神匠鍛造大師', '累計使用 70 張 60% 裝備強化卷軸', 110000, 0],
                 [140, '天選歐皇鍛造師', '累計使用 140 張 60% 裝備強化卷軸', 480000, 1],
-                [260, '全套神裝極限強化', '累計使用 260 張 60% 裝備強化卷軸', 2000000, 5]
+                [260, '全套神裝極限強化', '累計使用 260 張 60% 裝備強化卷軸', 2000000, 3],
+                [450, '四百五十卷煉金匠師', '累計使用 450 張 60% 裝備強化卷軸', 6500000, 4],
+                [750, '七百五十卷傳說鐵匠', '累計使用 750 張 60% 裝備強化卷軸', 18000000, 5],
+                [1200, '千卷神話鍛造宗師', '累計使用 1,200 張 60% 裝備強化卷軸', 45000000, 5]
             ], s => s.scrollsUsed);
 
             addSeries('gear', 'wealth', '🛡️', [
@@ -1044,8 +1077,21 @@
                 [20, '楓葉系列愛好者', '累計擁有 20 件武器或防具', 75000, 0],
                 [28, '獵人軍械庫', '累計擁有 28 件武器或防具', 320000, 0],
                 [36, '傳說神兵鑑賞家', '累計擁有 36 件武器或防具', 1200000, 1],
-                [54, '全武器防具制霸', '累計擁有 54 件武器或防具', 4500000, 6]
+                [46, '皇家軍備庫收藏王', '累計擁有 46 件武器或防具', 3200000, 3],
+                [56, '女皇全套裝備制霸', '累計擁有 56 件武器或防具', 7500000, 4],
+                [64, '全武器防具大滿貫', '累計擁有 64 件武器或防具', 16000000, 5]
             ], () => gameState.ownedWeapons.length + gameState.ownedArmors.length);
+
+            addSeries('spend', 'wealth', '💸', [
+                [1000, '初次消費', '生涯累計花費 1,000 楓幣', 300, 0],
+                [10000, '商店常客', '生涯累計花費 10,000 楓幣', 2500, 0],
+                [100000, '十萬軍備投資', '生涯累計花費 100,000 楓幣', 22000, 0],
+                [1000000, '百萬豪氣買家', '生涯累計花費 1,000,000 楓幣', 200000, 0],
+                [10000000, '千萬神裝贊助商', '生涯累計花費 10,000,000 楓幣', 1800000, 0],
+                [50000000, '五千萬黃金VIP', '生涯累計花費 50,000,000 楓幣', 8500000, 2],
+                [200000000, '兩億財閥大亨', '生涯累計花費 200,000,000 楓幣', 32000000, 4],
+                [1000000000, '十億揮金如土傳奇', '生涯累計花費 1,000,000,000 楓幣', 150000000, 5]
+            ], s => s.totalMesosSpent || 0);
 
             return list;
         })();
@@ -2611,7 +2657,7 @@
                 titleEl.textContent = '🏪 弓箭手村裝備與藥水商店';
                 renderShopModal();
             } else if (type === 'achievements') {
-                titleEl.textContent = '🏆 冒險家成就殿堂 (120 項里程碑)';
+                titleEl.textContent = `🏆 冒險家成就殿堂 (${ACHIEVEMENT_DEFS.length} 項里程碑)`;
                 renderAchievementsModal();
             } else if (type === 'stats') {
                 titleEl.textContent = '📊 獵人冒險家生涯統計數據';
@@ -3112,15 +3158,15 @@
                             ${equipped ? '卸下裝備' : (owned ? '裝備' : (locked ? `🔒 Lv.${def.reqLv} 解鎖` : `💰 ${def.price.toLocaleString()}`))}
                         </button>
                         ${owned ? `
-                            <div class="flex flex-wrap items-center gap-1">
-                                <button onclick="scrollGear('${def.id}', false)" ${canAffordScroll ? '' : 'disabled'} class="px-2 py-1 rounded-lg text-[10px] font-black border ${canAffordScroll ? 'bg-purple-600 hover:bg-purple-500 text-white border-purple-900' : 'bg-slate-200 text-slate-400 border-slate-300'}" title="60% 卷軸 (${scrollCost.toLocaleString()}楓幣)">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button onclick="scrollGear('${def.id}', false)" ${canAffordScroll ? '' : 'disabled'} title="60%卷軸強化一次 (${scrollCost.toLocaleString()} 楓幣 · 剩餘 ${remSlots} 次)" class="px-2.5 py-1 rounded-full text-[11px] font-black border shadow-2xs transition ${canAffordScroll ? 'bg-purple-600 hover:bg-purple-500 text-white border-purple-900' : 'bg-slate-200 text-slate-400 border-slate-300'}">
                                     📜 60% (${remSlots}/${maxSlots})
                                 </button>
-                                <button onclick="scrollGear('${def.id}', true)" ${canAffordScroll ? '' : 'disabled'} class="px-2 py-1 rounded-lg text-[10px] font-black border ${canAffordScroll ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-900' : 'bg-slate-200 text-slate-400 border-slate-300'}">
+                                <button onclick="scrollGear('${def.id}', true)" ${canAffordScroll ? '' : 'disabled'} title="一鍵強化到底" class="px-2.5 py-1 rounded-full text-[11px] font-black border shadow-2xs transition ${canAffordScroll ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-900' : 'bg-slate-200 text-slate-400 border-slate-300'}">
                                     ⚡ 一鍵強化
                                 </button>
                                 ${scUsed > 0 ? `
-                                    <button onclick="resetGearScrolls('${def.id}')" class="px-2 py-1 rounded-lg text-[10px] font-black border bg-slate-700 hover:bg-slate-600 text-amber-300 border-slate-900">
+                                    <button onclick="resetGearScrolls('${def.id}')" title="重置強化次數" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-700 hover:bg-slate-600 text-amber-300 border border-slate-900 shadow-2xs transition">
                                         🔄 重置強化
                                     </button>
                                 ` : ''}
@@ -3131,14 +3177,34 @@
             `;
         }
 
+        function sortShopEquipList(list) {
+            return [...list].sort((a, b) => {
+                const ownedA = (a.slot === 'weapon' ? gameState.ownedWeapons : gameState.ownedArmors).includes(a.id);
+                const ownedB = (b.slot === 'weapon' ? gameState.ownedWeapons : gameState.ownedArmors).includes(b.id);
+                const equippedA = gameState[getEquippedSlotKey(a.slot)] === a.id;
+                const equippedB = gameState[getEquippedSlotKey(b.slot)] === b.id;
+                const buyableA = !ownedA && gameState.level >= a.reqLv;
+                const buyableB = !ownedB && gameState.level >= b.reqLv;
+
+                // 優先順序：0 = 可購買（未擁有且已達等級需求）、1 = 當前穿戴中、2 = 其餘裝備（依需求等級排序）
+                const rankA = buyableA ? 0 : (equippedA ? 1 : 2);
+                const rankB = buyableB ? 0 : (equippedB ? 1 : 2);
+                if (rankA !== rankB) return rankA - rankB;
+                if (a.reqLv !== b.reqLv) return a.reqLv - b.reqLv;
+                return a.price - b.price;
+            });
+        }
+
         function renderShopModal() {
             const body = document.getElementById('modalBody');
             if (!body) return;
-            const weapons = EQUIP_DEFS.filter(e => e.slot === 'weapon');
+            const weapons = sortShopEquipList(EQUIP_DEFS.filter(e => e.slot === 'weapon'));
             const allArmors = EQUIP_DEFS.filter(e => e.slot !== 'weapon');
-            const filteredArmors = gameState.shopArmorTab === 'all'
-                ? allArmors
-                : allArmors.filter(e => e.slot === gameState.shopArmorTab);
+            const filteredArmors = sortShopEquipList(
+                gameState.shopArmorTab === 'all'
+                    ? allArmors
+                    : allArmors.filter(e => e.slot === gameState.shopArmorTab)
+            );
 
             const armorFilterTabs = [
                 { id: 'all', icon: '🛡️', label: '全部防具' },
@@ -3271,13 +3337,17 @@
             const body = document.getElementById('modalBody');
             if (!body) return;
 
+            const countByCat = (catId) => catId === 'all'
+                ? ACHIEVEMENT_DEFS.length
+                : ACHIEVEMENT_DEFS.filter(a => a.cat === catId).length;
+
             const cats = [
-                { id: 'all', label: '全部成就 (120)' },
-                { id: 'hunt', label: '狩獵討伐 (30)' },
-                { id: 'level', label: '等級轉職 (22)' },
-                { id: 'stage', label: '關卡探索 (22)' },
-                { id: 'combat', label: '戰鬥技巧 (24)' },
-                { id: 'wealth', label: '財富衝卷 (22)' }
+                { id: 'all', label: `全部成就 (${countByCat('all')})` },
+                { id: 'hunt', label: `狩獵討伐 (${countByCat('hunt')})` },
+                { id: 'level', label: `等級轉職 (${countByCat('level')})` },
+                { id: 'stage', label: `關卡探索 (${countByCat('stage')})` },
+                { id: 'combat', label: `戰鬥技巧 (${countByCat('combat')})` },
+                { id: 'wealth', label: `財富衝卷 (${countByCat('wealth')})` }
             ];
 
             const unlockedTotal = Object.keys(gameState.unlockedAchievements).length;
@@ -3474,9 +3544,43 @@
             }
         }
 
+        function handleManualLocalSave() {
+            saveGameProgress(false);
+            const modal = document.getElementById('returnIntroConfirmModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeReturnIntroConfirm() {
+            const modal = document.getElementById('returnIntroConfirmModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function confirmReturnToIntro() {
+            closeReturnIntroConfirm();
+            closeModal();
+            const intro = document.getElementById('introScreen');
+            if (intro) intro.classList.remove('hidden');
+            const inputId = document.getElementById('inputPlayerId');
+            if (inputId) inputId.value = gameState.playerName;
+            const nameTag = document.getElementById('introHeroNameTag');
+            if (nameTag) nameTag.textContent = gameState.playerName;
+            const savedRaw = localStorage.getItem(SAVE_KEY);
+            if (savedRaw) {
+                try {
+                    const parsed = JSON.parse(savedRaw);
+                    const btnCont = document.getElementById('btnContinueSave');
+                    if (btnCont && parsed && parsed.level) {
+                        btnCont.classList.remove('hidden');
+                        btnCont.textContent = `📂 繼續存檔 (${parsed.playerName || '獵人冒險家'} Lv.${parsed.level})`;
+                    }
+                } catch (e) {}
+            }
+            refreshHeroSprite();
+        }
+
         function encodeSaveString() {
-            const json = JSON.stringify(buildSavePayload());
-            return btoa(unescape(encodeURIComponent(json)));
+            const jsonStr = JSON.stringify(buildSavePayload());
+            return btoa(unescape(encodeURIComponent(jsonStr)));
         }
 
         function decodeSaveString(rawInput) {
@@ -3612,9 +3716,9 @@
             const exportCode = encodeSaveString();
             document.getElementById('modalBody').innerHTML = `
                 <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div class="font-black text-slate-900">目前角色：${gameState.playerName} · 等級：Lv.${gameState.level} · 進度：第 ${gameState.maxUnlockedStage + 1} 關</div>
+                    <div class="font-black text-slate-900">目前角色：${gameState.playerName} · 等級：Lv.${gameState.level} · 進度：第 ${gameState.maxUnlockedStage + 1} 關 · 版本：${CURRENT_VERSION}</div>
                     <div class="flex flex-wrap gap-1.5">
-                        <button onclick="saveGameProgress(false)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black border border-emerald-900">💾 本機存檔</button>
+                        <button onclick="handleManualLocalSave()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black border border-emerald-900">💾 本機存檔</button>
                         <button onclick="resetSaveData()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black border border-rose-900">🗑️ 清除重開</button>
                     </div>
                 </div>
