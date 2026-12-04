@@ -440,9 +440,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 44 次 = v0.4.4）
+        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 45 次 = v0.4.5）
         // ============================================================================
-        const REVISION_COUNT = 44;
+        const REVISION_COUNT = 45;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -454,9 +454,18 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.4.4',
+                ver: 'v0.4.5',
                 date: '當前最新版本',
                 highlight: true,
+                items: [
+                    '⚔️ 怪物數值平衡調整：全關卡怪物與首領整體血量減少 20%，擊殺經驗值增加 50%！',
+                    '🏆 成就列表智慧排序：「已達成但未領取獎勵」的成就會自動優先置頂顯示，方便一鍵領獎。',
+                    '✨ 裝備衝卷數值即時顯示：裝備強化成功後，商店卡片上的攻擊／HP／防禦會直接更新為強化後的總數值並標註 (+強化加成)，強化前後一目了然！'
+                ]
+            },
+            {
+                ver: 'v0.4.4',
+                date: '楓之谷 10% 卷軸數值與分級顏色',
                 items: [
                     '📜 衝卷數值還原楓之谷 10% 卷軸經典數值：武器每 +1 增加「弓攻擊卷 10%」(+5 ATK)；防具(排除手套)每 +1 增加「防禦卷 10% + 生命卷 10%」(+5 DEF、+30 HP)；手套每 +1 增加「手套攻擊卷 10%」(+3 ATK)。',
                     '🎨 新增楓之谷經典衝卷數字分級顏色：武器 (+1~+7) 對應 白/橘/藍/紫/金/綠/紅；防具(排除套服) (+1~+5) 對應 藍/紫/金/綠/紅；套服 (+1~+3 ~ +10) 對應 灰/白/橘/藍/紫/金/綠/紅。'
@@ -687,8 +696,8 @@
                     const isSwarmStage = !isBossStage && (idx % 3 === 2);
                     const tierMult = idx < 15 ? 1.0 : (idx < 35 ? 1.45 : (idx < 60 ? 2.1 : (idx < 78 ? 2.85 : 3.8)));
                     const scale = Math.pow(1.168, idx) * tierMult;
-                    const baseHp = Math.round((110 + idx * 28) * scale * (isBossStage ? 2.4 : (isSwarmStage ? 1.2 : 1.0)));
-                    const baseExp = Math.round(12 * Math.pow(1.105, idx) * (isBossStage ? 2.0 : (isSwarmStage ? 1.5 : 1)));
+                    const baseHp = Math.max(15, Math.round((110 + idx * 28) * scale * (isBossStage ? 2.4 : (isSwarmStage ? 1.2 : 1.0)) * 0.8));
+                    const baseExp = Math.round(12 * Math.pow(1.105, idx) * (isBossStage ? 2.0 : (isSwarmStage ? 1.5 : 1)) * 1.5);
                     const baseMeso = Math.round(18 * Math.pow(1.11, idx) * (isBossStage ? 2.0 : (isSwarmStage ? 1.5 : 1)));
                     const targetMobName = STAGE_MOB_NAMES[idx] || '綠蝸牛';
                     const mobInfo = MOB_POOL.find(m => m.name === targetMobName) || MOB_POOL[0];
@@ -3036,11 +3045,46 @@
                 : (slotMeta ? `<span class="px-1 py-0.5 rounded bg-slate-200 text-slate-700 text-[9px] font-black">${slotMeta.label}</span>` : '');
 
             const parts = [];
-            if (def.atk) parts.push(`攻擊 +${def.atk}`);
+            if (def.slot === 'weapon') {
+                const bonusAtk = scSucc * 5;
+                const totalAtk = (def.atk || 0) + bonusAtk;
+                parts.push(bonusAtk > 0
+                    ? `<span class="text-emerald-700 font-black">攻擊 +${totalAtk} (+${bonusAtk})</span>`
+                    : `攻擊 +${totalAtk}`);
+            } else if (def.slot === 'gloves') {
+                const bonusAtk = scSucc * 3;
+                const totalAtk = (def.atk || 0) + bonusAtk;
+                parts.push(bonusAtk > 0
+                    ? `<span class="text-emerald-700 font-black">攻擊 +${totalAtk} (+${bonusAtk})</span>`
+                    : `攻擊 +${totalAtk}`);
+            } else if (def.atk) {
+                parts.push(`攻擊 +${def.atk}`);
+            }
+
             if (def.crit) parts.push(`爆擊 +${def.crit}%`);
-            if (def.hp) parts.push(`HP +${def.hp}`);
-            if (def.mp) parts.push(`MP +${def.mp}`);
-            if (def.def) parts.push(`防禦 +${def.def}`);
+
+            if (def.slot !== 'weapon' && def.slot !== 'gloves') {
+                const bonusHp = scSucc * 30;
+                const totalHp = (def.hp || 0) + bonusHp;
+                if (totalHp > 0) {
+                    parts.push(bonusHp > 0
+                        ? `<span class="text-emerald-700 font-black">HP +${totalHp} (+${bonusHp})</span>`
+                        : `HP +${totalHp}`);
+                }
+                if (def.mp) parts.push(`MP +${def.mp}`);
+                const bonusDef = scSucc * 5;
+                const totalDef = (def.def || 0) + bonusDef;
+                if (totalDef > 0) {
+                    parts.push(bonusDef > 0
+                        ? `<span class="text-emerald-700 font-black">防禦 +${totalDef} (+${bonusDef})</span>`
+                        : `防禦 +${totalDef}`);
+                }
+            } else {
+                if (def.hp) parts.push(`HP +${def.hp}`);
+                if (def.mp) parts.push(`MP +${def.mp}`);
+                if (def.def) parts.push(`防禦 +${def.def}`);
+            }
+
             if (def.slot === 'weapon') parts.push('每+1: 攻+5');
             else if (def.slot === 'gloves') parts.push('每+1: 攻+3');
             else parts.push('每+1: 防+5/HP+30');
@@ -3239,12 +3283,23 @@
             const unlockedTotal = Object.keys(gameState.unlockedAchievements).length;
             const unclaimedTotal = getUnclaimedAchievementCount();
             let list = gameState.achFilter === 'all'
-                ? ACHIEVEMENT_DEFS
+                ? [...ACHIEVEMENT_DEFS]
                 : ACHIEVEMENT_DEFS.filter(a => a.cat === gameState.achFilter);
 
             if (gameState.hideClaimedAch) {
                 list = list.filter(a => !gameState.claimedAchievements[a.id]);
             }
+
+            // 優先排序：已達成但未領取 (0) -> 尚未達成 (1) -> 已領取 (2)
+            list.sort((a, b) => {
+                const rankA = (gameState.unlockedAchievements[a.id] && !gameState.claimedAchievements[a.id])
+                    ? 0
+                    : (!gameState.claimedAchievements[a.id] ? 1 : 2);
+                const rankB = (gameState.unlockedAchievements[b.id] && !gameState.claimedAchievements[b.id])
+                    ? 0
+                    : (!gameState.claimedAchievements[b.id] ? 1 : 2);
+                return rankA - rankB;
+            });
 
             body.innerHTML = `
                 <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs font-black">
