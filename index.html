@@ -462,9 +462,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 49 次 = v0.4.9）
+        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 50 次 = v0.5.0）
         // ============================================================================
-        const REVISION_COUNT = 49;
+        const REVISION_COUNT = 50;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -476,9 +476,16 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.4.9',
+                ver: 'v0.5.0',
                 date: '當前最新版本',
                 highlight: true,
+                items: [
+                    '⚡ 徹底修復「開啟 16x 倍速放背景掛機一段時間切回視窗時畫面卡死」的問題：改用高效能離線戰鬥快速結算引擎，切回視窗瞬間完成數分鐘至數小時的擊殺、經驗、楓幣與推關計算，零卡頓！'
+                ]
+            },
+            {
+                ver: 'v0.4.9',
+                date: '背景持續掛機引擎',
                 items: [
                     '🔄 新增「背景持續掛機引擎」：切換瀏覽器分頁、縮小視窗或切換 App 時，自動戰鬥、技能施放、經驗楓幣累積、自動補水與 BUFF 倒數皆會持續推進不中斷！'
                 ]
@@ -1376,6 +1383,10 @@
         }
 
         function spawnDamagePopup(x, y, amount, isCrit, isMiss = false) {
+            if (document.hidden) return;
+            if (gameState.damagePopups.length >= 36) {
+                gameState.damagePopups.shift();
+            }
             gameState.damagePopups.push({
                 x,
                 y,
@@ -1388,6 +1399,7 @@
         }
 
         function triggerLevelUpEffect(newLv) {
+            if (document.hidden) return;
             const stageEl = document.getElementById('battleStage');
             const stageH = stageEl ? stageEl.clientHeight : window.innerHeight;
             const isMobile = window.innerWidth < 640;
@@ -2258,7 +2270,7 @@
             }
         }
 
-        function updateGame(rawDt) {
+        function updateGame(rawDt, deferHud = false) {
             const scaledDt = Math.min(0.25, rawDt) * gameState.gameSpeed;
             gameState.stats.playTimeSec += rawDt;
             gameState.stageTimeSpent[gameState.stageIdx] = (gameState.stageTimeSpent[gameState.stageIdx] || 0) + rawDt;
@@ -2427,7 +2439,9 @@
                 if (fx.age >= fx.maxAge) gameState.levelUpEffects.splice(i, 1);
             }
 
-            updateHud();
+            if (!deferHud) {
+                updateHud();
+            }
         }
 
         function renderFxCanvas() {
@@ -3919,19 +3933,101 @@
         let autoSaveTimer = 0;
         let statsRefreshTimer = 0;
 
+        function simulateFastBackgroundProgress(elapsedSec) {
+            const totalRealSec = Math.min(14400, Math.max(0, elapsedSec));
+            if (totalRealSec <= 0) return;
+
+            // 分成最多 24 個時間區塊逐步結算（兼顧升級變強、自動推關與經驗加倍券倒數）
+            const chunks = Math.min(24, Math.max(1, Math.ceil(totalRealSec / 15)));
+            const realChunk = totalRealSec / chunks;
+
+            for (let c = 0; c < chunks; c++) {
+                const scaledChunk = realChunk * gameState.gameSpeed;
+                gameState.stats.playTimeSec += realChunk;
+                gameState.stageTimeSpent[gameState.stageIdx] = (gameState.stageTimeSpent[gameState.stageIdx] || 0) + realChunk;
+
+                const hadExpCoupon = !!(gameState.buffs.exp_coupon && gameState.buffs.exp_coupon.rem > 0);
+                Object.keys(gameState.cooldowns).forEach(k => {
+                    if (gameState.cooldowns[k] > 0) gameState.cooldowns[k] = Math.max(0, gameState.cooldowns[k] - scaledChunk);
+                });
+                Object.keys(gameState.buffs).forEach(k => {
+                    if (gameState.buffs[k] && gameState.buffs[k].rem > 0) {
+                        const tick = (k === 'exp_coupon' || k === 'snowflake') ? realChunk : scaledChunk;
+                        gameState.buffs[k].rem = Math.max(0, gameState.buffs[k].rem - tick);
+                    }
+                });
+
+                if (!gameState.autoBattle) continue;
+
+                const heroSt = getHeroStats();
+                const st = STAGES[gameState.stageIdx] || STAGES[0];
+                const avgCritMult = 1 + (heroSt.critRate / 100) * (heroSt.critMult - 1);
+                const effectiveDps = (heroSt.atk * avgCritMult) / Math.max(0.11, heroSt.attackInterval);
+
+                // 估算在此時間區塊內擊殺的怪物數量
+                const avgMobHp = Math.max(1, st.mobHp);
+                const estKills = Math.floor((effectiveDps * scaledChunk) / avgMobHp);
+                if (estKills <= 0) continue;
+
+                const expMult = hadExpCoupon ? 2.0 : 1.0;
+                const totalExpGain = Math.round(estKills * st.expReward * expMult);
+                const totalMesoGain = Math.round(estKills * st.mesoReward);
+
+                gameState.stats.totalKills += estKills;
+                gameState.stats.arrowsFired += Math.max(estKills, Math.round(scaledChunk / Math.max(0.11, heroSt.attackInterval)));
+                gameState.stats.totalCrits += Math.round(estKills * (heroSt.critRate / 100));
+                gameState.stats.totalDamage += Math.round(effectiveDps * scaledChunk);
+                gameState.mesos += totalMesoGain;
+                gameState.stats.totalMesosEarned += totalMesoGain;
+
+                // 若開啟自動推關且輸出足以快速擊殺，同步推進關卡進度
+                if (gameState.autoAdvanceStage && gameState.stageIdx < STAGES.length - 1) {
+                    const stagesCleared = Math.floor(estKills / Math.max(10, st.quota * 1.4));
+                    if (stagesCleared > 0) {
+                        const nextIdx = Math.min(STAGES.length - 1, gameState.stageIdx + stagesCleared);
+                        gameState.stageIdx = nextIdx;
+                        if (nextIdx > gameState.maxUnlockedStage) gameState.maxUnlockedStage = nextIdx;
+                        gameState.stageKills = 0;
+                        gameState.bossSpawned = false;
+                    } else {
+                        gameState.stageKills = Math.min(st.quota - 1, (gameState.stageKills + estKills) % st.quota);
+                    }
+                } else {
+                    gameState.stageKills = (gameState.stageKills + estKills) % st.quota;
+                }
+
+                checkAutoBuyPotions();
+                recordExpGain(totalExpGain);
+                gainExp(totalExpGain);
+            }
+
+            checkAchievements();
+            loadStage(gameState.stageIdx);
+            saveGameProgress(true);
+        }
+
         function stepSimulationByElapsed(totalElapsedSec, isBackgroundTick = false) {
             const introEl = document.getElementById('introScreen');
             if (introEl && !introEl.classList.contains('hidden')) return;
             if (totalElapsedSec <= 0) return;
 
-            // 支援背景或切分頁後長時間補算（單次最高補算 4 小時，每次以 0.2s 步進確保戰鬥、補水、升等與推進精準）
-            let remaining = Math.min(14400, totalElapsedSec);
-            const maxSteps = isBackgroundTick ? 300 : 1200;
+            // 若累積時間超過 2.5 秒（例如切到其他視窗/分頁後回來，尤其在 16x 倍速下），直接走快速離線結算，避免主執行緒卡死
+            if (totalElapsedSec > 2.5) {
+                simulateFastBackgroundProgress(totalElapsedSec);
+                if (!isBackgroundTick) {
+                    renderFxCanvas();
+                    if (currentModalType === 'stats') renderStatsModal();
+                }
+                return;
+            }
+
+            let remaining = totalElapsedSec;
+            const maxSteps = 25;
             let steps = 0;
 
             while (remaining > 0.0005 && steps < maxSteps) {
-                const slice = Math.min(0.2, remaining);
-                updateGame(slice);
+                const slice = Math.min(0.1, remaining);
+                updateGame(slice, true);
                 remaining -= slice;
                 steps++;
 
@@ -3941,6 +4037,8 @@
                     saveGameProgress(true);
                 }
             }
+
+            updateHud();
 
             if (!isBackgroundTick) {
                 renderFxCanvas();
@@ -3967,19 +4065,20 @@
             if (document.hidden) {
                 const now = performance.now();
                 const elapsedSec = Math.max(0, (now - lastFrameTime) / 1000);
-                if (elapsedSec >= 0.25) {
+                if (elapsedSec >= 0.5) {
                     lastFrameTime = now;
                     stepSimulationByElapsed(elapsedSec, true);
                 }
             }
-        }, 500);
+        }, 1000);
 
         document.addEventListener('visibilitychange', () => {
             const now = performance.now();
             const elapsedSec = Math.max(0, (now - lastFrameTime) / 1000);
             lastFrameTime = now;
             if (!document.hidden && elapsedSec > 0.05) {
-                stepSimulationByElapsed(elapsedSec, false);
+                // 使用 setTimeout 0 讓視窗焦點先完成切換再順暢結算，避免瀏覽器凍結
+                setTimeout(() => stepSimulationByElapsed(elapsedSec, false), 0);
             }
         });
 
