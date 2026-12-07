@@ -462,9 +462,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 48 次 = v0.4.8）
+        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 49 次 = v0.4.9）
         // ============================================================================
-        const REVISION_COUNT = 48;
+        const REVISION_COUNT = 49;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -476,9 +476,16 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.4.8',
+                ver: 'v0.4.9',
                 date: '當前最新版本',
                 highlight: true,
+                items: [
+                    '🔄 新增「背景持續掛機引擎」：切換瀏覽器分頁、縮小視窗或切換 App 時，自動戰鬥、技能施放、經驗楓幣累積、自動補水與 BUFF 倒數皆會持續推進不中斷！'
+                ]
+            },
+            {
+                ver: 'v0.4.8',
+                date: '衝卷剩餘次數遞減與 Lv.200 全系列裝備',
                 items: [
                     '📜 衝卷按鈕改為「剩餘強化次數遞減顯示」（例如 7/7 → 6/7 → 0/7，套服 10/10 → 0/10，防具 5/5 → 0/5），更直覺掌握剩餘卷數！',
                     '🏹 新增 Lv.140 ～ Lv.200 終極畢業武器：法弗納風追者之弓 (Lv.150)、航海師埃蘇萊布斯弓 (Lv.160)、神秘冥界弓箭手之弓 (Lv.180)、創世·封印解除神弓 (Lv.200)！',
@@ -3911,29 +3918,70 @@
         let lastFrameTime = performance.now();
         let autoSaveTimer = 0;
         let statsRefreshTimer = 0;
-        function mainLoop(now) {
-            const rawDt = Math.min(0.1, (now - lastFrameTime) / 1000);
-            lastFrameTime = now;
 
+        function stepSimulationByElapsed(totalElapsedSec, isBackgroundTick = false) {
             const introEl = document.getElementById('introScreen');
-            if (!introEl || introEl.classList.contains('hidden')) {
-                updateGame(rawDt);
-                renderFxCanvas();
-                if (currentModalType === 'stats') {
-                    statsRefreshTimer += rawDt;
-                    if (statsRefreshTimer >= 0.45) {
-                        statsRefreshTimer = 0;
-                        renderStatsModal();
-                    }
-                }
-                autoSaveTimer += rawDt;
+            if (introEl && !introEl.classList.contains('hidden')) return;
+            if (totalElapsedSec <= 0) return;
+
+            // 支援背景或切分頁後長時間補算（單次最高補算 4 小時，每次以 0.2s 步進確保戰鬥、補水、升等與推進精準）
+            let remaining = Math.min(14400, totalElapsedSec);
+            const maxSteps = isBackgroundTick ? 300 : 1200;
+            let steps = 0;
+
+            while (remaining > 0.0005 && steps < maxSteps) {
+                const slice = Math.min(0.2, remaining);
+                updateGame(slice);
+                remaining -= slice;
+                steps++;
+
+                autoSaveTimer += slice;
                 if (autoSaveTimer >= 15) {
                     autoSaveTimer = 0;
                     saveGameProgress(true);
                 }
             }
+
+            if (!isBackgroundTick) {
+                renderFxCanvas();
+                if (currentModalType === 'stats') {
+                    statsRefreshTimer += totalElapsedSec;
+                    if (statsRefreshTimer >= 0.45) {
+                        statsRefreshTimer = 0;
+                        renderStatsModal();
+                    }
+                }
+            }
+        }
+
+        function mainLoop(now) {
+            const elapsedSec = Math.max(0, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+
+            stepSimulationByElapsed(elapsedSec, false);
             requestAnimationFrame(mainLoop);
         }
+
+        // 背景定時器：當切換分頁或視窗失去焦點（requestAnimationFrame 暫停）時持續推進掛機進度
+        setInterval(() => {
+            if (document.hidden) {
+                const now = performance.now();
+                const elapsedSec = Math.max(0, (now - lastFrameTime) / 1000);
+                if (elapsedSec >= 0.25) {
+                    lastFrameTime = now;
+                    stepSimulationByElapsed(elapsedSec, true);
+                }
+            }
+        }, 500);
+
+        document.addEventListener('visibilitychange', () => {
+            const now = performance.now();
+            const elapsedSec = Math.max(0, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+            if (!document.hidden && elapsedSec > 0.05) {
+                stepSimulationByElapsed(elapsedSec, false);
+            }
+        });
 
         window.addEventListener('resize', syncViewportHeight);
         window.addEventListener('orientationchange', () => setTimeout(syncViewportHeight, 120));
