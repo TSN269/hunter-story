@@ -250,6 +250,25 @@
         </div>
     </div>
 
+    <!-- ==================== 離線掛機收益結算彈窗 ==================== -->
+    <div id="offlineRewardModal" class="hidden fixed inset-0 z-[75] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="ms-panel w-full max-w-md rounded-2xl flex flex-col overflow-hidden border-2 border-amber-500 shadow-2xl">
+            <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between border-b-2 border-amber-500/80">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🌙</span>
+                    <h3 class="text-sm sm:text-base font-black text-amber-300">離線掛機收益結算</h3>
+                </div>
+                <button onclick="closeOfflineRewardModal()" class="w-7 h-7 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs flex items-center justify-center border border-rose-950">✕</button>
+            </div>
+            <div id="offlineRewardBody" class="p-4 space-y-3 text-slate-900 text-xs sm:text-sm"></div>
+            <div class="px-4 py-3 bg-slate-100 border-t border-slate-300 flex justify-end">
+                <button onclick="closeOfflineRewardModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm border border-amber-900 shadow">
+                    🎁 收下離線收益，繼續冒險！
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== 2. 主戰鬥舞台 ==================== -->
     <div id="battleStage" class="relative flex-1 min-h-0 w-full bg-gradient-to-b from-sky-400 via-sky-300 to-emerald-600 overflow-hidden">
         <img id="stageBgImg" alt="地圖背景" class="absolute inset-0 w-full h-full object-cover opacity-90 pixel-art pointer-events-none" />
@@ -462,9 +481,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 50 次 = v0.5.0）
+        // 0. 版本號進位計算（起始 0.0.1，僅計算實質功能更新次數 => 51 次 = v0.5.1）
         // ============================================================================
-        const REVISION_COUNT = 50;
+        const REVISION_COUNT = 51;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -476,9 +495,17 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.5.0',
+                ver: 'v0.5.1',
                 date: '當前最新版本',
                 highlight: true,
+                items: [
+                    '🌙 新增「離線掛機系統」：離開遊戲頁面期間，系統會依據「最後存檔關卡的 60 分鐘掛機量」自動計算離線收益（上限 12 小時，每 1 小時為單位無條件捨去，例如離線 5 小時 20 分即領取 5 倍 60 分鐘收益）！',
+                    '⚖️ 怪物整體血量再減低 20%、經驗值再提升 50%，練等推關更暢快！'
+                ]
+            },
+            {
+                ver: 'v0.5.0',
+                date: '16x 背景掛機高效結算',
                 items: [
                     '⚡ 徹底修復「開啟 16x 倍速放背景掛機一段時間切回視窗時畫面卡死」的問題：改用高效能離線戰鬥快速結算引擎，切回視窗瞬間完成數分鐘至數小時的擊殺、經驗、楓幣與推關計算，零卡頓！'
                 ]
@@ -777,8 +804,8 @@
                     const isSwarmStage = !isBossStage && (idx % 3 === 2);
                     const tierMult = idx < 15 ? 1.0 : (idx < 35 ? 1.45 : (idx < 60 ? 2.1 : (idx < 78 ? 2.85 : 3.8)));
                     const scale = Math.pow(1.168, idx) * tierMult;
-                    const baseHp = Math.max(15, Math.round((110 + idx * 28) * scale * (isBossStage ? 2.4 : (isSwarmStage ? 1.2 : 1.0)) * 0.8));
-                    const baseExp = Math.round(12 * Math.pow(1.105, idx) * (isBossStage ? 2.0 : (isSwarmStage ? 1.5 : 1)) * 1.5);
+                    const baseHp = Math.max(12, Math.round((110 + idx * 28) * scale * (isBossStage ? 2.4 : (isSwarmStage ? 1.2 : 1.0)) * 0.8 * 0.8));
+                    const baseExp = Math.round(12 * Math.pow(1.105, idx) * (isBossStage ? 2.0 : (isSwarmStage ? 1.5 : 1)) * 1.5 * 1.5);
                     const baseMeso = Math.round(18 * Math.pow(1.11, idx) * (isBossStage ? 2.0 : (isSwarmStage ? 1.5 : 1)));
                     const targetMobName = STAGE_MOB_NAMES[idx] || '綠蝸牛';
                     const mobInfo = MOB_POOL.find(m => m.name === targetMobName) || MOB_POOL[0];
@@ -3519,6 +3546,7 @@
             return {
                 version: CURRENT_VERSION,
                 savedAt: new Date().toISOString(),
+                lastSavedMs: Date.now(),
                 playerName: gameState.playerName,
                 level: gameState.level,
                 exp: gameState.exp,
@@ -3574,6 +3602,94 @@
         function closeReturnIntroConfirm() {
             const modal = document.getElementById('returnIntroConfirmModal');
             if (modal) modal.classList.add('hidden');
+        }
+
+        function closeOfflineRewardModal() {
+            const modal = document.getElementById('offlineRewardModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function processOfflineProgressFromSave(savedData) {
+            if (!savedData || typeof savedData !== 'object') return;
+            const savedTs = typeof savedData.lastSavedMs === 'number'
+                ? savedData.lastSavedMs
+                : (savedData.savedAt ? Date.parse(savedData.savedAt) : 0);
+            if (!savedTs || isNaN(savedTs)) return;
+
+            const elapsedSec = Math.max(0, (Date.now() - savedTs) / 1000);
+            // 上限 12 小時，每 1 小時單位無條件捨去（例如 5 小時 20 分 => 5 小時）
+            const cappedSec = Math.min(12 * 3600, elapsedSec);
+            const offlineHours = Math.floor(cappedSec / 3600);
+            if (offlineHours < 1) return;
+
+            const st = STAGES[gameState.stageIdx] || STAGES[0];
+            const heroSt = getHeroStats();
+            const avgCritMult = 1 + (heroSt.critRate / 100) * (heroSt.critMult - 1);
+            const effectiveDps = (heroSt.atk * avgCritMult) / Math.max(0.11, heroSt.attackInterval);
+            const spd = Math.max(1, gameState.gameSpeed || 1);
+
+            // 計算最後存檔關卡 60 分鐘 (3600 秒) 的標準掛機產出量
+            const simSecPerHour = 3600 * spd;
+            const killsPer60m = Math.max(1, Math.floor((effectiveDps * simSecPerHour) / Math.max(1, st.mobHp)));
+            const expPer60m = Math.round(killsPer60m * st.expReward);
+            const mesoPer60m = Math.round(killsPer60m * st.mesoReward);
+
+            const totalKills = killsPer60m * offlineHours;
+            const totalExp = expPer60m * offlineHours;
+            const totalMesos = mesoPer60m * offlineHours;
+            const totalArrows = Math.max(totalKills, Math.round(simSecPerHour / Math.max(0.11, heroSt.attackInterval)) * offlineHours);
+            const prevLevel = gameState.level;
+
+            gameState.stats.playTimeSec += offlineHours * 3600;
+            gameState.stageTimeSpent[gameState.stageIdx] = (gameState.stageTimeSpent[gameState.stageIdx] || 0) + offlineHours * 3600;
+            gameState.stats.totalKills += totalKills;
+            gameState.stats.arrowsFired += totalArrows;
+            gameState.stats.totalCrits += Math.round(totalKills * (heroSt.critRate / 100));
+            gameState.stats.totalDamage += Math.round(effectiveDps * simSecPerHour * offlineHours);
+            gameState.mesos += totalMesos;
+            gameState.stats.totalMesosEarned += totalMesos;
+
+            recordExpGain(totalExp);
+            gainExp(totalExp);
+            checkAchievements();
+
+            const totalMins = Math.floor(elapsedSec / 60);
+            const dispH = Math.floor(totalMins / 60);
+            const dispM = totalMins % 60;
+            const lvUpDiff = gameState.level - prevLevel;
+
+            const modal = document.getElementById('offlineRewardModal');
+            const body = document.getElementById('offlineRewardBody');
+            if (modal && body) {
+                body.innerHTML = `
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1">
+                        <div class="font-black text-slate-900">📍 結算關卡：第 ${st.num} 關 · ${st.name}</div>
+                        <div class="text-xs font-bold text-slate-600">
+                            實際離線：<span class="text-slate-900 font-black">${dispH} 小時 ${dispM} 分</span>
+                            （計入 <span class="text-amber-700 font-black">${offlineHours} 小時</span> · 上限 12 小時）
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-300">
+                            <div class="text-[11px] font-bold text-slate-500">✨ 獲得經驗值 (${offlineHours} × 60分量)</div>
+                            <div class="text-sm font-black text-emerald-700 mt-0.5">+${totalExp.toLocaleString()} EXP</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-300">
+                            <div class="text-[11px] font-bold text-slate-500">💰 獲得楓幣 (${offlineHours} × 60分量)</div>
+                            <div class="text-sm font-black text-amber-700 mt-0.5">+${totalMesos.toLocaleString()}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-300">
+                            <div class="text-[11px] font-bold text-slate-500">👾 離線擊殺怪物</div>
+                            <div class="text-sm font-black text-slate-900 mt-0.5">${totalKills.toLocaleString()} 隻</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-300">
+                            <div class="text-[11px] font-bold text-slate-500">⭐ 等級變化</div>
+                            <div class="text-sm font-black text-blue-700 mt-0.5">${lvUpDiff > 0 ? `Lv.${prevLevel} → Lv.${gameState.level} (+${lvUpDiff})` : `維持 Lv.${gameState.level}`}</div>
+                        </div>
+                    </div>
+                `;
+                modal.classList.remove('hidden');
+            }
         }
 
         function confirmReturnToIntro() {
@@ -3679,6 +3795,7 @@
 
         function applyImportedSaveObject(parsed) {
             applySavePayload(parsed);
+            processOfflineProgressFromSave(parsed);
             saveGameProgress(true);
             document.getElementById('introScreen').classList.add('hidden');
             refreshHeroSprite();
@@ -3854,10 +3971,14 @@
         }
 
         function startGame(loadFromSave) {
+            let loadedPayload = null;
             if (loadFromSave) {
                 try {
                     const raw = localStorage.getItem(SAVE_KEY);
-                    if (raw) applySavePayload(JSON.parse(raw));
+                    if (raw) {
+                        loadedPayload = JSON.parse(raw);
+                        applySavePayload(loadedPayload);
+                    }
                 } catch (e) {
                     console.warn(e);
                 }
@@ -3873,6 +3994,11 @@
             recalcVitals(true);
             renderHotbar();
             loadStage(gameState.stageIdx);
+            if (loadedPayload) {
+                processOfflineProgressFromSave(loadedPayload);
+                recalcVitals(true);
+                saveGameProgress(true);
+            }
         }
 
         function initIntroScreen() {
