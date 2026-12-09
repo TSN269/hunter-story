@@ -158,7 +158,7 @@
         <div class="relative z-10 w-full max-w-2xl flex flex-col items-center text-center my-auto">
             <div class="mb-1.5 sm:mb-2 inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-slate-900/85 border border-amber-400/80 text-amber-300 text-[11px] sm:text-xs font-black tracking-wider shadow-lg">
                 <span>🍁</span>
-                <span id="introVersionLabel">HUNTER STORY IDLE · v0.6.5</span>
+                <span id="introVersionLabel">HUNTER STORY IDLE · v0.6.8</span>
                 <button onclick="openChangelogModal()" class="ml-0.5 px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">
                     📢 更新公告
                 </button>
@@ -168,7 +168,7 @@
                 楓之谷 · 獵人故事
             </h1>
             <p class="mt-1 text-[11px] sm:text-sm font-bold text-white ms-text-outline px-2">
-                弓箭手 1～4 轉全技能 · 78 關冒險試煉 · 經典楓葉衝卷與寵物放置 RPG
+                弓箭手 1～五轉全技能 · 78 關冒險試煉 · 經典楓葉衝卷與寵物放置 RPG
             </p>
 
             <div class="mt-3 sm:mt-4 w-full h-36 sm:h-52 rounded-2xl border-4 border-amber-400/90 bg-gradient-to-b from-sky-300/80 to-emerald-700/90 shadow-2xl relative overflow-hidden flex items-end justify-between px-4 sm:px-12 pb-5 sm:pb-6">
@@ -229,7 +229,7 @@
             <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between border-b-2 border-amber-500/80">
                 <div class="flex items-center gap-2">
                     <span class="text-lg">📢</span>
-                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.6.4</h2>
+                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.6.8</h2>
                 </div>
                 <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950">✕</button>
             </div>
@@ -366,7 +366,7 @@
             </div>
         </div>
 
-        <!-- 擊殺進度條與 BOSS 60秒限時倒數列 -->
+        <!-- 擊殺進度條與 BOSS 限時倒數列 -->
         <div class="relative z-20 mt-1 sm:mt-2 px-2.5 sm:px-3 flex flex-col items-center pointer-events-none">
             <div class="w-full max-w-lg bg-slate-950/85 border border-slate-500 rounded-full p-0.5 sm:p-1 shadow-lg flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
                 <div class="flex-1 h-4 sm:h-5 bg-slate-800 rounded-full overflow-hidden relative min-w-0">
@@ -509,9 +509,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（修復前期小怪誤顯示魔王巴洛古備援圖 => v0.6.7）
+        // 0. 版本號進位計算（長時掛機防卡頓優化與五轉·???技能系統 => v0.6.8）
         // ============================================================================
-        const REVISION_COUNT = 67;
+        const REVISION_COUNT = 68;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -523,9 +523,17 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.6.7',
+                ver: 'v0.6.8',
                 date: '當前最新版本',
                 highlight: true,
+                items: [
+                    '🚀 長時間掛機防卡頓優化：限制傷害／經驗紀錄陣列上限並自動修剪過期資料、限制同屏最大箭矢數與殘留技能 DOM 節點，並強化背景定時器防重疊鎖定，長時間掛機依然流暢不卡頓！',
+                    '🌟 新增「五轉·???」職業分頁（需達 Lv.150 且四轉投入滿 210 點 SP）：包含第 1 項不可加點展示格（暫無開放 · 敬請期待），以及「∀·攻擊強化」（每點 +0.05% 攻擊，上限 20%）、「∀·破甲專精」（每點 +0.05% 無視防禦，上限 10%）、「∀·經驗增幅」（每點 +1% 經驗，上限 25%）與「∀·時空延展」（每點 BOSS 關卡時間 +1 秒，上限 20 秒）！'
+                ]
+            },
+            {
+                ver: 'v0.6.7',
+                date: '修復前期小怪備援精靈圖',
                 items: [
                     '🐌 修復前期一般關卡小怪（如綠蝸牛、藍蝸牛、菇菇寶貝）在精靈圖載入備援時誤顯示巨大「魔王巴洛古」的問題：區分一般小怪與首領 BOSS 的備援精靈序列，前期小怪只會使用對應的可愛小怪備援圖！'
                 ]
@@ -775,7 +783,8 @@
             { tier: 1, name: '一轉·弓箭手', reqLv: 10, reqPrevSp: 6, bowId: 1452002, hatId: 1002016, topId: 1040046, bottomId: 1060035 },
             { tier: 2, name: '二轉·獵人', reqLv: 30, reqPrevSp: 60, bowId: 1452016, hatId: 1002235, topId: 1040076, bottomId: 1060065 },
             { tier: 3, name: '三轉·遊俠', reqLv: 70, reqPrevSp: 120, bowId: 1452019, hatId: 1002375, topId: 1050076, bottomId: null },
-            { tier: 4, name: '四轉·箭神', reqLv: 120, reqPrevSp: 150, bowId: 1452045, hatId: 1002553, topId: 1050126, bottomId: null }
+            { tier: 4, name: '四轉·箭神', reqLv: 120, reqPrevSp: 150, bowId: 1452045, hatId: 1002553, topId: 1050126, bottomId: null },
+            { tier: 5, name: '五轉·???', reqLv: 150, reqPrevSp: 210, bowId: 1452269, hatId: 1005982, topId: 1042435, bottomId: 1062286 }
         ];
 
         const MAP_REGIONS = [
@@ -915,7 +924,7 @@
             });
         })();
 
-        // 完整初心者 + 1～4 轉經典弓箭手技能樹（附原版 MapleStory 技能動畫代碼 msSkillId）
+        // 完整初心者 + 1～五轉經典弓箭手技能樹（附原版 MapleStory 技能動畫代碼 msSkillId）
         const SKILL_DEFS = [
             { id: 'snail_throw', msSkillId: 1000, tier: 0, name: '嫩寶丟擲術', type: 'active', maxLv: 3, mpCost: 4, cd: 1.8, icon: '🐚', desc: '消耗 MP 投擲強力蝸牛殼造成固定高傷' },
             { id: 'recovery', msSkillId: 1001, tier: 0, name: '生命治癒', type: 'buff', maxLv: 3, mpCost: 12, cd: 10, icon: '💚', desc: '立即恢復大量 HP（最高恢復 45% 最大生命）' },
@@ -948,7 +957,14 @@
             { id: 'phoenix', msSkillId: 3121006, tier: 4, name: '召喚鳳凰', type: 'buff', maxLv: 30, mpCost: 55, cd: 25, icon: '🦅', desc: '20秒內召喚不死鳥鳳凰，全屬性與攻擊力暴增' },
             { id: 'sharp_eyes', msSkillId: 3121002, tier: 4, name: '會心之眼', type: 'passive', maxLv: 30, mpCost: 0, cd: 0, icon: '🔮', desc: '洞悉敵人弱點，大幅提高爆擊率與爆擊傷害上限' },
             { id: 'maple_warrior', msSkillId: 3121000, tier: 4, name: '楓葉祝福', type: 'passive', maxLv: 30, mpCost: 0, cd: 0, icon: '🍁', desc: '獲得楓葉女神祝福，全屬性攻擊與生命大幅提升' },
-            { id: 'bow_expert', msSkillId: 3120005, tier: 4, name: '弓術精通', type: 'passive', maxLv: 30, mpCost: 0, cd: 0, icon: '🏆', desc: '弓箭手終極奧義，大幅增加物理攻擊力與射速' }
+            { id: 'bow_expert', msSkillId: 3120005, tier: 4, name: '弓術精通', type: 'passive', maxLv: 30, mpCost: 0, cd: 0, icon: '🏆', desc: '弓箭手終極奧義，大幅增加物理攻擊力與射速' },
+
+            // 五轉·???（第 1 項不給點，第 2～5 項為被動增幅技能）
+            { id: 'v_mystery_locked', msSkillId: 400031000, tier: 5, name: '神秘五轉奧義', type: 'coming_soon', maxLv: 1, mpCost: 0, cd: 0, icon: '❓', desc: '暫無開放 · 敬請期待' },
+            { id: 'v_atk_boost', msSkillId: 400031001, tier: 5, name: '∀·攻擊強化', type: 'passive', maxLv: 400, mpCost: 0, cd: 0, icon: '⚔️', desc: '每點 1 點 SP 增加 0.05% 攻擊力（上限 20%）' },
+            { id: 'v_ied_boost', msSkillId: 400031002, tier: 5, name: '∀·破甲專精', type: 'passive', maxLv: 200, mpCost: 0, cd: 0, icon: '🛡️', desc: '每點 1 點 SP 增加 0.05% 無視防禦（上限 10%）' },
+            { id: 'v_exp_boost', msSkillId: 400031003, tier: 5, name: '∀·經驗增幅', type: 'passive', maxLv: 25, mpCost: 0, cd: 0, icon: '✨', desc: '每點 1 點 SP 增加 1% 經驗值獲得（上限 25%）' },
+            { id: 'v_boss_time', msSkillId: 400031004, tier: 5, name: '∀·時空延展', type: 'passive', maxLv: 20, mpCost: 0, cd: 0, icon: '⏳', desc: '每點 1 點 SP 增加 1 秒 BOSS 關卡挑戰時間（上限 20 秒）' }
         ];
 
         const HOTBAR_KEYS = ['Q', 'W', 'E', 'A', 'S', 'D', 'Z'];
@@ -1333,7 +1349,7 @@
         let heroPoseTimer = null;
 
         function getHeroPaperdollUrls(poseOverride = null) {
-            const job = JOB_TIERS[gameState.jobIdx] || JOB_TIERS[0];
+            const job = JOB_TIERS[Math.min(4, gameState.jobIdx)] || JOB_TIERS[0];
             const wDef = EQUIP_DEFS.find(e => e.id === gameState.equippedWeapon);
             const aDef = EQUIP_DEFS.find(e => e.id === gameState.equippedArmor);
             const bDef = EQUIP_DEFS.find(e => e.id === gameState.equippedBottom);
@@ -1638,6 +1654,23 @@
             return gameState.skillLevels[id] || 0;
         }
 
+        function getFifthJobBonuses() {
+            const atkLv = Math.min(400, getSkillLv('v_atk_boost'));
+            const iedLv = Math.min(200, getSkillLv('v_ied_boost'));
+            const expLv = Math.min(25, getSkillLv('v_exp_boost'));
+            const timeLv = Math.min(20, getSkillLv('v_boss_time'));
+            return {
+                atkPct: Math.min(20, +(atkLv * 0.05).toFixed(2)),
+                iedPct: Math.min(10, +(iedLv * 0.05).toFixed(2)),
+                expPct: Math.min(25, expLv * 1),
+                bossBonusSec: Math.min(20, timeLv * 1)
+            };
+        }
+
+        function getBossStageMaxSeconds() {
+            return 60 + getFifthJobBonuses().bossBonusSec;
+        }
+
         function getPetBonusStats() {
             let atk = 0;
             let maxIed = 0;
@@ -1744,6 +1777,7 @@
 
         function getHeroStats() {
             const eq = getEquipBonusStats();
+            const v5 = getFifthJobBonuses();
             const lv = gameState.level;
             const amazonLv = getSkillLv('amazon_blessing');
             const masteryLv = getSkillLv('bow_mastery');
@@ -1768,6 +1802,10 @@
                 maxHp = Math.round(maxHp * mult);
                 maxMp = Math.round(maxMp * mult);
                 def = Math.round(def * mult);
+            }
+
+            if (v5.atkPct > 0) {
+                atk = Math.round(atk * (1 + v5.atkPct / 100));
             }
 
             if (gameState.buffs.focus && gameState.buffs.focus.rem > 0) {
@@ -1795,10 +1833,11 @@
                 def = Math.round(def * 1.2);
             }
 
-            // 寵物無視防禦加成（最高 20%，轉化為額外破甲增傷係數）
-            const ied = Math.min(20, eq.ied || 0);
-            if (ied > 0) {
-                atk = Math.round(atk * (1 + ied * 0.01));
+            // 寵物無視防禦 (最高 20%) + 五轉破甲專精 (最高 10%) 疊加破甲增傷
+            const petIed = Math.min(20, eq.ied || 0);
+            const totalIed = Math.min(30, +(petIed + v5.iedPct).toFixed(2));
+            if (totalIed > 0) {
+                atk = Math.round(atk * (1 + totalIed * 0.01));
             }
 
             let attackInterval = Math.max(0.24, 1.05 - nimbleLv * 0.04 - boosterLv * 0.022 - expertLv * 0.008);
@@ -1816,7 +1855,7 @@
                 maxHp: Math.max(100, Math.round(maxHp)),
                 maxMp: Math.max(50, Math.round(maxMp)),
                 def: Math.max(0, Math.round(def)),
-                ied,
+                ied: totalIed,
                 attackInterval
             };
         }
@@ -1837,19 +1876,26 @@
 
         function getCurrentDps() {
             const now = performance.now();
-            gameState.damageLog = gameState.damageLog.filter(d => now - d.t <= 5000);
-            if (gameState.damageLog.length === 0) return 0;
-            const sum = gameState.damageLog.reduce((acc, d) => acc + d.dmg, 0);
-            return sum / 5;
+            let writeIdx = 0;
+            let sum = 0;
+            for (let i = 0; i < gameState.damageLog.length; i++) {
+                const d = gameState.damageLog[i];
+                if (now - d.t <= 5000) {
+                    gameState.damageLog[writeIdx++] = d;
+                    sum += d.dmg;
+                }
+            }
+            gameState.damageLog.length = writeIdx;
+            return writeIdx === 0 ? 0 : sum / 5;
         }
 
         function recordExpGain(amount) {
             if (amount <= 0) return;
             const now = performance.now();
             gameState.expLog.push({ t: now, exp: amount });
-            if (gameState.expLog.length > 4000) {
+            if (gameState.expLog.length > 1000) {
                 const cutoff = now - 3600000;
-                gameState.expLog = gameState.expLog.filter(e => e.t >= cutoff);
+                gameState.expLog = gameState.expLog.filter(e => e.t >= cutoff).slice(-1000);
             }
         }
 
@@ -1857,17 +1903,21 @@
             const now = performance.now();
             const cutoff60 = now - 3600000;
             const cutoff10 = now - 600000;
-            gameState.expLog = gameState.expLog.filter(e => e.t >= cutoff60);
-
+            let writeIdx = 0;
             let exp10m = 0;
             let exp60m = 0;
             let oldestT = now;
 
-            gameState.expLog.forEach(item => {
-                exp60m += item.exp;
-                if (item.t >= cutoff10) exp10m += item.exp;
-                if (item.t < oldestT) oldestT = item.t;
-            });
+            for (let i = 0; i < gameState.expLog.length; i++) {
+                const item = gameState.expLog[i];
+                if (item.t >= cutoff60) {
+                    gameState.expLog[writeIdx++] = item;
+                    exp60m += item.exp;
+                    if (item.t >= cutoff10) exp10m += item.exp;
+                    if (item.t < oldestT) oldestT = item.t;
+                }
+            }
+            gameState.expLog.length = writeIdx;
 
             const elapsedSec = Math.max(1, (now - oldestT) / 1000);
             const expPerSec = exp60m > 0 ? (exp60m / elapsedSec) : 0;
@@ -2098,7 +2148,7 @@
             gameState.mapPage = st.page;
             gameState.stageKills = 0;
             gameState.bossSpawned = false;
-            gameState.bossTimer = 60;
+            gameState.bossTimer = getBossStageMaxSeconds();
             gameState.arrows = [];
             gameState.monsters = [];
             gameState.drops = [];
@@ -2114,6 +2164,8 @@
             if (monstersLayer) monstersLayer.innerHTML = '';
             const dropsLayer = document.getElementById('dropsLayer');
             if (dropsLayer) dropsLayer.innerHTML = '';
+            const skillSpritesLayer = document.getElementById('skillSpritesLayer');
+            if (skillSpritesLayer) skillSpritesLayer.innerHTML = '';
 
             const initialCount = st.isSwarmStage ? 4 : 3;
             for (let i = 0; i < initialCount; i++) {
@@ -2170,7 +2222,6 @@
                 };
                 img.onerror = tryNextUrl;
                 img.onload = () => {
-                    // 若回傳空白 1x1 或過小的佔位像素圖，自動切換下一個可完整顯示的首領/怪物圖
                     if (img.naturalWidth <= 4 || img.naturalHeight <= 4) {
                         tryNextUrl();
                         return;
@@ -2202,9 +2253,10 @@
             const st = STAGES[gameState.stageIdx];
             if (!st || !st.isBossStage || gameState.bossSpawned) return;
             gameState.bossSpawned = true;
-            gameState.bossTimer = 60;
+            const maxSec = getBossStageMaxSeconds();
+            gameState.bossTimer = maxSec;
             spawnMonster(true, 20);
-            showToast(`⚠️ 魔王【${st.boss.name}】現身！限時 60 秒內擊敗！`);
+            showToast(`⚠️ 魔王【${st.boss.name}】現身！限時 ${maxSec} 秒內擊敗！`);
             updateHud();
         }
 
@@ -2236,6 +2288,9 @@
             const anchor = getHeroAnchorCoords();
             const startX = anchor.x + (isMobile ? 16 : 24);
             const startY = stageH - (isMobile ? 64 : 82) + (opts.offsetY || 0);
+            if (gameState.arrows.length >= 80) {
+                gameState.arrows.splice(0, gameState.arrows.length - 79);
+            }
             gameState.arrows.push({
                 x: startX,
                 y: startY,
@@ -2260,7 +2315,7 @@
             const def = SKILL_DEFS.find(s => s.id === skillId);
             if (!def) return false;
             const lv = getSkillLv(skillId);
-            if (lv <= 0 || def.type === 'passive') return false;
+            if (lv <= 0 || def.type === 'passive' || def.type === 'coming_soon') return false;
             if ((gameState.cooldowns[skillId] || 0) > 0) return false;
             if (gameState.mp < def.mpCost) return false;
 
@@ -2340,6 +2395,9 @@
             if (finalDmg > gameState.stats.highestHit) gameState.stats.highestHit = finalDmg;
             if (isCrit) gameState.stats.totalCrits += 1;
             gameState.damageLog.push({ t: performance.now(), dmg: finalDmg });
+            if (gameState.damageLog.length > 500) {
+                gameState.damageLog.splice(0, gameState.damageLog.length - 500);
+            }
 
             spawnDamagePopup(m.x + (Math.random() * 18 - 9), stageH - 110, finalDmg, isCrit);
 
@@ -2363,7 +2421,8 @@
             if (m.isBoss) gameState.stats.bossKills += 1;
 
             const hasExpCoupon = gameState.buffs.exp_coupon && gameState.buffs.exp_coupon.rem > 0;
-            const expMult = hasExpCoupon ? 2.0 : 1.0;
+            const v5 = getFifthJobBonuses();
+            const expMult = (hasExpCoupon ? 2.0 : 1.0) * (1 + v5.expPct / 100);
             const expGain = Math.round((m.isBoss ? st.expReward * 4.5 : st.expReward) * expMult);
             const mesoGain = m.isBoss ? Math.round(st.mesoReward * 5.0) : st.mesoReward;
 
@@ -2515,10 +2574,26 @@
             }
         }
 
+        let domCleanupTimer = 0;
         function updateGame(rawDt, deferHud = false) {
             const scaledDt = Math.min(0.25, rawDt) * gameState.gameSpeed;
             gameState.stats.playTimeSec += rawDt;
             gameState.stageTimeSpent[gameState.stageIdx] = (gameState.stageTimeSpent[gameState.stageIdx] || 0) + rawDt;
+
+            domCleanupTimer += rawDt;
+            if (domCleanupTimer >= 12) {
+                domCleanupTimer = 0;
+                const sLayer = document.getElementById('skillSpritesLayer');
+                if (sLayer && sLayer.children.length > 16) {
+                    while (sLayer.children.length > 10) sLayer.firstElementChild.remove();
+                }
+                if (gameState.damageLog.length > 500) {
+                    gameState.damageLog.splice(0, gameState.damageLog.length - 500);
+                }
+                if (gameState.expLog.length > 1000) {
+                    gameState.expLog.splice(0, gameState.expLog.length - 1000);
+                }
+            }
 
             Object.keys(gameState.cooldowns).forEach(k => {
                 if (gameState.cooldowns[k] > 0) gameState.cooldowns[k] = Math.max(0, gameState.cooldowns[k] - scaledDt);
@@ -2535,7 +2610,8 @@
                 gameState.bossTimer -= scaledDt;
                 if (gameState.bossTimer <= 0) {
                     const retreatIdx = Math.max(0, gameState.stageIdx - 1);
-                    showToast('⏰ 60 秒內未擊敗魔王，挑戰失敗退回上一關！');
+                    const maxSec = getBossStageMaxSeconds();
+                    showToast(`⏰ ${maxSec} 秒內未擊敗魔王，挑戰失敗退回上一關！`);
                     recalcVitals(true);
                     loadStage(retreatIdx);
                     saveGameProgress(true);
@@ -2737,7 +2813,6 @@
                 const cy = H - 24;
 
                 if (isHit) {
-                    // 像素風受擊爆裂／箭雨／冰火特效
                     const r = 10 + t * 28;
                     for (let k = 0; k < 8; k++) {
                         const ang = (k / 8) * Math.PI * 2 + t * 0.8;
@@ -2755,7 +2830,6 @@
                         }
                     }
                 } else if (skillId === 'recovery' || skillId === 'focus' || skillId === 'soul_arrow') {
-                    // 輔助 BUFF 升騰魔法陣與像素符文光柱
                     const lift = t * 56;
                     const ringW = 36 - t * 8;
                     for (let x = -ringW; x <= ringW; x += 4) {
@@ -2776,28 +2850,23 @@
                         pxRect(ctx, cx - 8, crossY - 2, 16, 4, pal.light);
                     }
                 } else if (skillId === 'silver_hawk' || skillId === 'phoenix') {
-                    // 銀鷹 / 鳳凰展翅俯衝像素動畫
                     const wingY = Math.sin(t * Math.PI * 2) * 8;
                     const birdY = cy - 58 - t * 14;
                     pxRect(ctx, cx - 8, birdY - 6, 16, 12, pal.dark);
                     pxRect(ctx, cx - 6, birdY - 4, 12, 8, pal.main);
                     pxRect(ctx, cx - 2, birdY - 2, 6, 4, pal.light);
-                    // 左翼與右翼
                     pxRect(ctx, cx - 30, birdY - 10 + wingY, 22, 8, pal.main);
                     pxRect(ctx, cx - 26, birdY - 8 + wingY, 16, 4, pal.light);
                     pxRect(ctx, cx + 8, birdY - 10 + wingY, 22, 8, pal.main);
                     pxRect(ctx, cx + 10, birdY - 8 + wingY, 16, 4, pal.light);
                 } else {
-                    // 主動攻擊技能：拉弓聚氣波紋與高速貫穿光箭
                     const surgeX = cx - 16 + t * 52;
                     const midY = H / 2 + 6;
                     pxRect(ctx, surgeX - 22, midY - 4, 44, 8, pal.dark);
                     pxRect(ctx, surgeX - 20, midY - 3, 40, 6, pal.main);
                     pxRect(ctx, surgeX - 12, midY - 1, 28, 2, pal.light);
-                    // 箭頭鋒芒
                     pxRect(ctx, surgeX + 16, midY - 7, 6, 14, pal.main);
                     pxRect(ctx, surgeX + 22, midY - 4, 6, 8, pal.light);
-                    // 集氣環
                     const ringR = 14 + t * 16;
                     for (let a = 0; a < 10; a++) {
                         const ang = (a / 10) * Math.PI * 2;
@@ -2876,7 +2945,6 @@
                 }
             }
 
-            // 備援連續影格推測（0 ~ 7 幀）
             const fallbackBase = isHit
                 ? `https://maplestory.io/api/GMS/255/skill/${candidates[0]}/hit`
                 : `https://maplestory.io/api/GMS/255/skill/${candidates[0]}/effect`;
@@ -2904,11 +2972,10 @@
             const layer = document.getElementById('skillSpritesLayer');
             if (!layer) return;
 
-            while (layer.children.length >= 24) {
+            while (layer.children.length >= 16) {
                 layer.firstElementChild.remove();
             }
 
-            // 立即建立保證可見的像素風連續幀動畫，若遠端原版精靈圖成功載入則無縫升級為原版貼圖
             let activeFrames = buildPixelSkillFrames(skillId, isHit);
             let useFlip = false;
 
@@ -3289,7 +3356,7 @@
                 titleEl.textContent = '🗺️ 楓之谷世界地圖 · 85 道試煉關卡';
                 renderMapModal();
             } else if (type === 'skills') {
-                titleEl.textContent = '📖 弓箭手職業技能書 (1～4轉)';
+                titleEl.textContent = '📖 弓箭手職業技能書 (1～五轉)';
                 renderSkillModal();
             } else if (type === 'shop') {
                 titleEl.textContent = '🏪 弓箭手村裝備、藥水與寵物商店';
@@ -3377,7 +3444,7 @@
 
         function getSpentSpInTier(tier) {
             return SKILL_DEFS
-                .filter(s => s.tier === tier)
+                .filter(s => s.tier === tier && s.type !== 'coming_soon')
                 .reduce((sum, s) => sum + getSkillLv(s.id), 0);
         }
 
@@ -3416,7 +3483,7 @@
 
         function upgradeSkill(skillId, addPts) {
             const def = SKILL_DEFS.find(s => s.id === skillId);
-            if (!def) return;
+            if (!def || def.type === 'coming_soon') return;
             if (gameState.jobIdx < def.tier) {
                 showToast(`🔒 需先達成【${JOB_TIERS[def.tier].name}】才可學習！`);
                 return;
@@ -3445,7 +3512,7 @@
         }
 
         function resetAllSkills() {
-            const spentTotal = SKILL_DEFS.reduce((sum, s) => sum + getSkillLv(s.id), 0);
+            const spentTotal = SKILL_DEFS.reduce((sum, s) => sum + (s.type === 'coming_soon' ? 0 : getSkillLv(s.id)), 0);
             if (spentTotal <= 0) {
                 showToast('📖 目前尚未配置任何技能點數！');
                 return;
@@ -3488,7 +3555,7 @@
                             🔄 重置技能點數
                         </button>
                     </div>
-                    <span class="text-slate-600">前置規則：初心者滿 6 點 → 一轉滿 60 點 → 二轉滿 120 點 → 三轉滿 150 點</span>
+                    <span class="text-slate-600">前置規則：初心者滿 6 點 → 一轉滿 60 點 → 二轉滿 120 點 → 三轉滿 150 點 → 四轉滿 210 點</span>
                 </div>
                 <div class="flex flex-wrap gap-1.5">${tierTabs}</div>
                 ${!jobLocked && !prereq.ok ? `
@@ -3499,6 +3566,28 @@
                 ` : ''}
                 <div class="space-y-2">
                     ${skills.map(sk => {
+                        if (sk.type === 'coming_soon') {
+                            return `
+                                <div class="p-3 rounded-xl border border-slate-300 bg-slate-100/90 flex items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <div class="w-10 h-10 rounded-xl bg-slate-700 border-2 border-slate-900 text-amber-300 flex items-center justify-center text-xl shrink-0">
+                                            ${sk.icon}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="font-black text-xs sm:text-sm text-slate-700">${sk.name}</span>
+                                                <span class="px-1.5 py-0.5 rounded bg-slate-300 text-slate-700 text-[10px] font-black">未開放</span>
+                                            </div>
+                                            <div class="text-[11px] font-bold text-slate-500 mt-0.5">暫無開放 · 敬請期待</div>
+                                        </div>
+                                    </div>
+                                    <span class="px-3 py-1.5 rounded-xl bg-slate-200 border border-slate-300 text-slate-500 text-xs font-black shrink-0">
+                                        🔒 暫無開放 · 敬請期待
+                                    </span>
+                                </div>
+                            `;
+                        }
+
                         const lv = getSkillLv(sk.id);
                         const locked = jobLocked || !prereq.ok;
                         const canUp = !locked && gameState.skillPoints > 0 && lv < sk.maxLv;
@@ -4273,6 +4362,8 @@
             const scrollRate = s.scrollsUsed > 0 ? ((s.scrollsSuccess / s.scrollsUsed) * 100).toFixed(1) + '%' : '0.0%';
             const expInfo = getExpTelemetry();
             const petBonus = getPetBonusStats();
+            const v5 = getFifthJobBonuses();
+            const totalIed = Math.min(30, +(petBonus.ied + v5.iedPct).toFixed(2));
 
             let longestStageText = '尚無紀錄';
             let maxStageSec = 0;
@@ -4295,7 +4386,8 @@
                 { icon: '📈', label: '10分鐘經驗獲取量', val: Math.round(expInfo.exp10m).toLocaleString() },
                 { icon: '📊', label: '60分鐘經驗獲取量', val: Math.round(expInfo.exp60m).toLocaleString() },
                 { icon: '📍', label: '待最久關卡', val: longestStageText },
-                { icon: '🐾', label: '寵物收藏 / 無視防禦', val: `${(gameState.ownedPets || []).length}/${PET_DEFS.length}隻 (${petBonus.ied}%/20%)` },
+                { icon: '🐾', label: '寵物收藏 / 總無視防禦', val: `${(gameState.ownedPets || []).length}/${PET_DEFS.length}隻 (總破甲 ${totalIed}%)` },
+                { icon: '🌟', label: '五轉加成 (攻/破甲/經驗/時間)', val: `+${v5.atkPct}% / +${v5.iedPct}% / +${v5.expPct}% / +${v5.bossBonusSec}s` },
                 { icon: '💥', label: '最高單擊傷害', val: s.highestHit.toLocaleString() },
                 { icon: '🗡️', label: '累計總輸出傷害', val: s.totalDamage.toLocaleString() },
                 { icon: '👾', label: '擊殺怪物總數', val: s.totalKills.toLocaleString() },
@@ -4412,13 +4504,14 @@
 
             const st = STAGES[gameState.stageIdx] || STAGES[0];
             const heroSt = getHeroStats();
+            const v5 = getFifthJobBonuses();
             const avgCritMult = 1 + (heroSt.critRate / 100) * (heroSt.critMult - 1);
             const effectiveDps = (heroSt.atk * avgCritMult) / Math.max(0.11, heroSt.attackInterval);
             const spd = Math.max(1, gameState.gameSpeed || 1);
 
             const simSecPerHour = 3600 * spd;
             const killsPer60m = Math.max(1, Math.floor((effectiveDps * simSecPerHour) / Math.max(1, st.mobHp)));
-            const expPer60m = Math.round(killsPer60m * st.expReward);
+            const expPer60m = Math.round(killsPer60m * st.expReward * (1 + v5.expPct / 100));
             const mesoPer60m = Math.round(killsPer60m * st.mesoReward);
 
             const totalKills = killsPer60m * offlineHours;
@@ -4812,7 +4905,7 @@
             const mob1Fb = '<img src="https://maplestory.io/api/GMS/255/mob/100100/render/stand" alt="" class="w-auto h-auto max-w-none shrink-0 pixel-art" />';
             mountImgWithFallback(document.getElementById('introMob1'), getMobSpriteUrls(100100), '', mob1Fb, 'w-auto h-auto max-w-none shrink-0 pixel-art');
             mountImgWithFallback(document.getElementById('introMob2'), getMobSpriteUrls(1210102), '', mob1Fb, 'w-auto h-auto max-w-none shrink-0 pixel-art');
-            mountImgWithFallback(document.getElementById('introMob3'), getMobSpriteUrls(6130101), '', mob1Fb, 'w-auto h-auto max-w-none shrink-0 pixel-art');
+            mountImgWithFallback(document.getElementById('introMob3'), getMobSpriteUrls(6130101, true), '', mob1Fb, 'w-auto h-auto max-w-none shrink-0 pixel-art');
 
             const leavesLayer = document.getElementById('introLeavesLayer');
             if (leavesLayer) {
@@ -4860,6 +4953,7 @@
         let lastFrameTime = performance.now();
         let autoSaveTimer = 0;
         let statsRefreshTimer = 0;
+        let isSimulatingStep = false;
 
         function simulateFastBackgroundProgress(elapsedSec) {
             const totalRealSec = Math.min(14400, Math.max(0, elapsedSec));
@@ -4887,6 +4981,7 @@
                 if (!gameState.autoBattle) continue;
 
                 const heroSt = getHeroStats();
+                const v5 = getFifthJobBonuses();
                 const st = STAGES[gameState.stageIdx] || STAGES[0];
                 const avgCritMult = 1 + (heroSt.critRate / 100) * (heroSt.critMult - 1);
                 const effectiveDps = (heroSt.atk * avgCritMult) / Math.max(0.11, heroSt.attackInterval);
@@ -4895,13 +4990,13 @@
                 const estKills = Math.floor((effectiveDps * scaledChunk) / avgMobHp);
                 if (estKills <= 0) continue;
 
-                const expMult = hadExpCoupon ? 2.0 : 1.0;
+                const expMult = (hadExpCoupon ? 2.0 : 1.0) * (1 + v5.expPct / 100);
                 const totalExpGain = Math.round(estKills * st.expReward * expMult);
                 const totalMesoGain = Math.round(estKills * st.mesoReward);
 
                 gameState.stats.totalKills += estKills;
                 gameState.stats.arrowsFired += Math.max(estKills, Math.round(scaledChunk / Math.max(0.11, heroSt.attackInterval)));
-                gameState.stats.totalCrits += Math.round(estKills * (heroSt.critRate / 100));
+                gameState.stats.totalCrits += Math.round(totalKills * (heroSt.critRate / 100));
                 gameState.stats.totalDamage += Math.round(effectiveDps * scaledChunk);
                 gameState.mesos += totalMesoGain;
                 gameState.stats.totalMesosEarned += totalMesoGain;
@@ -4932,47 +5027,53 @@
         }
 
         function stepSimulationByElapsed(totalElapsedSec, isBackgroundTick = false) {
+            if (isSimulatingStep) return;
             const introEl = document.getElementById('introScreen');
             if (introEl && !introEl.classList.contains('hidden')) return;
             if (totalElapsedSec <= 0) return;
 
-            if (totalElapsedSec > 2.5) {
-                simulateFastBackgroundProgress(totalElapsedSec);
-                if (!isBackgroundTick) {
-                    renderFxCanvas();
-                    if (currentModalType === 'stats') renderStatsModal();
+            isSimulatingStep = true;
+            try {
+                if (totalElapsedSec > 2.5) {
+                    simulateFastBackgroundProgress(totalElapsedSec);
+                    if (!isBackgroundTick) {
+                        renderFxCanvas();
+                        if (currentModalType === 'stats') renderStatsModal();
+                    }
+                    return;
                 }
-                return;
-            }
 
-            let remaining = totalElapsedSec;
-            const maxSteps = 25;
-            let steps = 0;
+                let remaining = totalElapsedSec;
+                const maxSteps = 25;
+                let steps = 0;
 
-            while (remaining > 0.0005 && steps < maxSteps) {
-                const slice = Math.min(0.1, remaining);
-                updateGame(slice, true);
-                remaining -= slice;
-                steps++;
+                while (remaining > 0.0005 && steps < maxSteps) {
+                    const slice = Math.min(0.1, remaining);
+                    updateGame(slice, true);
+                    remaining -= slice;
+                    steps++;
 
-                autoSaveTimer += slice;
-                if (autoSaveTimer >= 15) {
-                    autoSaveTimer = 0;
-                    saveGameProgress(true);
-                }
-            }
-
-            updateHud();
-
-            if (!isBackgroundTick) {
-                renderFxCanvas();
-                if (currentModalType === 'stats') {
-                    statsRefreshTimer += totalElapsedSec;
-                    if (statsRefreshTimer >= 0.45) {
-                        statsRefreshTimer = 0;
-                        renderStatsModal();
+                    autoSaveTimer += slice;
+                    if (autoSaveTimer >= 15) {
+                        autoSaveTimer = 0;
+                        saveGameProgress(true);
                     }
                 }
+
+                updateHud();
+
+                if (!isBackgroundTick) {
+                    renderFxCanvas();
+                    if (currentModalType === 'stats') {
+                        statsRefreshTimer += totalElapsedSec;
+                        if (statsRefreshTimer >= 0.45) {
+                            statsRefreshTimer = 0;
+                            renderStatsModal();
+                        }
+                    }
+                }
+            } finally {
+                isSimulatingStep = false;
             }
         }
 
@@ -4985,15 +5086,15 @@
         }
 
         setInterval(() => {
-            if (document.hidden) {
+            if (document.hidden && !isSimulatingStep) {
                 const now = performance.now();
                 const elapsedSec = Math.max(0, (now - lastFrameTime) / 1000);
-                if (elapsedSec >= 0.5) {
+                if (elapsedSec >= 1.5) {
                     lastFrameTime = now;
                     stepSimulationByElapsed(elapsedSec, true);
                 }
             }
-        }, 1000);
+        }, 2000);
 
         document.addEventListener('visibilitychange', () => {
             const now = performance.now();
