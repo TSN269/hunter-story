@@ -158,7 +158,7 @@
         <div class="relative z-10 w-full max-w-2xl flex flex-col items-center text-center my-auto">
             <div class="mb-1.5 sm:mb-2 inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-slate-900/85 border border-amber-400/80 text-amber-300 text-[11px] sm:text-xs font-black tracking-wider shadow-lg">
                 <span>🍁</span>
-                <span id="introVersionLabel">HUNTER STORY IDLE · v0.6.2</span>
+                <span id="introVersionLabel">HUNTER STORY IDLE · v0.6.5</span>
                 <button onclick="openChangelogModal()" class="ml-0.5 px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">
                     📢 更新公告
                 </button>
@@ -229,7 +229,7 @@
             <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between border-b-2 border-amber-500/80">
                 <div class="flex items-center gap-2">
                     <span class="text-lg">📢</span>
-                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.6.2</h2>
+                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.6.4</h2>
                 </div>
                 <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950">✕</button>
             </div>
@@ -407,7 +407,8 @@
         <!-- 怪物、掉落物與原版技能精靈圖容器層 -->
         <div id="monstersLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
         <div id="dropsLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
-        <div id="skillSpritesLayer" class="absolute inset-0 z-15 pointer-events-none overflow-hidden"></div>
+        <div id="summonsLayer" class="absolute inset-0 z-15 pointer-events-none overflow-hidden"></div>
+        <div id="skillSpritesLayer" class="absolute inset-0 z-20 pointer-events-none overflow-hidden"></div>
 
         <!-- 箭矢、技能特效、傷害跳字 Canvas -->
         <canvas id="fxCanvas" class="absolute inset-0 z-20 w-full h-full pointer-events-none"></canvas>
@@ -508,9 +509,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（精簡技能書快捷鍵下拉區塊 => v0.6.2）
+        // 0. 版本號進位計算（完整多幀原版技能動畫序列播放 => v0.6.5）
         // ============================================================================
-        const REVISION_COUNT = 62;
+        const REVISION_COUNT = 65;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -522,9 +523,30 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.6.2',
+                ver: 'v0.6.5',
                 date: '當前最新版本',
                 highlight: true,
+                items: [
+                    '🎬 升級為「完整多幀原版技能動畫播放引擎」：自動解析 MapleStory.io 原版技能完整連續影格序列（effect/0 → 1 → 2... 與 hit/0 → 1 → 2...）與原版影格延遲 (delay) 及錨點偏移 (origin)，完整呈現箭雨落下、鳳凰／銀鷹展翅召喚、龍魂咆哮、必殺狙擊與集中術魔法陣等整套連續動態！'
+                ]
+            },
+            {
+                ver: 'v0.6.4',
+                date: '純正原版技能素材',
+                items: [
+                    '✨ 移除技能施放時的文字名稱徽章與手繪幾何光環，全面改用純正 MapleStory.io 原版技能精靈圖。'
+                ]
+            },
+            {
+                ver: 'v0.6.3',
+                date: '技能特效圖層與可見性優化',
+                items: [
+                    '✨ 提升技能特效圖層優先級並補全全職業主動技與輔助 BUFF 特效觸發。'
+                ]
+            },
+            {
+                ver: 'v0.6.2',
+                date: '精簡技能書快捷鍵配置',
                 items: [
                     '📖 精簡「弓箭手職業技能書」介面：移除上方多餘的下拉選單式快捷鍵配置區塊，直接透過各技能卡片下方的「Q / W / E / A / S / D / Z」方塊按鈕快速配置，版面更清爽！'
                 ]
@@ -533,7 +555,7 @@
                 ver: 'v0.6.1',
                 date: '原版技能特效、寵物排序與金額反灰',
                 items: [
-                    '✨ 主動與輔助技能特效全面升級為「MapleStory 原版技能動畫精靈素材」（包含集中術、無形箭、斷魂箭、二連箭、炸裂箭、四連箭、箭雨、烈火箭、寒冰箭、銀鷹召喚、暴風神射、龍魂之箭、必殺狙擊與召喚鳳凰等原版光效）！',
+                    '✨ 主動與輔助技能特效升級為「MapleStory 原版技能動畫精靈素材」（包含集中術、無形箭、斷魂箭、二連箭、炸裂箭、四連箭、箭雨、烈火箭、寒冰箭、銀鷹召喚、暴風神射、龍魂之箭、必殺狙擊與召喚鳳凰等原版光效）！',
                     '🐾 商店寵物系統同步套用智慧排序：優先顯示「可購買新寵物 → 當前跟隨出戰中 → 剩餘寵物（依等級排序）」，與武器防具一致！',
                     '💰 商店金額防呆優化：當持有楓幣不足以購買武器、防具、寵物、藥水、商城道具或執行強化時，對應的購買與強化按鈕皆會自動反灰顯示！'
                 ]
@@ -2459,6 +2481,7 @@
                     gameState.buffs[k].rem = Math.max(0, gameState.buffs[k].rem - tick);
                 }
             });
+            updateActiveSummonSprites();
 
             if (gameState.bossSpawned) {
                 gameState.bossTimer -= scaledDt;
@@ -2618,92 +2641,202 @@
             }
         }
 
-        function getMapleSkillSpriteUrls(msSkillId, isHit = false) {
-            if (isHit) {
-                return [
-                    `https://maplestory.io/api/GMS/255/skill/${msSkillId}/hit/0`,
-                    `https://maplestory.io/api/GMS/255/skill/${msSkillId}/hit`,
-                    `https://maplestory.io/api/GMS/210/skill/${msSkillId}/hit/0`,
-                    `https://maplestory.io/api/GMS/255/skill/${msSkillId}/effect/0`
-                ];
+        const resolvedSkillAnimCache = {};
+
+        async function resolveSkillAnimationFrames(msSkillId, isHit) {
+            const cacheKey = `${msSkillId}_${isHit ? 'hit' : 'eff'}`;
+            if (resolvedSkillAnimCache[cacheKey] !== undefined) {
+                return resolvedSkillAnimCache[cacheKey];
             }
-            return [
-                `https://maplestory.io/api/GMS/255/skill/${msSkillId}/effect/0`,
-                `https://maplestory.io/api/GMS/255/skill/${msSkillId}/effect`,
-                `https://maplestory.io/api/GMS/210/skill/${msSkillId}/effect/0`,
-                `https://maplestory.io/api/GMS/255/skill/${msSkillId}/special/0`,
-                `https://maplestory.io/api/GMS/255/skill/${msSkillId}/ball/0`,
-                `https://maplestory.io/api/GMS/255/skill/${msSkillId}/icon`
+            const padId = String(msSkillId).padStart(7, '0');
+            const candidates = msSkillId < 10000 ? [String(msSkillId), padId] : [String(msSkillId)];
+            const versions = [
+                { reg: 'GMS', ver: '255' },
+                { reg: 'GMS', ver: '210' },
+                { reg: 'GMS', ver: '83' },
+                { reg: 'KMS', ver: '389' }
             ];
+
+            const extractFramesFromNode = (baseUrl, node) => {
+                if (!node || typeof node !== 'object') return [];
+                const keys = Array.isArray(node)
+                    ? node.map((_, i) => String(i))
+                    : Object.keys(node)
+                        .filter(k => /^\d+$/.test(k))
+                        .sort((a, b) => Number(a) - Number(b));
+                if (keys.length === 0) return [];
+                return keys.map(k => {
+                    const frameObj = node[k] || {};
+                    const delay = Math.max(55, Math.min(220, Number(frameObj.delay) || 85));
+                    const ox = frameObj.origin && typeof frameObj.origin.x === 'number' ? frameObj.origin.x : null;
+                    const oy = frameObj.origin && typeof frameObj.origin.y === 'number' ? frameObj.origin.y : null;
+                    return {
+                        url: `${baseUrl}/${k}`,
+                        delay,
+                        ox,
+                        oy
+                    };
+                });
+            };
+
+            for (const v of versions) {
+                for (const id of candidates) {
+                    try {
+                        const res = await fetch(`https://maplestory.io/api/${v.reg}/${v.ver}/skill/${id}`);
+                        if (!res.ok) continue;
+                        const data = await res.json();
+                        const preferKeys = isHit
+                            ? ['hit', 'effect', 'special', 'ball', 'tile']
+                            : ['effect', 'effect0', 'special', 'ball', 'tile', 'hit'];
+                        for (const k of preferKeys) {
+                            const node = data && data[k];
+                            if (node) {
+                                const frames = extractFramesFromNode(`https://maplestory.io/api/${v.reg}/${v.ver}/skill/${id}/${k}`, node);
+                                if (frames.length > 0) {
+                                    resolvedSkillAnimCache[cacheKey] = frames;
+                                    return frames;
+                                }
+                            }
+                        }
+                    } catch (e) {}
+                }
+            }
+
+            // 備援連續影格推測（0 ~ 7 幀）
+            const fallbackBase = isHit
+                ? `https://maplestory.io/api/GMS/255/skill/${candidates[0]}/hit`
+                : `https://maplestory.io/api/GMS/255/skill/${candidates[0]}/effect`;
+            const fallbackFrames = [];
+            for (let i = 0; i < 8; i++) {
+                fallbackFrames.push({ url: `${fallbackBase}/${i}`, delay: 85, ox: null, oy: null });
+            }
+            resolvedSkillAnimCache[cacheKey] = fallbackFrames;
+            return fallbackFrames;
         }
 
-        function spawnOriginalMapleSkillSprite(msSkillId, x, bottomPx, isHit = false, flipToRight = true, durationMs = 750) {
+        function preloadSkillFrameImages(frames) {
+            return Promise.all(frames.map(f => new Promise(resolve => {
+                const im = new Image();
+                im.onload = () => resolve({ ...f, ok: true, w: im.naturalWidth, h: im.naturalHeight });
+                im.onerror = () => resolve({ ...f, ok: false, w: 0, h: 0 });
+                im.src = f.url;
+            })));
+        }
+
+        async function spawnOriginalMapleSkillSprite(msSkillId, x, bottomPx, isHit = false, flipToRight = true) {
             const layer = document.getElementById('skillSpritesLayer');
             if (!layer || !msSkillId) return;
 
-            while (layer.children.length >= 16) {
+            while (layer.children.length >= 22) {
                 layer.firstElementChild.remove();
             }
 
-            const urls = getMapleSkillSpriteUrls(msSkillId, isHit);
-            let urlIdx = 0;
+            const rawFrames = await resolveSkillAnimationFrames(msSkillId, isHit);
+            if (!rawFrames || rawFrames.length === 0) return;
+            const loaded = await preloadSkillFrameImages(rawFrames);
+            const validFrames = loaded.filter(f => f.ok);
+            if (validFrames.length === 0) return;
 
             const holder = document.createElement('div');
-            holder.className = 'absolute pointer-events-none flex items-end justify-center transition-opacity duration-200';
+            holder.className = 'absolute pointer-events-none flex items-end justify-center';
             holder.style.left = `${Math.round(x)}px`;
             holder.style.bottom = `${Math.round(bottomPx)}px`;
             holder.style.transform = `translateX(-50%)${flipToRight ? ' scaleX(-1)' : ''}`;
-            holder.style.opacity = '1';
 
             const img = document.createElement('img');
             img.alt = '';
-            img.className = 'w-auto h-auto max-w-[240px] sm:max-w-[320px] max-h-[210px] sm:max-h-[260px] object-contain pixel-art drop-shadow-md';
-            img.onerror = () => {
-                urlIdx++;
-                if (urlIdx < urls.length) {
-                    img.src = urls[urlIdx];
-                } else {
-                    holder.remove();
-                }
-            };
-            img.src = urls[0];
-
+            img.className = 'w-auto h-auto max-w-none shrink-0 pixel-art';
             holder.appendChild(img);
             layer.appendChild(holder);
 
-            setTimeout(() => {
-                holder.style.opacity = '0';
-                setTimeout(() => holder.remove(), 220);
-            }, Math.max(280, durationMs - 200));
+            let frameIdx = 0;
+            const stepFrame = () => {
+                if (!holder.isConnected) return;
+                if (frameIdx >= validFrames.length) {
+                    holder.remove();
+                    return;
+                }
+                const f = validFrames[frameIdx];
+                img.src = f.url;
+                if (f.w > 0) {
+                    img.style.width = `${Math.round(f.w * 1.2)}px`;
+                    img.style.height = 'auto';
+                }
+                frameIdx++;
+                setTimeout(stepFrame, f.delay);
+            };
+            stepFrame();
+        }
+
+        let activeSummonKey = '';
+        function updateActiveSummonSprites() {
+            const layer = document.getElementById('summonsLayer');
+            if (!layer) return;
+            const hasPhoenix = gameState.buffs.phoenix && gameState.buffs.phoenix.rem > 0;
+            const hasHawk = gameState.buffs.silver_hawk && gameState.buffs.silver_hawk.rem > 0;
+            const desiredKey = hasPhoenix ? 'phoenix_3121006' : (hasHawk ? 'hawk_3111005' : '');
+
+            if (desiredKey === activeSummonKey) return;
+            activeSummonKey = desiredKey;
+            layer.innerHTML = '';
+            if (!desiredKey) return;
+
+            const msSkillId = hasPhoenix ? 3121006 : 3111005;
+            const anchor = getHeroAnchorCoords();
+            const isMobile = window.innerWidth < 640;
+
+            const holder = document.createElement('div');
+            holder.className = 'absolute pointer-events-none flex items-center justify-center';
+            holder.style.left = `${Math.round(anchor.x - (isMobile ? 22 : 34))}px`;
+            holder.style.bottom = `${(isMobile ? 96 : 124)}px`;
+            holder.style.transform = 'translateX(-50%) scaleX(-1)';
+
+            const img = document.createElement('img');
+            img.alt = '';
+            img.className = 'w-auto h-auto max-w-none shrink-0 pixel-art';
+            holder.appendChild(img);
+            layer.appendChild(holder);
+
+            const urls = [
+                `https://maplestory.io/api/GMS/255/skill/${msSkillId}/summon/stand/0`,
+                `https://maplestory.io/api/GMS/255/skill/${msSkillId}/summon/fly/0`,
+                `https://maplestory.io/api/GMS/210/skill/${msSkillId}/summon/stand/0`,
+                `https://maplestory.io/api/GMS/255/skill/${msSkillId}/effect/0`
+            ];
+            let idx = 0;
+            img.onerror = () => {
+                idx++;
+                if (idx < urls.length) img.src = urls[idx];
+                else holder.remove();
+            };
+            img.src = urls[0];
         }
 
         function spawnSkillVisualEffect(skillId, targets = []) {
             if (document.hidden) return;
             const def = SKILL_DEFS.find(s => s.id === skillId);
             const msSkillId = def ? def.msSkillId : null;
+            if (!msSkillId) return;
+
             const anchor = getHeroAnchorCoords();
             const isMobile = window.innerWidth < 640;
             const groundBottomPx = isMobile ? 32 : 44;
+            const isBuff = def.type === 'buff';
+            const isAoe = skillId === 'arrow_rain' || skillId === 'inferno' || skillId === 'ice_shot';
 
-            if (msSkillId) {
-                const isBuff = def.type === 'buff';
-                const isAoe = skillId === 'arrow_rain' || skillId === 'inferno' || skillId === 'ice_shot';
+            spawnOriginalMapleSkillSprite(
+                msSkillId,
+                isBuff ? anchor.x : anchor.x + (isMobile ? 18 : 28),
+                groundBottomPx,
+                false,
+                true
+            );
 
-                spawnOriginalMapleSkillSprite(
-                    msSkillId,
-                    isBuff ? anchor.x : anchor.x + (isMobile ? 16 : 24),
-                    groundBottomPx,
-                    false,
-                    true,
-                    isBuff ? 1150 : 750
-                );
-
-                if (isAoe || skillId === 'snipe') {
-                    const hitTargets = isAoe ? targets.slice(0, 5) : targets.slice(0, 1);
-                    hitTargets.forEach(t => {
-                        spawnOriginalMapleSkillSprite(msSkillId, t.x, groundBottomPx, true, false, 800);
-                    });
-                }
+            if (isAoe || skillId === 'snipe' || skillId === 'arrow_bomb' || skillId === 'dragon_pulse' || skillId === 'strafe') {
+                const hitTargets = isAoe ? targets.slice(0, 5) : targets.slice(0, 1);
+                hitTargets.forEach(t => {
+                    spawnOriginalMapleSkillSprite(msSkillId, t.x, groundBottomPx, true, false);
+                });
             }
         }
 
@@ -2771,8 +2904,6 @@
                 ctx.fillText('LEVEL UP!', cx, bannerY);
                 ctx.restore();
             });
-
-            gameState.skillEffects = [];
 
             gameState.arrows.forEach(a => {
                 ctx.save();
