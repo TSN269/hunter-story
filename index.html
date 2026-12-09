@@ -480,9 +480,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（修復人物攻擊位置偏移與場上寵物精靈圖 => v0.5.9）
+        // 0. 版本號進位計算（修復升級光柱對齊與補齊全技能視覺特效 => v0.6.0）
         // ============================================================================
-        const REVISION_COUNT = 59;
+        const REVISION_COUNT = 60;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -494,9 +494,17 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.5.9',
+                ver: 'v0.6.0',
                 date: '當前最新版本',
                 highlight: true,
+                items: [
+                    '🌟 修復升級動畫（LEVEL UP! 光柱與腳底光環）與人物位置偏移問題：動態綁定主角中心錨點座標，金色聖光精準籠罩角色正中央！',
+                    '✨ 補齊所有主動與輔助技能視覺動畫：包含生命治癒聖光、集中術／無形箭能量氣場、銀鷹／鳳凰展翅光影、箭雨／烈火箭／寒冰箭全場落箭轟炸、必殺狙擊準星鎖定雷射與暴風神射旋風特效！'
+                ]
+            },
+            {
+                ver: 'v0.5.9',
+                date: '修復人物攻擊位移與寵物精靈圖',
                 items: [
                     '🏹 修復人物攻擊動畫與站位偏移問題：鎖定角色腳底錨點與名牌對齊基準，拉弓攻擊時高階武器特效不再造成人物左右位移或與寵物重疊！',
                     '🐾 修復場上跟隨寵物精靈圖：改用楓之谷寵物活體動態渲染素材（stand0 / move），不再顯示商城寵物膠囊圖示，並與主角同向並肩跟隨！'
@@ -1198,6 +1206,7 @@
             particles: [],
             damagePopups: [],
             levelUpEffects: [],
+            skillEffects: [],
             damageLog: [],
             expLog: [],
             stageTimeSpent: {},
@@ -1484,13 +1493,70 @@
             });
         }
 
-        function triggerLevelUpEffect(newLv) {
-            if (document.hidden) return;
+        function getHeroAnchorCoords() {
             const stageEl = document.getElementById('battleStage');
+            const heroWrap = document.getElementById('heroSpriteWrap');
             const stageH = stageEl ? stageEl.clientHeight : window.innerHeight;
             const isMobile = window.innerWidth < 640;
-            const heroX = isMobile ? 48 : 96;
-            const groundY = stageH - (isMobile ? 36 : 44);
+            const fallbackX = isMobile ? 82 : 144;
+            const fallbackGroundY = stageH - (isMobile ? 32 : 44);
+
+            if (stageEl && heroWrap) {
+                const sRect = stageEl.getBoundingClientRect();
+                const hRect = heroWrap.getBoundingClientRect();
+                if (hRect.width > 0 && hRect.height > 0) {
+                    return {
+                        x: (hRect.left - sRect.left) + hRect.width / 2,
+                        groundY: (hRect.bottom - sRect.top)
+                    };
+                }
+            }
+            return { x: fallbackX, groundY: fallbackGroundY };
+        }
+
+        function spawnSkillVisualEffect(skillId, targets = []) {
+            if (document.hidden) return;
+            if (gameState.skillEffects.length >= 24) {
+                gameState.skillEffects.shift();
+            }
+            const stageEl = document.getElementById('battleStage');
+            const stageW = stageEl ? stageEl.clientWidth : window.innerWidth;
+            const anchor = getHeroAnchorCoords();
+            const targetXs = targets.map(t => t.x);
+
+            const durMap = {
+                recovery: 0.85,
+                focus: 0.9,
+                soul_arrow: 0.9,
+                silver_hawk: 1.15,
+                phoenix: 1.25,
+                hurricane: 1.35,
+                arrow_rain: 0.85,
+                inferno: 0.85,
+                ice_shot: 0.9,
+                snipe: 0.7,
+                arrow_blow: 0.55,
+                double_shot: 0.55,
+                arrow_bomb: 0.65,
+                strafe: 0.6,
+                dragon_pulse: 0.75,
+                snail_throw: 0.5
+            };
+
+            gameState.skillEffects.push({
+                skillId,
+                heroX: anchor.x,
+                groundY: anchor.groundY,
+                stageW,
+                targetXs,
+                age: 0,
+                maxAge: durMap[skillId] || 0.75
+            });
+        }
+
+        function triggerLevelUpEffect(newLv) {
+            if (document.hidden) return;
+            const anchor = getHeroAnchorCoords();
 
             const sparks = [];
             for (let i = 0; i < 32; i++) {
@@ -1504,8 +1570,8 @@
             }
 
             gameState.levelUpEffects.push({
-                x: heroX,
-                groundY,
+                x: anchor.x,
+                groundY: anchor.groundY,
                 newLv,
                 age: 0,
                 maxAge: 1.75,
@@ -2115,7 +2181,8 @@
             const stageEl = document.getElementById('battleStage');
             const stageH = stageEl ? stageEl.clientHeight : window.innerHeight;
             const isMobile = window.innerWidth < 640;
-            const startX = isMobile ? 62 : 112;
+            const anchor = getHeroAnchorCoords();
+            const startX = anchor.x + (isMobile ? 12 : 18);
             const startY = stageH - (isMobile ? 64 : 82) + (opts.offsetY || 0);
             gameState.arrows.push({
                 x: startX,
@@ -2150,25 +2217,34 @@
             gameState.stats.skillsCast += 1;
             triggerHeroShootAnim();
 
+            const anchor = getHeroAnchorCoords();
+
             if (skillId === 'recovery') {
                 const heal = Math.round(gameState.maxHp * (0.18 + lv * 0.09));
                 gameState.hp = Math.min(gameState.maxHp, gameState.hp + heal);
-                spawnDamagePopup(95, (document.getElementById('battleStage')?.clientHeight || 400) - 135, heal, false);
+                spawnSkillVisualEffect('recovery');
+                spawnDamagePopup(anchor.x, anchor.groundY - 96, heal, false);
             } else if (skillId === 'focus' || skillId === 'soul_arrow' || skillId === 'silver_hawk' || skillId === 'phoenix') {
                 const dur = skillId === 'focus' ? 12 : (skillId === 'soul_arrow' ? 15 : (skillId === 'silver_hawk' ? 18 : 20));
                 gameState.buffs[skillId] = { rem: dur, max: dur };
+                spawnSkillVisualEffect(skillId);
                 if (!isAuto) showToast(`✨ 發動【${def.name}】！`);
             } else if (skillId === 'snail_throw') {
+                spawnSkillVisualEffect('snail_throw');
                 fireProjectile({ kind: 'snail', flatDmg: 25 + lv * 35, dmgMult: 0.4, vx: 680 });
             } else if (skillId === 'arrow_blow') {
+                spawnSkillVisualEffect('arrow_blow');
                 fireProjectile({ kind: 'power_arrow', dmgMult: 1.5 + lv * 0.06, vx: 820 });
             } else if (skillId === 'double_shot') {
+                spawnSkillVisualEffect('double_shot');
                 const mult = 1.05 + lv * 0.035;
                 fireProjectile({ kind: 'arrow', dmgMult: mult, offsetY: -6, vx: 820 });
                 fireProjectile({ kind: 'arrow', dmgMult: mult, offsetY: 6, vx: 820 });
             } else if (skillId === 'arrow_bomb') {
+                spawnSkillVisualEffect('arrow_bomb');
                 fireProjectile({ kind: 'bomb_arrow', dmgMult: 1.4 + lv * 0.05, aoeRadius: 140, stunSec: 1.5, vx: 760 });
             } else if (skillId === 'strafe') {
+                spawnSkillVisualEffect('strafe');
                 const mult = 0.95 + lv * 0.035;
                 for (let i = 0; i < 4; i++) {
                     fireProjectile({ kind: 'strafe_arrow', dmgMult: mult, offsetY: (i - 1.5) * 6, vx: 880 });
@@ -2176,6 +2252,7 @@
             } else if (skillId === 'arrow_rain' || skillId === 'inferno' || skillId === 'ice_shot') {
                 const mult = 1.65 + lv * 0.055;
                 const targets = [...gameState.monsters];
+                spawnSkillVisualEffect(skillId, targets);
                 targets.forEach(m => {
                     const st = getHeroStats();
                     const isCrit = Math.random() * 100 < st.critRate;
@@ -2184,9 +2261,11 @@
                     if (skillId === 'ice_shot') m.stunTimer = Math.max(m.stunTimer, 1.2);
                 });
             } else if (skillId === 'dragon_pulse') {
+                spawnSkillVisualEffect('dragon_pulse');
                 fireProjectile({ kind: 'dragon_arrow', dmgMult: 2.2 + lv * 0.07, pierce: 99, vx: 920 });
             } else if (skillId === 'snipe') {
                 const target = gameState.monsters[0];
+                spawnSkillVisualEffect('snipe', target ? [target] : []);
                 if (target) {
                     const st = getHeroStats();
                     const dmg = Math.round(st.atk * (4.5 + lv * 0.16) * st.critMult);
@@ -2194,6 +2273,7 @@
                 }
             } else if (skillId === 'hurricane') {
                 gameState.buffs.hurricane = { rem: 2.6, max: 2.6 };
+                spawnSkillVisualEffect('hurricane');
                 if (!isAuto) showToast('🌀 暴風神射啟動！狂風箭雨連發！');
             }
 
@@ -2562,6 +2642,12 @@
                 if (fx.age >= fx.maxAge) gameState.levelUpEffects.splice(i, 1);
             }
 
+            for (let i = gameState.skillEffects.length - 1; i >= 0; i--) {
+                const sfx = gameState.skillEffects[i];
+                sfx.age += rawDt;
+                if (sfx.age >= sfx.maxAge) gameState.skillEffects.splice(i, 1);
+            }
+
             if (!deferHud) {
                 updateHud();
             }
@@ -2578,29 +2664,33 @@
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+            const liveAnchor = getHeroAnchorCoords();
+
             gameState.levelUpEffects.forEach(fx => {
                 const t = fx.age / fx.maxAge;
                 const alpha = t < 0.15 ? t / 0.15 : (t > 0.72 ? Math.max(0, (1 - t) / 0.28) : 1);
+                const cx = liveAnchor.x;
+                const gy = liveAnchor.groundY;
 
                 ctx.save();
                 ctx.globalAlpha = alpha * 0.78;
                 const beamW = 74 * (1 - t * 0.28);
-                const beamGrad = ctx.createLinearGradient(fx.x, fx.groundY, fx.x, Math.max(0, fx.groundY - 260));
+                const beamGrad = ctx.createLinearGradient(cx, gy, cx, Math.max(0, gy - 260));
                 beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
                 beamGrad.addColorStop(0.45, 'rgba(251, 191, 36, 0.52)');
                 beamGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
                 ctx.fillStyle = beamGrad;
-                ctx.fillRect(fx.x - beamW / 2, Math.max(0, fx.groundY - 260), beamW, 260);
+                ctx.fillRect(cx - beamW / 2, Math.max(0, gy - 260), beamW, 260);
 
                 ctx.strokeStyle = '#fef08a';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
-                ctx.ellipse(fx.x, fx.groundY - 2, 26 + t * 34, 8 + t * 6, 0, 0, Math.PI * 2);
+                ctx.ellipse(cx, gy - 2, 26 + t * 34, 8 + t * 6, 0, 0, Math.PI * 2);
                 ctx.stroke();
 
                 fx.sparks.forEach(sp => {
-                    const sx = fx.x + sp.ox + Math.sin(fx.age * 7 + sp.phase) * 6;
-                    const sy = fx.groundY + sp.oy;
+                    const sx = cx + sp.ox + Math.sin(fx.age * 7 + sp.phase) * 6;
+                    const sy = gy + sp.oy;
                     ctx.fillStyle = '#fef9c3';
                     ctx.beginPath();
                     ctx.arc(sx, sy, sp.size, 0, Math.PI * 2);
@@ -2608,24 +2698,174 @@
                 });
 
                 ctx.globalAlpha = alpha;
-                const bannerY = fx.groundY - 126 - Math.min(28, fx.age * 36);
+                const bannerY = gy - 126 - Math.min(28, fx.age * 36);
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.font = '900 22px "Arial Black", "Noto Sans TC", sans-serif';
                 ctx.lineJoin = 'round';
                 ctx.lineWidth = 6;
                 ctx.strokeStyle = '#451a03';
-                ctx.strokeText('LEVEL UP!', fx.x + 12, bannerY);
+                ctx.strokeText('LEVEL UP!', cx, bannerY);
                 ctx.lineWidth = 2.5;
                 ctx.strokeStyle = '#ffffff';
-                ctx.strokeText('LEVEL UP!', fx.x + 12, bannerY);
+                ctx.strokeText('LEVEL UP!', cx, bannerY);
 
                 const txtGrad = ctx.createLinearGradient(0, bannerY - 12, 0, bannerY + 12);
                 txtGrad.addColorStop(0, '#fef08a');
                 txtGrad.addColorStop(0.5, '#f59e0b');
                 txtGrad.addColorStop(1, '#ea580c');
                 ctx.fillStyle = txtGrad;
-                ctx.fillText('LEVEL UP!', fx.x + 12, bannerY);
+                ctx.fillText('LEVEL UP!', cx, bannerY);
+                ctx.restore();
+            });
+
+            // 主動與輔助技能特效渲染
+            gameState.skillEffects.forEach(sfx => {
+                const t = Math.min(1, sfx.age / sfx.maxAge);
+                const alpha = t < 0.15 ? t / 0.15 : (t > 0.7 ? Math.max(0, (1 - t) / 0.3) : 1);
+                const cx = liveAnchor.x;
+                const gy = liveAnchor.groundY;
+                const midY = gy - 44;
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+
+                if (sfx.skillId === 'recovery') {
+                    // 生命治癒：翠綠聖光圓環 + 上升十字光芒
+                    const g = ctx.createLinearGradient(cx, gy, cx, gy - 140);
+                    g.addColorStop(0, 'rgba(74, 222, 128, 0.75)');
+                    g.addColorStop(1, 'rgba(187, 247, 208, 0)');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(cx - 32, gy - 140, 64, 140);
+
+                    ctx.strokeStyle = '#4ade80';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, gy - 4 - t * 65, 28 * (1 - t * 0.25), 8, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    for (let i = 0; i < 5; i++) {
+                        const px = cx - 22 + i * 11;
+                        const py = gy - 20 - ((t * 95 + i * 18) % 95);
+                        ctx.fillStyle = '#bbf7d0';
+                        ctx.fillRect(px - 1.5, py - 5, 3, 10);
+                        ctx.fillRect(px - 5, py - 1.5, 10, 3);
+                    }
+                } else if (sfx.skillId === 'focus' || sfx.skillId === 'soul_arrow') {
+                    // 集中術 / 無形箭：集中能量光環與上升氣流線
+                    const isSoul = sfx.skillId === 'soul_arrow';
+                    const mainCol = isSoul ? '#38bdf8' : '#fbbf24';
+                    const subCol = isSoul ? '#bae6fd' : '#fef08a';
+                    ctx.strokeStyle = mainCol;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(cx, midY, 18 + t * 38, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = subCol;
+                    ctx.lineWidth = 2;
+                    for (let i = 0; i < 6; i++) {
+                        const ang = (i / 6) * Math.PI * 2 + t * 4;
+                        const r1 = 14 + t * 18;
+                        const r2 = 34 + t * 32;
+                        ctx.beginPath();
+                        ctx.moveTo(cx + Math.cos(ang) * r1, midY + Math.sin(ang) * r1);
+                        ctx.lineTo(cx + Math.cos(ang) * r2, midY + Math.sin(ang) * r2);
+                        ctx.stroke();
+                    }
+                } else if (sfx.skillId === 'silver_hawk' || sfx.skillId === 'phoenix') {
+                    // 銀鷹召喚 / 召喚鳳凰：頭頂神鳥展翅俯衝光影
+                    const isPhoenix = sfx.skillId === 'phoenix';
+                    const bx = cx + 8 + Math.sin(t * Math.PI) * 32;
+                    const by = gy - 96 - Math.sin(t * Math.PI) * 24;
+                    const flap = Math.sin(sfx.age * 22) * 14;
+
+                    ctx.fillStyle = isPhoenix ? 'rgba(249, 115, 22, 0.35)' : 'rgba(226, 232, 240, 0.35)';
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 30, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = isPhoenix ? '#fb923c' : '#f8fafc';
+                    ctx.fillStyle = isPhoenix ? '#ef4444' : '#cbd5e1';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(bx, by);
+                    ctx.quadraticCurveTo(bx - 24, by - 22 - flap, bx - 44, by - 4 + flap * 0.5);
+                    ctx.quadraticCurveTo(bx - 20, by + 6, bx, by);
+                    ctx.quadraticCurveTo(bx + 24, by - 22 - flap, bx + 44, by - 4 + flap * 0.5);
+                    ctx.quadraticCurveTo(bx + 20, by + 6, bx, by);
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (sfx.skillId === 'hurricane') {
+                    // 暴風神射：角色前方青金色高速旋轉風暴氣流
+                    for (let r = 0; r < 3; r++) {
+                        ctx.strokeStyle = r % 2 === 0 ? '#38bdf8' : '#fef08a';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.ellipse(cx + 28 + r * 14, midY, 10 + r * 4, 28 - r * 4, 0, t * 8 + r, t * 8 + r + Math.PI * 1.4);
+                        ctx.stroke();
+                    }
+                } else if (sfx.skillId === 'arrow_rain' || sfx.skillId === 'inferno' || sfx.skillId === 'ice_shot') {
+                    // 箭雨 / 烈火箭 / 寒冰箭：全場從天而降的密集箭矢雨與地面衝擊波
+                    const isFire = sfx.skillId === 'inferno';
+                    const isIce = sfx.skillId === 'ice_shot';
+                    const shaftCol = isFire ? '#f97316' : (isIce ? '#38bdf8' : '#fef08a');
+                    const glowCol = isFire ? 'rgba(239, 68, 68, 0.45)' : (isIce ? 'rgba(56, 189, 248, 0.45)' : 'rgba(250, 204, 21, 0.35)');
+                    const xs = sfx.targetXs.length > 0
+                        ? sfx.targetXs
+                        : [cx + 120, cx + 210, cx + 300, cx + 390];
+
+                    xs.forEach((tx, idx) => {
+                        for (let k = -1; k <= 1; k++) {
+                            const dropX = tx + k * 18;
+                            const startDropY = gy - 220 + ((idx + k) * 14);
+                            const curY = startDropY + Math.min(1, t * 1.35) * 215;
+                            ctx.strokeStyle = shaftCol;
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.moveTo(dropX - 10, curY - 26);
+                            ctx.lineTo(dropX, curY);
+                            ctx.stroke();
+                        }
+                        if (t > 0.45) {
+                            const blastT = (t - 0.45) / 0.55;
+                            ctx.fillStyle = glowCol;
+                            ctx.beginPath();
+                            ctx.ellipse(tx, gy - 4, 22 + blastT * 26, 8 + blastT * 6, 0, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    });
+                } else if (sfx.skillId === 'snipe') {
+                    // 必殺狙擊：目標身上的紅色精密狙擊準星 + 貫穿光束
+                    const tx = sfx.targetXs[0] || (cx + 220);
+                    const ty = gy - 36;
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + 18, midY);
+                    ctx.lineTo(tx, ty);
+                    ctx.stroke();
+
+                    const rad = 26 * (1.25 - t * 0.45);
+                    ctx.beginPath();
+                    ctx.arc(tx, ty, rad, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(tx - rad - 8, ty);
+                    ctx.lineTo(tx + rad + 8, ty);
+                    ctx.moveTo(tx, ty - rad - 8);
+                    ctx.lineTo(tx, ty + rad + 8);
+                    ctx.stroke();
+                } else {
+                    // 斷魂箭 / 二連箭 / 炸裂箭 / 四連箭 / 龍魂之箭：弓口集氣閃光波
+                    const burstCol = sfx.skillId === 'dragon_pulse' ? '#38bdf8' : (sfx.skillId === 'arrow_bomb' ? '#ef4444' : '#fde047');
+                    ctx.strokeStyle = burstCol;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.ellipse(cx + 22, midY, 8 + t * 16, 18 + t * 22, 0, -Math.PI * 0.5, Math.PI * 0.5);
+                    ctx.stroke();
+                }
+
                 ctx.restore();
             });
 
@@ -2645,9 +2885,12 @@
                     ctx.arc(0, 0, 4, 0, Math.PI * 1.4);
                     ctx.stroke();
                 } else {
-                    const color = a.kind === 'bomb_arrow' ? '#ef4444' : (a.kind === 'dragon_arrow' ? '#38bdf8' : (a.kind === 'power_arrow' ? '#f59e0b' : '#fef08a'));
-                    ctx.strokeStyle = '#78350f';
-                    ctx.lineWidth = 3;
+                    const color = a.kind === 'bomb_arrow' ? '#ef4444'
+                        : (a.kind === 'dragon_arrow' ? '#38bdf8'
+                        : (a.kind === 'strafe_arrow' ? '#34d399'
+                        : (a.kind === 'power_arrow' ? '#f59e0b' : '#fef08a')));
+                    ctx.strokeStyle = a.kind === 'dragon_arrow' ? '#0284c7' : '#78350f';
+                    ctx.lineWidth = a.kind === 'dragon_arrow' ? 4 : 3;
                     ctx.beginPath();
                     ctx.moveTo(-16, 0);
                     ctx.lineTo(12, 0);
