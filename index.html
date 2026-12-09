@@ -368,17 +368,17 @@
 
         <!-- 擊殺進度條與 BOSS 60秒限時倒數列 -->
         <div class="relative z-20 mt-1 sm:mt-2 px-2.5 sm:px-3 flex flex-col items-center pointer-events-none">
-            <div class="w-full max-w-md bg-slate-950/85 border border-slate-500 rounded-full p-0.5 sm:p-1 shadow-lg flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
-                <div class="flex-1 h-3.5 sm:h-4 bg-slate-800 rounded-full overflow-hidden relative">
-                    <div id="stageProgressFill" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-150" style="width:0%"></div>
-                    <span id="stageProgressText" class="absolute inset-0 flex items-center justify-center text-[10px] sm:text-[11px] font-black text-white ms-text-outline">
+            <div class="w-full max-w-lg bg-slate-950/85 border border-slate-500 rounded-full p-0.5 sm:p-1 shadow-lg flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                <div class="flex-1 h-4 sm:h-5 bg-slate-800 rounded-full overflow-hidden relative min-w-0">
+                    <div id="stageProgressFill" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300" style="width:0%"></div>
+                    <span id="stageProgressText" class="absolute inset-0 px-2 flex items-center justify-center text-[9px] sm:text-[11px] font-black text-white ms-text-outline truncate">
                         擊殺進度: 0 / 10
                     </span>
                 </div>
-                <span id="bossTimerBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] sm:text-[11px] font-black border border-white whitespace-nowrap">
+                <span id="bossTimerBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] sm:text-[11px] font-black border border-white whitespace-nowrap shrink-0">
                     ⏱️ 60.0s
                 </span>
-                <button id="btnManualBoss" onclick="spawnStageBoss()" class="hidden px-2.5 py-0.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-[10px] sm:text-[11px] font-black border border-rose-200 shadow whitespace-nowrap">
+                <button id="btnManualBoss" onclick="spawnStageBoss()" class="hidden px-2.5 py-0.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-[10px] sm:text-[11px] font-black border border-rose-200 shadow whitespace-nowrap shrink-0">
                     👹 挑戰 BOSS
                 </button>
             </div>
@@ -448,7 +448,7 @@
             <div class="ms-gauge-frame h-5 sm:h-7 rounded-md p-0.5 flex items-center gap-0.5 sm:gap-1 relative overflow-hidden">
                 <span class="px-1 sm:px-1.5 h-full rounded-[3px] bg-gradient-to-b from-rose-500 to-red-700 text-white font-black text-[9px] sm:text-[10px] flex items-center justify-center shrink-0 border border-rose-300/60">HP</span>
                 <div class="flex-1 h-full bg-slate-950 rounded-[3px] relative overflow-hidden">
-                    <div id="barHpFill" class="h-full bg-gradient-to-r from-red-600 via-rose-500 to-red-400 transition-all duration-100" style="width:100%"></div>
+                    <div id="barHpFill" class="h-full bg-gradient-to-r from-red-600 via-rose-500 to-red-400" style="width:100%"></div>
                     <div class="ms-gauge-gloss absolute inset-0 pointer-events-none"></div>
                     <span id="barHpText" class="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">[120/120]</span>
                 </div>
@@ -457,7 +457,7 @@
             <div class="ms-gauge-frame h-5 sm:h-7 rounded-md p-0.5 flex items-center gap-0.5 sm:gap-1 relative overflow-hidden">
                 <span class="px-1 sm:px-1.5 h-full rounded-[3px] bg-gradient-to-b from-sky-400 to-blue-700 text-white font-black text-[9px] sm:text-[10px] flex items-center justify-center shrink-0 border border-sky-200/60">MP</span>
                 <div class="flex-1 h-full bg-slate-950 rounded-[3px] relative overflow-hidden">
-                    <div id="barMpFill" class="h-full bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400 transition-all duration-100" style="width:100%"></div>
+                    <div id="barMpFill" class="h-full bg-gradient-to-r from-blue-600 via-sky-500 to-cyan-400" style="width:100%"></div>
                     <div class="ms-gauge-gloss absolute inset-0 pointer-events-none"></div>
                     <span id="barMpText" class="absolute inset-0 flex items-center justify-center text-[9px] sm:text-[11px] font-black text-white ms-text-outline whitespace-nowrap leading-none">[60/60]</span>
                 </div>
@@ -466,7 +466,7 @@
             <div class="ms-gauge-frame h-5 sm:h-7 rounded-md p-0.5 flex items-center gap-0.5 sm:gap-1 relative overflow-hidden">
                 <span class="px-1 sm:px-1.5 h-full rounded-[3px] bg-gradient-to-b from-amber-400 to-yellow-600 text-slate-950 font-black text-[9px] sm:text-[10px] flex items-center justify-center shrink-0 border border-yellow-200/80">EXP</span>
                 <div class="flex-1 h-full bg-slate-950 rounded-[3px] relative overflow-hidden">
-                    <div id="barExpFill" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-lime-300 transition-all duration-150" style="width:0%"></div>
+                    <div id="barExpFill" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-lime-300" style="width:0%"></div>
                     <div class="absolute inset-0 grid grid-cols-10 pointer-events-none">
                         <div class="border-r border-black/35"></div><div class="border-r border-black/35"></div>
                         <div class="border-r border-black/35"></div><div class="border-r border-black/35"></div>
@@ -509,9 +509,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（完整多幀原版技能動畫序列播放 => v0.6.5）
+        // 0. 版本號進位計算（修復前期小怪誤顯示魔王巴洛古備援圖 => v0.6.7）
         // ============================================================================
-        const REVISION_COUNT = 65;
+        const REVISION_COUNT = 67;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -523,11 +523,27 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.6.5',
+                ver: 'v0.6.7',
                 date: '當前最新版本',
                 highlight: true,
                 items: [
-                    '🎬 升級為「完整多幀原版技能動畫播放引擎」：自動解析 MapleStory.io 原版技能完整連續影格序列（effect/0 → 1 → 2... 與 hit/0 → 1 → 2...）與原版影格延遲 (delay) 及錨點偏移 (origin)，完整呈現箭雨落下、鳳凰／銀鷹展翅召喚、龍魂咆哮、必殺狙擊與集中術魔法陣等整套連續動態！'
+                    '🐌 修復前期一般關卡小怪（如綠蝸牛、藍蝸牛、菇菇寶貝）在精靈圖載入備援時誤顯示巨大「魔王巴洛古」的問題：區分一般小怪與首領 BOSS 的備援精靈序列，前期小怪只會使用對應的可愛小怪備援圖！'
+                ]
+            },
+            {
+                ver: 'v0.6.6',
+                date: '高倍速血條與技能動畫修復',
+                items: [
+                    '⚡ 修復高倍速（8x / 16x）時血條與 BOSS 進度條卡頓或文字被裁切的問題：移除高頻刷新時的 CSS 過渡延遲並採用破億緊湊數值格式（如 7.93億 / 11.21億），任何倍速下血條皆即時流暢更新！',
+                    '🐉 修復闇黑龍王、混沌皮卡啾等高階關卡 BOSS 精靈圖隱形消失的問題：替換為可完整渲染的首領本體精靈 ID 並加入空白圖自動備援切換！',
+                    '🎬 徹底修復主動與輔助技能動畫不可見的問題：結合 MapleStory 原版技能精靈圖與高精細像素風連續幀技能動畫引擎，從 1x 到 16x 倍速下每一招主動技與 BUFF 皆 100% 清晰播放！'
+                ]
+            },
+            {
+                ver: 'v0.6.5',
+                date: '多幀技能動畫序列播放',
+                items: [
+                    '🎬 升級為「完整多幀原版技能動畫播放引擎」：自動解析 MapleStory.io 原版技能完整連續影格序列與召喚獸跟隨飛行動畫。'
                 ]
             },
             {
@@ -835,12 +851,12 @@
             { name: '殘暴炎魔·本體', id: 8800000 },
             { name: '巨型積木泥人王', id: 7130010 },
             { name: '拉圖斯·時間之王', id: 8500001 },
-            { name: '闇黑龍王·覺醒', id: 8810018 },
+            { name: '闇黑龍王·覺醒', id: 8810002 },
             { name: '守護獸·多多', id: 8220004 },
-            { name: '混沌皮卡啾', id: 8820001 },
-            { name: '黑魔法師禁衛軍統帥', id: 8840000 },
-            { name: '混沌遠征隊首領', id: 8850011 },
-            { name: '創世神話·最終試煉', id: 8860000 }
+            { name: '混沌皮卡啾', id: 8820000 },
+            { name: '黑魔法師禁衛軍統帥', id: 8220006 },
+            { name: '混沌遠征隊首領', id: 8850000 },
+            { name: '創世神話·最終試煉', id: 8850011 }
         ];
 
         function getRequiredExpForLevel(lv) {
@@ -849,6 +865,13 @@
             if (lv < 70) return Math.round(28000 + Math.pow(lv - 29, 2.25) * 190);
             if (lv < 120) return Math.round(520000 + Math.pow(lv - 69, 2.35) * 850);
             return Math.round(6800000 + Math.pow(lv - 119, 2.45) * 3200);
+        }
+
+        function formatCompactNum(n) {
+            const val = Math.max(0, Math.round(n));
+            if (val >= 100000000) return `${(val / 100000000).toFixed(2)}億`;
+            if (val >= 1000000) return `${(val / 10000).toFixed(1)}萬`;
+            return val.toLocaleString();
         }
 
         const STAGES = [];
@@ -1375,6 +1398,28 @@
             ];
         }
 
+        function getMobSpriteUrls(mobId, isBoss = false) {
+            const tailFallbacks = isBoss
+                ? [
+                    `https://maplestory.io/api/GMS/255/mob/6130101/render/stand`,
+                    `https://maplestory.io/api/GMS/255/mob/8150000/render/stand`
+                ]
+                : [
+                    `https://maplestory.io/api/GMS/255/mob/100100/render/stand`,
+                    `https://maplestory.io/api/GMS/255/mob/1210102/render/stand`,
+                    `https://maplestory.io/api/GMS/255/mob/210100/render/stand`
+                ];
+            return [
+                `https://maplestory.io/api/GMS/255/mob/${mobId}/render/stand`,
+                `https://maplestory.io/api/GMS/255/mob/${mobId}/render/move`,
+                `https://maplestory.io/api/GMS/255/mob/${mobId}/render/hit1`,
+                `https://maplestory.io/api/GMS/210/mob/${mobId}/render/stand`,
+                `https://maplestory.io/api/GMS/210/mob/${mobId}/render/move`,
+                `https://maplestory.io/api/KMS/389/mob/${mobId}/render/stand`,
+                ...tailFallbacks
+            ];
+        }
+
         function getHeroFallbackSvg() {
             const hasBow = gameState.jobIdx > 0 || !!gameState.equippedWeapon;
             const hasHat = !!gameState.equippedHat;
@@ -1466,18 +1511,6 @@
             const petImgClass = 'w-auto h-auto max-w-none shrink-0 pixel-art';
             mountImgWithFallback(petWrap, urls, pDef.name, '<span class="text-2xl">🐾</span>', petImgClass);
             mountImgWithFallback(introPetWrap, urls, pDef.name, '<span class="text-xl">🐾</span>', petImgClass);
-        }
-
-        function getMobSpriteUrls(mobId) {
-            return [
-                `https://maplestory.io/api/GMS/255/mob/${mobId}/render/stand`,
-                `https://maplestory.io/api/GMS/255/mob/${mobId}/render/move`,
-                `https://maplestory.io/api/GMS/255/mob/${mobId}/render/hit1`,
-                `https://maplestory.io/api/GMS/210/mob/${mobId}/render/stand`,
-                `https://maplestory.io/api/GMS/210/mob/${mobId}/render/move`,
-                `https://maplestory.io/api/KMS/389/mob/${mobId}/render/stand`,
-                `https://maplestory.io/api/GMS/255/mob/100100/render/stand`
-            ];
         }
 
         function getEquipIconUrls(itemId) {
@@ -1928,14 +1961,14 @@
                 const bossMaxHp = activeBoss ? Math.max(1, Math.ceil(activeBoss.maxHp)) : Math.round(stage.mobHp * 6.5);
                 const bossHpPct = Math.max(0, Math.min(100, (bossHp / bossMaxHp) * 100));
                 if (progressFillEl) {
-                    progressFillEl.className = 'h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500 transition-all duration-100';
+                    progressFillEl.className = 'h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500';
                     progressFillEl.style.width = `${bossHpPct}%`;
                 }
-                setText('stageProgressText', `👑 ${stage.boss.name} · ${bossHp.toLocaleString()} / ${bossMaxHp.toLocaleString()} (${bossHpPct.toFixed(1)}%)`);
+                setText('stageProgressText', `👑 ${stage.boss.name} · ${formatCompactNum(bossHp)}/${formatCompactNum(bossMaxHp)} (${bossHpPct.toFixed(1)}%)`);
             } else {
                 const pct = Math.min(100, Math.round((gameState.stageKills / stage.quota) * 100));
                 if (progressFillEl) {
-                    progressFillEl.className = 'h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-150';
+                    progressFillEl.className = 'h-full bg-gradient-to-r from-amber-500 to-yellow-300';
                     progressFillEl.style.width = `${pct}%`;
                 }
                 setText('stageProgressText', `擊殺進度: ${gameState.stageKills} / ${stage.quota}`);
@@ -1977,9 +2010,9 @@
             const mpPct = Math.max(0, Math.min(100, (gameState.mp / gameState.maxMp) * 100));
             const expPct = Math.max(0, Math.min(100, (gameState.exp / gameState.maxExp) * 100));
             setWidth('barHpFill', `${hpPct}%`);
-            setText('barHpText', `[${Math.ceil(gameState.hp)}/${gameState.maxHp}]`);
+            setText('barHpText', `[${formatCompactNum(Math.ceil(gameState.hp))}/${formatCompactNum(gameState.maxHp)}]`);
             setWidth('barMpFill', `${mpPct}%`);
-            setText('barMpText', `[${Math.ceil(gameState.mp)}/${gameState.maxMp}]`);
+            setText('barMpText', `[${formatCompactNum(Math.ceil(gameState.mp))}/${formatCompactNum(gameState.maxMp)}]`);
             setWidth('barExpFill', `${expPct}%`);
             setText('barExpText', `${expPct.toFixed(1)}%`);
 
@@ -2121,18 +2154,33 @@
             const sprWrap = document.getElementById(`mob_spr_${uid}`);
             const mobScale = isBoss ? (isMobile ? 1.0 : 1.2) : (isMobile ? 0.85 : 0.95);
             const backupImg = `<img src="https://maplestory.io/api/GMS/255/mob/${isBoss ? 6130101 : 100100}/render/stand" alt="" class="w-auto h-auto max-w-none shrink-0 pixel-art" />`;
-            mountImgWithFallback(sprWrap, getMobSpriteUrls(mDef.id), '', backupImg, 'w-auto h-auto max-w-none shrink-0 pixel-art');
-
-            const applyScaledSize = (imgEl) => {
-                if (imgEl && imgEl.naturalWidth > 0) {
-                    imgEl.style.width = `${Math.max(20, Math.round(imgEl.naturalWidth * mobScale))}px`;
-                    imgEl.style.height = 'auto';
-                }
-            };
-            const loadedImg = sprWrap ? sprWrap.querySelector('img') : null;
-            if (loadedImg) {
-                loadedImg.onload = () => applyScaledSize(loadedImg);
-                if (loadedImg.complete) applyScaledSize(loadedImg);
+            const candidateUrls = getMobSpriteUrls(mDef.id, isBoss);
+            let urlIdx = 0;
+            if (sprWrap) {
+                const img = document.createElement('img');
+                img.alt = '';
+                img.className = 'w-auto h-auto max-w-none shrink-0 pixel-art';
+                const tryNextUrl = () => {
+                    urlIdx++;
+                    if (urlIdx < candidateUrls.length) {
+                        img.src = candidateUrls[urlIdx];
+                    } else {
+                        sprWrap.innerHTML = backupImg;
+                    }
+                };
+                img.onerror = tryNextUrl;
+                img.onload = () => {
+                    // 若回傳空白 1x1 或過小的佔位像素圖，自動切換下一個可完整顯示的首領/怪物圖
+                    if (img.naturalWidth <= 4 || img.naturalHeight <= 4) {
+                        tryNextUrl();
+                        return;
+                    }
+                    img.style.width = `${Math.max(24, Math.round(img.naturalWidth * mobScale))}px`;
+                    img.style.height = 'auto';
+                };
+                img.src = candidateUrls[0];
+                sprWrap.innerHTML = '';
+                sprWrap.appendChild(img);
             }
 
             gameState.monsters.push({
@@ -2642,12 +2690,138 @@
         }
 
         const resolvedSkillAnimCache = {};
+        const pixelSkillAnimCache = {};
+
+        function buildPixelSkillFrames(skillId, isHit) {
+            const key = `${skillId}_${isHit ? 'hit' : 'eff'}`;
+            if (pixelSkillAnimCache[key]) return pixelSkillAnimCache[key];
+
+            const frames = [];
+            const totalFrames = 6;
+            const W = isHit ? 96 : 128;
+            const H = isHit ? 96 : 128;
+
+            const palettes = {
+                recovery:     { main: '#22c55e', light: '#bbf7d0', dark: '#14532d' },
+                focus:        { main: '#f59e0b', light: '#fef08a', dark: '#78350f' },
+                soul_arrow:   { main: '#38bdf8', light: '#e0f2fe', dark: '#0c4a6e' },
+                silver_hawk:  { main: '#cbd5e1', light: '#f8fafc', dark: '#334155' },
+                phoenix:      { main: '#f97316', light: '#fef08a', dark: '#9a3412' },
+                snail_throw:  { main: '#4ade80', light: '#dcfce7', dark: '#14532d' },
+                arrow_blow:   { main: '#38bdf8', light: '#bae6fd', dark: '#0369a1' },
+                double_shot:  { main: '#facc15', light: '#fef9c3', dark: '#854d0e' },
+                arrow_bomb:   { main: '#ef4444', light: '#fecaca', dark: '#7f1d1d' },
+                strafe:       { main: '#2dd4bf', light: '#ccfbf1', dark: '#115e59' },
+                arrow_rain:   { main: '#fbbf24', light: '#fef3c7', dark: '#92400e' },
+                inferno:      { main: '#f97316', light: '#ffedd5', dark: '#7c2d12' },
+                ice_shot:     { main: '#06b6d4', light: '#cffafe', dark: '#164e63' },
+                hurricane:    { main: '#a855f7', light: '#f3e8ff', dark: '#581c87' },
+                dragon_pulse: { main: '#10b981', light: '#d1fae5', dark: '#064e3b' },
+                snipe:        { main: '#e11d48', light: '#ffe4e6', dark: '#881337' }
+            };
+            const pal = palettes[skillId] || palettes.focus;
+
+            const pxRect = (ctx, x, y, w, h, color) => {
+                ctx.fillStyle = color;
+                ctx.fillRect(Math.round(x), Math.round(y), Math.max(2, Math.round(w)), Math.max(2, Math.round(h)));
+            };
+
+            for (let f = 0; f < totalFrames; f++) {
+                const t = f / (totalFrames - 1);
+                const c = document.createElement('canvas');
+                c.width = W;
+                c.height = H;
+                const ctx = c.getContext('2d');
+                ctx.imageSmoothingEnabled = false;
+                const cx = W / 2;
+                const cy = H - 24;
+
+                if (isHit) {
+                    // 像素風受擊爆裂／箭雨／冰火特效
+                    const r = 10 + t * 28;
+                    for (let k = 0; k < 8; k++) {
+                        const ang = (k / 8) * Math.PI * 2 + t * 0.8;
+                        const bx = cx + Math.cos(ang) * r;
+                        const by = (H / 2) + Math.sin(ang) * r;
+                        pxRect(ctx, bx - 4, by - 4, 8, 8, pal.dark);
+                        pxRect(ctx, bx - 3, by - 3, 6, 6, pal.main);
+                        pxRect(ctx, bx - 1, by - 1, 3, 3, pal.light);
+                    }
+                    if (skillId === 'arrow_rain' || skillId === 'inferno' || skillId === 'ice_shot') {
+                        const dropY = -10 + t * (H - 18);
+                        for (let s = -24; s <= 24; s += 24) {
+                            pxRect(ctx, cx + s - 2, dropY - 14, 4, 22, pal.main);
+                            pxRect(ctx, cx + s - 4, dropY + 4, 8, 6, pal.light);
+                        }
+                    }
+                } else if (skillId === 'recovery' || skillId === 'focus' || skillId === 'soul_arrow') {
+                    // 輔助 BUFF 升騰魔法陣與像素符文光柱
+                    const lift = t * 56;
+                    const ringW = 36 - t * 8;
+                    for (let x = -ringW; x <= ringW; x += 4) {
+                        pxRect(ctx, cx + x - 2, cy - lift, 4, 4, pal.dark);
+                        pxRect(ctx, cx + x - 1, cy - lift - 1, 3, 3, pal.light);
+                    }
+                    for (let p = 0; p < 6; p++) {
+                        const px = cx - 26 + p * 10;
+                        const py = cy - ((t * 72 + p * 14) % 78);
+                        pxRect(ctx, px, py - 8, 4, 12, pal.main);
+                        pxRect(ctx, px + 1, py - 6, 2, 8, pal.light);
+                    }
+                    if (skillId === 'recovery') {
+                        const crossY = cy - 42 - t * 22;
+                        pxRect(ctx, cx - 3, crossY - 10, 6, 20, pal.main);
+                        pxRect(ctx, cx - 10, crossY - 3, 20, 6, pal.main);
+                        pxRect(ctx, cx - 2, crossY - 8, 4, 16, pal.light);
+                        pxRect(ctx, cx - 8, crossY - 2, 16, 4, pal.light);
+                    }
+                } else if (skillId === 'silver_hawk' || skillId === 'phoenix') {
+                    // 銀鷹 / 鳳凰展翅俯衝像素動畫
+                    const wingY = Math.sin(t * Math.PI * 2) * 8;
+                    const birdY = cy - 58 - t * 14;
+                    pxRect(ctx, cx - 8, birdY - 6, 16, 12, pal.dark);
+                    pxRect(ctx, cx - 6, birdY - 4, 12, 8, pal.main);
+                    pxRect(ctx, cx - 2, birdY - 2, 6, 4, pal.light);
+                    // 左翼與右翼
+                    pxRect(ctx, cx - 30, birdY - 10 + wingY, 22, 8, pal.main);
+                    pxRect(ctx, cx - 26, birdY - 8 + wingY, 16, 4, pal.light);
+                    pxRect(ctx, cx + 8, birdY - 10 + wingY, 22, 8, pal.main);
+                    pxRect(ctx, cx + 10, birdY - 8 + wingY, 16, 4, pal.light);
+                } else {
+                    // 主動攻擊技能：拉弓聚氣波紋與高速貫穿光箭
+                    const surgeX = cx - 16 + t * 52;
+                    const midY = H / 2 + 6;
+                    pxRect(ctx, surgeX - 22, midY - 4, 44, 8, pal.dark);
+                    pxRect(ctx, surgeX - 20, midY - 3, 40, 6, pal.main);
+                    pxRect(ctx, surgeX - 12, midY - 1, 28, 2, pal.light);
+                    // 箭頭鋒芒
+                    pxRect(ctx, surgeX + 16, midY - 7, 6, 14, pal.main);
+                    pxRect(ctx, surgeX + 22, midY - 4, 6, 8, pal.light);
+                    // 集氣環
+                    const ringR = 14 + t * 16;
+                    for (let a = 0; a < 10; a++) {
+                        const ang = (a / 10) * Math.PI * 2;
+                        pxRect(ctx, cx - 12 + Math.cos(ang) * (ringR * 0.45), midY + Math.sin(ang) * ringR, 4, 4, pal.light);
+                    }
+                }
+
+                frames.push({
+                    url: c.toDataURL('image/png'),
+                    delay: 65,
+                    w: W,
+                    h: H,
+                    ok: true
+                });
+            }
+
+            pixelSkillAnimCache[key] = frames;
+            return frames;
+        }
 
         async function resolveSkillAnimationFrames(msSkillId, isHit) {
             const cacheKey = `${msSkillId}_${isHit ? 'hit' : 'eff'}`;
-            if (resolvedSkillAnimCache[cacheKey] !== undefined) {
-                return resolvedSkillAnimCache[cacheKey];
-            }
+            if (resolvedSkillAnimCache[cacheKey]) return resolvedSkillAnimCache[cacheKey];
+
             const padId = String(msSkillId).padStart(7, '0');
             const candidates = msSkillId < 10000 ? [String(msSkillId), padId] : [String(msSkillId)];
             const versions = [
@@ -2717,31 +2891,32 @@
         function preloadSkillFrameImages(frames) {
             return Promise.all(frames.map(f => new Promise(resolve => {
                 const im = new Image();
-                im.onload = () => resolve({ ...f, ok: true, w: im.naturalWidth, h: im.naturalHeight });
+                im.onload = () => {
+                    const validSize = im.naturalWidth > 4 && im.naturalHeight > 4;
+                    resolve({ ...f, ok: validSize, w: im.naturalWidth, h: im.naturalHeight });
+                };
                 im.onerror = () => resolve({ ...f, ok: false, w: 0, h: 0 });
                 im.src = f.url;
             })));
         }
 
-        async function spawnOriginalMapleSkillSprite(msSkillId, x, bottomPx, isHit = false, flipToRight = true) {
+        async function spawnOriginalMapleSkillSprite(msSkillId, x, bottomPx, isHit = false, flipToRight = true, skillId = 'focus') {
             const layer = document.getElementById('skillSpritesLayer');
-            if (!layer || !msSkillId) return;
+            if (!layer) return;
 
-            while (layer.children.length >= 22) {
+            while (layer.children.length >= 24) {
                 layer.firstElementChild.remove();
             }
 
-            const rawFrames = await resolveSkillAnimationFrames(msSkillId, isHit);
-            if (!rawFrames || rawFrames.length === 0) return;
-            const loaded = await preloadSkillFrameImages(rawFrames);
-            const validFrames = loaded.filter(f => f.ok);
-            if (validFrames.length === 0) return;
+            // 立即建立保證可見的像素風連續幀動畫，若遠端原版精靈圖成功載入則無縫升級為原版貼圖
+            let activeFrames = buildPixelSkillFrames(skillId, isHit);
+            let useFlip = false;
 
             const holder = document.createElement('div');
             holder.className = 'absolute pointer-events-none flex items-end justify-center';
             holder.style.left = `${Math.round(x)}px`;
             holder.style.bottom = `${Math.round(bottomPx)}px`;
-            holder.style.transform = `translateX(-50%)${flipToRight ? ' scaleX(-1)' : ''}`;
+            holder.style.transform = 'translateX(-50%)';
 
             const img = document.createElement('img');
             img.alt = '';
@@ -2749,17 +2924,31 @@
             holder.appendChild(img);
             layer.appendChild(holder);
 
+            if (msSkillId) {
+                resolveSkillAnimationFrames(msSkillId, isHit)
+                    .then(raw => preloadSkillFrameImages(raw))
+                    .then(loaded => {
+                        const valid = loaded.filter(f => f.ok);
+                        if (valid.length > 0 && holder.isConnected) {
+                            activeFrames = valid;
+                            useFlip = flipToRight;
+                            holder.style.transform = `translateX(-50%)${useFlip ? ' scaleX(-1)' : ''}`;
+                        }
+                    })
+                    .catch(() => {});
+            }
+
             let frameIdx = 0;
             const stepFrame = () => {
                 if (!holder.isConnected) return;
-                if (frameIdx >= validFrames.length) {
+                if (frameIdx >= activeFrames.length) {
                     holder.remove();
                     return;
                 }
-                const f = validFrames[frameIdx];
+                const f = activeFrames[frameIdx];
                 img.src = f.url;
                 if (f.w > 0) {
-                    img.style.width = `${Math.round(f.w * 1.2)}px`;
+                    img.style.width = `${Math.round(f.w * (useFlip ? 1.2 : 1.0))}px`;
                     img.style.height = 'auto';
                 }
                 frameIdx++;
@@ -2816,7 +3005,7 @@
             if (document.hidden) return;
             const def = SKILL_DEFS.find(s => s.id === skillId);
             const msSkillId = def ? def.msSkillId : null;
-            if (!msSkillId) return;
+            if (!def) return;
 
             const anchor = getHeroAnchorCoords();
             const isMobile = window.innerWidth < 640;
@@ -2826,16 +3015,17 @@
 
             spawnOriginalMapleSkillSprite(
                 msSkillId,
-                isBuff ? anchor.x : anchor.x + (isMobile ? 18 : 28),
+                isBuff ? anchor.x : anchor.x + (isMobile ? 22 : 34),
                 groundBottomPx,
                 false,
-                true
+                true,
+                skillId
             );
 
             if (isAoe || skillId === 'snipe' || skillId === 'arrow_bomb' || skillId === 'dragon_pulse' || skillId === 'strafe') {
                 const hitTargets = isAoe ? targets.slice(0, 5) : targets.slice(0, 1);
                 hitTargets.forEach(t => {
-                    spawnOriginalMapleSkillSprite(msSkillId, t.x, groundBottomPx, true, false);
+                    spawnOriginalMapleSkillSprite(msSkillId, t.x, groundBottomPx, true, false, skillId);
                 });
             }
         }
