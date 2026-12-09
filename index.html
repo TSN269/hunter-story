@@ -372,7 +372,10 @@
 
         <!-- 主角弓箭手實體層 -->
         <div id="heroEntity" class="absolute left-3 sm:left-14 bottom-8 sm:bottom-11 z-10 flex flex-col items-center pointer-events-none">
-            <div id="heroSpriteWrap" class="min-w-[56px] h-18 sm:min-w-[80px] sm:h-24 hero-sprite-facing anim-hero-idle overflow-visible"></div>
+            <div class="flex items-end gap-1 sm:gap-2">
+                <div id="heroPetWrap" class="hidden min-w-[32px] h-10 sm:min-w-[44px] sm:h-14 flex items-end justify-center anim-monster-hop overflow-visible"></div>
+                <div id="heroSpriteWrap" class="min-w-[56px] h-18 sm:min-w-[80px] sm:h-24 hero-sprite-facing anim-hero-idle overflow-visible"></div>
+            </div>
             <div id="heroNameTag" class="mt-0.5 px-1.5 sm:px-2 py-0.5 rounded bg-slate-950/85 border border-slate-500 text-[9px] sm:text-[10px] font-black text-amber-300 whitespace-nowrap">
                 獵人冒險家
             </div>
@@ -452,7 +455,7 @@
             </div>
         </div>
 
-        <div class="w-full lg:w-auto grid grid-cols-8 sm:flex items-center justify-center gap-1 shrink-0">
+        <div class="w-full lg:w-auto grid grid-cols-9 sm:flex items-center justify-center gap-1 shrink-0">
             <div id="skillHotbar" class="contents sm:flex sm:items-center sm:gap-1"></div>
             <div class="hidden sm:block w-px h-7 bg-slate-500 mx-0.5"></div>
             <button onclick="usePotion('hp')" class="h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-900 hover:bg-slate-800 border-2 border-slate-400 relative flex items-center justify-center shadow active:scale-95" title="紅色藥水 (快捷鍵 1)">
@@ -470,7 +473,7 @@
 
     <!-- ==================== 4. 通用遊戲功能彈窗 ==================== -->
     <div id="modalOverlay" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div id="modalBox" class="ms-panel w-full max-w-2xl max-h-[88dvh] sm:max-h-[86vh] rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden safe-pb">
+        <div id="modalBox" class="ms-panel w-full max-w-4xl max-h-[88dvh] sm:max-h-[86vh] rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden safe-pb">
             <div class="px-3.5 sm:px-4 py-2.5 bg-gradient-to-r from-slate-800 to-slate-700 text-white flex items-center justify-between border-b-2 border-slate-900 shrink-0">
                 <h2 id="modalTitle" class="text-sm sm:text-base font-black text-amber-300 truncate pr-2">視窗標題</h2>
                 <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950 shrink-0">✕</button>
@@ -481,9 +484,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（新增底部技能 CD 動畫與技能卡快捷鍵配置按鈕列 => v0.5.6）
+        // 0. 版本號進位計算（修復商店全寬版面、新增一鍵到頂與寵物成就 => v0.5.8）
         // ============================================================================
-        const REVISION_COUNT = 56;
+        const REVISION_COUNT = 58;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -495,27 +498,68 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.5.6',
+                ver: 'v0.5.8',
                 date: '當前最新版本',
                 highlight: true,
                 items: [
-                    '⏱️ 修復底部技能快捷欄 (Q/W/E/A/S/D) 的冷卻 (CD) 倒數遮罩進度條與剩餘秒數動畫！',
-                    '⌨️ 技能書視窗的「快捷鍵配置」升級為獨立圓角白底卡片與 Q/W/E/A/S/D 亮金方塊按鈕列，點擊即可一鍵綁定或切換鍵位！'
+                    '🏪 修復商店版面配置：補全商城道具列容器，讓下方「🏹 弓箭武器舖」、「🛡️ 六大部位防具舖」與「🐾 寵物系統」三欄完整橫向佔滿紅藍水全寬！',
+                    '👑 武器與防具新增「👑 一鍵到頂」功能：自動反覆衝卷至該裝備滿卷上限（如 +7 / +5 / +10），並依實際產生的衝卷次數收取 1.2 倍楓幣！',
+                    '🐾 成就殿堂新增「寵物收藏與培育」系列成就，收集與解鎖高階寵物可領取豐厚楓幣與 SP 獎勵！'
+                ]
+            },
+            {
+                ver: 'v0.5.7',
+                date: 'Z 技能格與 20 隻寵物系統',
+                items: [
+                    '⌨️ 底部技能快捷欄新增「Z」鍵位（擴充為 Q / W / E / A / S / D / Z 共 7 格），支援自動施放與快捷鍵配置！',
+                    '🐾 商店右側新增「寵物系統」（共 20 隻經典楓之谷寵物，解鎖等級 Lv.10 ～ Lv.200，售價 100 萬 ～ 10 億楓幣）！',
+                    '✨ 寵物僅能裝備 1 隻（可隨行於角色身旁），且所有「已購買擁有」的寵物皆可永久疊加攻擊力（+45 ～ +50,000）與無視防禦（1% ～ 20%，總上限 20%）！'
+                ]
+            },
+            {
+                ver: 'v0.5.6',
+                date: '技能冷卻動畫與快捷方塊列',
+                items: [
+                    '⏱️ 修復底部技能快捷欄的冷卻 (CD) 倒數遮罩進度條與剩餘秒數動畫！',
+                    '⌨️ 技能書視窗的「快捷鍵配置」升級為獨立圓角白底卡片與亮金方塊按鈕列！'
                 ]
             },
             {
                 ver: 'v0.5.5',
                 date: '經典版面還原',
                 items: [
-                    '🎨 完整還原世界地圖、技能書與商店（含自動補水門檻輸入框、武器/防具雙欄佈局、卸下裝備與 +1/+5/+10 強化介面）為 v0.5.1 經典版面！',
+                    '🎨 完整還原世界地圖、技能書與商店為 v0.5.1 經典版面！',
                     '🌙 保留離線掛機系統領取經驗時的即時橫幅通知，以及 196 項成就（第 10 項起發放 SP）！'
                 ]
             }
         ];
 
         // ============================================================================
-        // 1. 武器、防具、轉職階段、地圖關卡、怪物、技能與 196 項成就定義
+        // 1. 武器、防具、寵物、轉職階段、地圖關卡、怪物、技能與 206 項成就定義
         // ============================================================================
+        const PET_DEFS = [
+            { id: 'pet_01', name: '褐色小狗', reqLv: 10, atk: 45, ied: 1, price: 1000000, itemId: 5000000, icon: '🐶' },
+            { id: 'pet_02', name: '粉色小貓', reqLv: 20, atk: 95, ied: 2, price: 2200000, itemId: 5000001, icon: '🐱' },
+            { id: 'pet_03', name: '迷你綠水靈', reqLv: 30, atk: 180, ied: 3, price: 4500000, itemId: 5000006, icon: '🟢' },
+            { id: 'pet_04', name: '小白兔', reqLv: 40, atk: 320, ied: 4, price: 8500000, itemId: 5000002, icon: '🐰' },
+            { id: 'pet_05', name: '迷你豬', reqLv: 50, atk: 540, ied: 5, price: 15000000, itemId: 5000004, icon: '🐷' },
+            { id: 'pet_06', name: '小熊貓', reqLv: 60, atk: 880, ied: 6, price: 26000000, itemId: 5000005, icon: '🐼' },
+            { id: 'pet_07', name: '小企鵝', reqLv: 70, atk: 1380, ied: 7, price: 42000000, itemId: 5000007, icon: '🐧' },
+            { id: 'pet_08', name: '魯道夫馴鹿', reqLv: 80, atk: 2100, ied: 8, price: 68000000, itemId: 5000011, icon: '🦌' },
+            { id: 'pet_09', name: '小恐龍', reqLv: 90, atk: 3150, ied: 9, price: 105000000, itemId: 5000008, icon: '🦖' },
+            { id: 'pet_10', name: '迷你雪吉拉', reqLv: 100, atk: 4600, ied: 10, price: 155000000, itemId: 5000013, icon: ' Yeti' },
+            { id: 'pet_11', name: '小猴子', reqLv: 110, atk: 6600, ied: 11, price: 220000000, itemId: 5000012, icon: '🐵' },
+            { id: 'pet_12', name: '黑貓奇奇', reqLv: 120, atk: 9300, ied: 12, price: 300000000, itemId: 5000014, icon: '🐈‍⬛' },
+            { id: 'pet_13', name: '迷你機器人', reqLv: 130, atk: 12800, ied: 13, price: 390000000, itemId: 5000017, icon: '🤖' },
+            { id: 'pet_14', name: '黃金豬', reqLv: 140, atk: 17200, ied: 14, price: 490000000, itemId: 5000018, icon: '🐗' },
+            { id: 'pet_15', name: '迷你巴洛古', reqLv: 150, atk: 22500, ied: 15, price: 600000000, itemId: 5000009, icon: '😈' },
+            { id: 'pet_16', name: '小龍寶貝', reqLv: 160, atk: 28500, ied: 16, price: 710000000, itemId: 5000021, icon: '🐉' },
+            { id: 'pet_17', name: '迷你神獸', reqLv: 170, atk: 35000, ied: 17, price: 810000000, itemId: 5000054, icon: '🦄' },
+            { id: 'pet_18', name: '迷你皮卡啾', reqLv: 180, atk: 41500, ied: 18, price: 890000000, itemId: 5000083, icon: '🧸' },
+            { id: 'pet_19', name: '迷你闇黑龍王', reqLv: 190, atk: 46000, ied: 19, price: 950000000, itemId: 5000128, icon: '🐲' },
+            { id: 'pet_20', name: '👑 創世·永恆聖靈龍', reqLv: 200, atk: 50000, ied: 20, price: 1000000000, itemId: 5000246, icon: '👑' }
+        ];
+
         const EQUIP_DEFS = [
             // 武器 (16 把：Lv.1 ～ Lv.200)
             { id: 'w_short_bow', slot: 'weapon', name: '木製短弓', reqLv: 1, atk: 8, crit: 2, price: 150, itemId: 1452002 },
@@ -810,7 +854,7 @@
             { id: 'bow_expert', tier: 4, name: '弓術精通', type: 'passive', maxLv: 30, mpCost: 0, cd: 0, icon: '🏆', desc: '弓箭手終極奧義，大幅增加物理攻擊力與射速' }
         ];
 
-        const HOTBAR_KEYS = ['Q', 'W', 'E', 'A', 'S', 'D'];
+        const HOTBAR_KEYS = ['Q', 'W', 'E', 'A', 'S', 'D', 'Z'];
 
         const ARMOR_SLOTS = [
             { id: 'armor', icon: '👕', label: '衣服/套服' },
@@ -1084,6 +1128,23 @@
                 [1200, '千瓶不倒戰神', '累計消耗 1,200 瓶紅水或藍水', 220000, 1]
             ], s => s.potionsUsed || 0);
 
+            addSeries('pet', 'wealth', '🐾', [
+                [1, '初次領養夥伴', '累計購買擁有 1 隻寵物', 250000, 0],
+                [3, '小小寵物之家', '累計購買擁有 3 隻寵物', 1200000, 0],
+                [6, '溫馨寵物樂園', '累計購買擁有 6 隻寵物', 6500000, 0],
+                [9, '資深馴獸達人', '累計購買擁有 9 隻寵物', 25000000, 0],
+                [12, '皇家寵物保育員', '累計購買擁有 12 隻寵物', 85000000, 0],
+                [15, '傳說神獸飼養師', '累計購買擁有 15 隻寵物', 220000000, 0],
+                [17, '神獸軍團統領', '累計購買擁有 17 隻寵物', 450000000, 0],
+                [19, '龍王與皮卡啾之友', '累計購買擁有 19 隻寵物', 780000000, 0],
+                [20, '全寵物圖鑑大滿貫', '集齊全部 20 隻寵物', 1500000000, 0],
+                [21, '創世聖靈龍契約者', '擁有最終神寵「創世·永恆聖靈龍」並集滿 20 隻寵物', 3000000000, 5]
+            ], () => {
+                const cnt = (gameState.ownedPets || []).length;
+                const hasGenesisPet = (gameState.ownedPets || []).includes('pet_20');
+                return cnt >= 20 && hasGenesisPet ? 21 : cnt;
+            });
+
             return list;
         })();
 
@@ -1123,13 +1184,15 @@
             equippedGloves: null,
             equippedShoes: null,
             equippedCape: null,
+            equippedPet: null,
             ownedWeapons: [],
             ownedArmors: [],
+            ownedPets: [],
             shopArmorTab: 'all',
             scrollCounts: {},
             scrollSuccessCounts: {},
             skillLevels: {},
-            hotbar: ['snail_throw', '', '', '', '', ''],
+            hotbar: ['snail_throw', '', '', '', '', '', ''],
             cooldowns: {},
             buffs: {},
             arrows: [],
@@ -1278,6 +1341,25 @@
             if (!poseOverride) {
                 mountImgWithFallback(document.getElementById('introHeroSprite'), getHeroPaperdollUrls('stand1'), '主角弓箭手', fb, heroClass);
             }
+            refreshPetSprite();
+        }
+
+        function refreshPetSprite() {
+            const petWrap = document.getElementById('heroPetWrap');
+            if (!petWrap) return;
+            const pDef = PET_DEFS.find(p => p.id === gameState.equippedPet);
+            if (!pDef) {
+                petWrap.classList.add('hidden');
+                petWrap.innerHTML = '';
+                return;
+            }
+            petWrap.classList.remove('hidden');
+            const petUrls = [
+                `https://maplestory.io/api/GMS/255/pet/${pDef.itemId}/stand0`,
+                `https://maplestory.io/api/GMS/255/item/${pDef.itemId}/icon`,
+                `https://maplestory.io/api/GMS/210/item/${pDef.itemId}/icon`
+            ];
+            mountImgWithFallback(petWrap, petUrls, pDef.name, `<span class="text-2xl">${pDef.icon}</span>`, 'w-8 h-8 sm:w-10 sm:h-10 object-contain pixel-art');
         }
 
         function getMobSpriteUrls(mobId) {
@@ -1453,6 +1535,22 @@
             return { atk, crit, hp, mp, def };
         }
 
+        function getOwnedPetsBonusStats() {
+            let atk = 0;
+            let ied = 0;
+            (gameState.ownedPets || []).forEach(pId => {
+                const p = PET_DEFS.find(item => item.id === pId);
+                if (p) {
+                    atk += p.atk;
+                    if (p.ied > ied) ied = p.ied;
+                }
+            });
+            return {
+                atk,
+                ied: Math.min(20, ied)
+            };
+        }
+
         function getScrollEnhanceBadgeHtml(def, succ) {
             if (!succ || succ <= 0) return '';
             const TIER_STYLES = {
@@ -1490,6 +1588,7 @@
 
         function getHeroStats() {
             const eq = getEquipBonusStats();
+            const petBonus = getOwnedPetsBonusStats();
             const lv = gameState.level;
             const amazonLv = getSkillLv('amazon_blessing');
             const masteryLv = getSkillLv('bow_mastery');
@@ -1501,7 +1600,7 @@
             const nimbleLv = getSkillLv('nimble_feet');
             const puppetLv = getSkillLv('puppet');
 
-            let atk = 10 + lv * 4 + eq.atk + amazonLv * 4 + masteryLv * 8 + expertLv * 28;
+            let atk = 10 + lv * 4 + eq.atk + petBonus.atk + amazonLv * 4 + masteryLv * 8 + expertLv * 28;
             let critRate = 5 + eq.crit + critShotLv * 1.6 + sharpEyesLv * 1.4;
             let critMult = 1.5 + critShotLv * 0.035 + sharpEyesLv * 0.045;
             let maxHp = 100 + lv * 26 + eq.hp + amazonLv * 25 + puppetLv * 90;
@@ -1553,6 +1652,7 @@
                 atk: Math.max(1, Math.round(atk)),
                 critRate: Math.min(95, critRate),
                 critMult,
+                ied: petBonus.ied,
                 maxHp: Math.max(100, Math.round(maxHp)),
                 maxMp: Math.max(50, Math.round(maxMp)),
                 def: Math.max(0, Math.round(def)),
@@ -2076,8 +2176,10 @@
             const stageEl = document.getElementById('battleStage');
             const stageH = stageEl ? stageEl.clientHeight : window.innerHeight;
 
+            const heroSt = getHeroStats();
+            const iedBonusMult = 1 + (heroSt.ied || 0) * 0.015;
             const mortalLv = getSkillLv('mortal_blow');
-            let finalDmg = Math.max(1, Math.round(dmg));
+            let finalDmg = Math.max(1, Math.round(dmg * iedBonusMult));
             if (!m.isBoss && mortalLv > 0 && Math.random() < mortalLv * 0.004) {
                 finalDmg = m.hp;
                 isCrit = true;
@@ -2829,7 +2931,7 @@
             }
             gameState.skillPoints += spentTotal;
             gameState.skillLevels = {};
-            gameState.hotbar = ['', '', '', '', '', ''];
+            gameState.hotbar = ['', '', '', '', '', '', ''];
             gameState.buffs = {};
             recalcVitals(false);
             renderHotbar();
@@ -3108,6 +3210,61 @@
             showToast(`🔄 已重置【${def.name}】強化次數，可重新衝卷！`);
         }
 
+        function scrollGearToMax(id) {
+            const def = EQUIP_DEFS.find(e => e.id === id);
+            if (!def) return;
+            const maxSlots = getMaxScrollSlots(def);
+            let curUsed = gameState.scrollCounts[id] || 0;
+            let curSucc = gameState.scrollSuccessCounts[id] ?? curUsed;
+            if (curSucc >= maxSlots) {
+                showToast(`👑 【${def.name}】已經達到滿卷上限 (+${maxSlots})！`);
+                return;
+            }
+
+            const scrollCost = Math.max(200, Math.round(def.price * 0.12));
+            let simulatedRolls = 0;
+            let simUsed = curUsed;
+            let simSucc = curSucc;
+            const maxSimRolls = 200000;
+
+            // 先模擬自動衝卷直到達成 +maxSlots（若剩餘卷數已不可能達成則自動重置並繼續衝卷）
+            while (simSucc < maxSlots && simulatedRolls < maxSimRolls) {
+                const remSlots = maxSlots - simUsed;
+                const neededSucc = maxSlots - simSucc;
+                if (remSlots <= 0 || remSlots < neededSucc) {
+                    simUsed = 0;
+                    simSucc = 0;
+                }
+                simulatedRolls++;
+                simUsed++;
+                if (Math.random() < 0.6) {
+                    simSucc++;
+                }
+            }
+
+            if (simSucc < maxSlots) {
+                simSucc = maxSlots;
+            }
+
+            const totalCost = Math.round(simulatedRolls * scrollCost * 1.2);
+            if (gameState.mesos < totalCost) {
+                showToast(`💰 楓幣不足！本次一鍵到頂需衝卷 ${simulatedRolls.toLocaleString()} 次（1.2倍費用共 ${totalCost.toLocaleString()} 楓幣）`);
+                return;
+            }
+
+            spendMesos(totalCost);
+            gameState.stats.scrollsUsed += simulatedRolls;
+            gameState.stats.scrollsSuccess += Math.max(maxSlots - curSucc, Math.round(simulatedRolls * 0.6));
+            gameState.scrollCounts[id] = maxSlots;
+            gameState.scrollSuccessCounts[id] = maxSlots;
+
+            recalcVitals(false);
+            checkAchievements();
+            renderShopModal();
+            saveGameProgress(true);
+            showToast(`👑 【${def.name}】一鍵到頂成功 (+${maxSlots})！共自動衝卷 ${simulatedRolls.toLocaleString()} 次，花費 ${totalCost.toLocaleString()} 楓幣（含1.2倍手續費）！`);
+        }
+
         function renderEquipCard(def) {
             const ownedList = def.slot === 'weapon' ? gameState.ownedWeapons : gameState.ownedArmors;
             const owned = ownedList.includes(def.id);
@@ -3119,6 +3276,7 @@
             const remSlots = Math.max(0, maxSlots - scUsed);
             const scrollCost = Math.max(200, Math.round(def.price * 0.12));
             const canAffordScroll = remSlots > 0 && gameState.mesos >= scrollCost;
+            const canScrollToMax = scSucc < maxSlots && gameState.mesos >= Math.round(scrollCost * 1.2);
             const slotMeta = ARMOR_SLOTS.find(s => s.id === def.slot);
             const armorTypeBadge = def.slot === 'armor'
                 ? (def.isOverall
@@ -3198,8 +3356,11 @@
                                 <button onclick="scrollGear('${def.id}', false)" ${canAffordScroll ? '' : 'disabled'} title="60%卷軸強化一次 (${scrollCost.toLocaleString()} 楓幣 · 剩餘 ${remSlots} 次)" class="px-2.5 py-1 rounded-full text-[11px] font-black border shadow-2xs transition ${canAffordScroll ? 'bg-purple-600 hover:bg-purple-500 text-white border-purple-900' : 'bg-slate-200 text-slate-400 border-slate-300'}">
                                     📜 60% (${remSlots}/${maxSlots})
                                 </button>
-                                <button onclick="scrollGear('${def.id}', true)" ${canAffordScroll ? '' : 'disabled'} title="一鍵強化到底" class="px-2.5 py-1 rounded-full text-[11px] font-black border shadow-2xs transition ${canAffordScroll ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-900' : 'bg-slate-200 text-slate-400 border-slate-300'}">
+                                <button onclick="scrollGear('${def.id}', true)" ${canAffordScroll ? '' : 'disabled'} title="一鍵消耗剩餘卷數強化" class="px-2.5 py-1 rounded-full text-[11px] font-black border shadow-2xs transition ${canAffordScroll ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-900' : 'bg-slate-200 text-slate-400 border-slate-300'}">
                                     ⚡ 一鍵強化
+                                </button>
+                                <button onclick="scrollGearToMax('${def.id}')" ${canScrollToMax ? '' : 'disabled'} title="自動反覆衝卷直到達成滿卷 (+${maxSlots})，需支付實際衝卷次數 × 1.2 倍楓幣" class="px-2.5 py-1 rounded-full text-[11px] font-black border shadow-2xs transition ${canScrollToMax ? 'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 border-amber-900' : 'bg-slate-200 text-slate-400 border-slate-300'}">
+                                    👑 一鍵到頂
                                 </button>
                                 ${scUsed > 0 ? `
                                     <button onclick="resetGearScrolls('${def.id}')" title="重置強化次數" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-700 hover:bg-slate-600 text-amber-300 border border-slate-900 shadow-2xs transition">
@@ -3211,6 +3372,93 @@
                     </div>
                 </div>
             `;
+        }
+
+        function buyOrEquipPet(id) {
+            const def = PET_DEFS.find(p => p.id === id);
+            if (!def) return;
+            const isOwned = (gameState.ownedPets || []).includes(id);
+            const isEquipped = gameState.equippedPet === id;
+
+            if (isOwned && isEquipped) {
+                gameState.equippedPet = null;
+                refreshPetSprite();
+                renderShopModal();
+                saveGameProgress(true);
+                showToast(`🐾 已收回寵物【${def.name}】（擁有加成依然生效！）`);
+                return;
+            }
+
+            if (!isOwned) {
+                if (gameState.level < def.reqLv) {
+                    showToast(`🔒 需要達到 Lv.${def.reqLv} 才能購買【${def.name}】！`);
+                    return;
+                }
+                if (gameState.mesos < def.price) {
+                    showToast(`💰 楓幣不足（需要 ${def.price.toLocaleString()} 楓幣）！`);
+                    return;
+                }
+                spendMesos(def.price);
+                if (!Array.isArray(gameState.ownedPets)) gameState.ownedPets = [];
+                gameState.ownedPets.push(id);
+                showToast(`🎉 成功領養並裝備寵物【${def.name}】！已購入寵物加成永久生效！`);
+            } else {
+                showToast(`🐾 已召喚跟隨寵物【${def.name}】！`);
+            }
+
+            gameState.equippedPet = id;
+            refreshPetSprite();
+            recalcVitals(false);
+            checkAchievements();
+            renderShopModal();
+            saveGameProgress(true);
+        }
+
+        function renderPetCard(def) {
+            const owned = (gameState.ownedPets || []).includes(def.id);
+            const equipped = gameState.equippedPet === def.id;
+            const locked = !owned && gameState.level < def.reqLv;
+
+            return `
+                <div class="p-2.5 rounded-xl border ${equipped ? 'bg-amber-50 border-amber-500' : (owned ? 'bg-emerald-50/70 border-emerald-400' : (locked ? 'bg-slate-100 border-slate-200 opacity-65' : 'bg-white border-slate-300'))} flex flex-col justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <div id="pet_icon_${def.id}" class="w-9 h-9 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center text-base shrink-0">
+                            ${def.icon}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-black text-xs text-slate-900 flex items-center gap-1 flex-wrap">
+                                <span>${def.name}</span>
+                                ${owned ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-black">已擁有加成中</span>' : ''}
+                            </div>
+                            <div class="text-[10px] font-bold text-slate-600">
+                                需求 Lv.${def.reqLv} · <span class="text-rose-700 font-black">攻擊 +${def.atk.toLocaleString()}</span> · <span class="text-indigo-700 font-black">無視防禦 +${def.ied}%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-200">
+                        <button onclick="buyOrEquipPet('${def.id}')" ${locked ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-black border ${equipped ? 'bg-emerald-600 hover:bg-rose-600 text-white border-emerald-800' : (owned ? 'bg-blue-600 hover:bg-blue-500 text-white border-blue-800' : (locked ? 'bg-slate-300 text-slate-500 border-slate-400' : 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-800'))}">
+                            ${equipped ? '收回寵物' : (owned ? '裝備跟隨' : (locked ? `🔒 Lv.${def.reqLv} 解鎖` : `💰 ${def.price.toLocaleString()}`))}
+                        </button>
+                        <span class="text-[10px] font-black text-slate-500">買過即永久生效</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function sortShopPetList(list) {
+            return [...list].sort((a, b) => {
+                const ownedA = (gameState.ownedPets || []).includes(a.id);
+                const ownedB = (gameState.ownedPets || []).includes(b.id);
+                const equippedA = gameState.equippedPet === a.id;
+                const equippedB = gameState.equippedPet === b.id;
+                const buyableA = !ownedA && gameState.level >= a.reqLv;
+                const buyableB = !ownedB && gameState.level >= b.reqLv;
+
+                const rankA = buyableA ? 0 : (equippedA ? 1 : 2);
+                const rankB = buyableB ? 0 : (equippedB ? 1 : 2);
+                if (rankA !== rankB) return rankA - rankB;
+                return a.reqLv - b.reqLv;
+            });
         }
 
         function sortShopEquipList(list) {
@@ -3240,6 +3488,8 @@
                     ? allArmors
                     : allArmors.filter(e => e.slot === gameState.shopArmorTab)
             );
+            const pets = sortShopPetList(PET_DEFS);
+            const petBonus = getOwnedPetsBonusStats();
 
             const armorFilterTabs = [
                 { id: 'all', icon: '🛡️', label: '全部防具' },
@@ -3296,17 +3546,27 @@
                         </button>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div class="space-y-2">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 w-full">
+                    <div class="space-y-2 min-w-0">
                         <div class="text-xs font-black text-slate-800 px-1">🏹 弓箭武器舖 (${weapons.length}款)</div>
                         ${weapons.map(renderEquipCard).join('')}
                     </div>
-                    <div class="space-y-2">
+                    <div class="space-y-2 min-w-0">
                         <div class="flex items-center justify-between px-1">
                             <span class="text-xs font-black text-slate-800">🛡️ 六大部位防具舖 (${filteredArmors.length}款)</span>
                         </div>
                         <div class="flex flex-wrap gap-1">${armorFilterTabs}</div>
                         ${filteredArmors.map(renderEquipCard).join('')}
+                    </div>
+                    <div class="space-y-2 min-w-0">
+                        <div class="flex flex-wrap items-center justify-between gap-1 px-1">
+                            <span class="text-xs font-black text-slate-800">🐾 寵物系統 (${(gameState.ownedPets || []).length}/${PET_DEFS.length}隻)</span>
+                            <span class="text-[10px] font-black text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200">
+                                已購總加成：攻+${petBonus.atk.toLocaleString()} · 無視防禦 ${petBonus.ied}%/20%
+                            </span>
+                        </div>
+                        <div class="text-[10px] font-bold text-slate-500 px-1">※ 僅限裝備 1 隻跟隨；凡購買過之寵物皆永久累加攻擊與無視防禦</div>
+                        ${pets.map(renderPetCard).join('')}
                     </div>
                 </div>
             `;
@@ -3316,6 +3576,13 @@
                 const slotMeta = ARMOR_SLOTS.find(s => s.id === def.slot);
                 if (el) {
                     mountImgWithFallback(el, getEquipIconUrls(def.itemId), def.name, def.slot === 'weapon' ? '🏹' : (slotMeta ? slotMeta.icon : '🛡️'), 'w-7 h-7 object-contain pixel-art');
+                }
+            });
+
+            PET_DEFS.forEach(def => {
+                const el = document.getElementById(`pet_icon_${def.id}`);
+                if (el) {
+                    mountImgWithFallback(el, getEquipIconUrls(def.itemId), def.name, def.icon, 'w-7 h-7 object-contain pixel-art');
                 }
             });
         }
@@ -3488,6 +3755,7 @@
 
             const cards = [
                 { icon: '⚡', label: '目前即時 DPS', val: Math.round(getCurrentDps()).toLocaleString() },
+                { icon: '🐾', label: '寵物總加成', val: `攻 +${getOwnedPetsBonusStats().atk.toLocaleString()} / 無視防禦 ${getOwnedPetsBonusStats().ied}%` },
                 { icon: '⏱️', label: '累計遊玩時間', val: `${hrs}時 ${mins}分 ${secs}秒` },
                 { icon: '⏳', label: '預估升等時間', val: expInfo.etaText },
                 { icon: '📈', label: '10分鐘經驗獲取量', val: Math.round(expInfo.exp10m).toLocaleString() },
@@ -3553,8 +3821,10 @@
                 equippedGloves: gameState.equippedGloves,
                 equippedShoes: gameState.equippedShoes,
                 equippedCape: gameState.equippedCape,
+                equippedPet: gameState.equippedPet,
                 ownedWeapons: gameState.ownedWeapons,
                 ownedArmors: gameState.ownedArmors,
+                ownedPets: gameState.ownedPets,
                 scrollCounts: gameState.scrollCounts,
                 scrollSuccessCounts: gameState.scrollSuccessCounts,
                 skillLevels: gameState.skillLevels,
@@ -3817,12 +4087,26 @@
             gameState.equippedGloves = data.equippedGloves || null;
             gameState.equippedShoes = data.equippedShoes || null;
             gameState.equippedCape = data.equippedCape || null;
+            gameState.equippedPet = data.equippedPet || null;
             gameState.ownedWeapons = Array.isArray(data.ownedWeapons) ? data.ownedWeapons : [];
             gameState.ownedArmors = Array.isArray(data.ownedArmors) ? data.ownedArmors : [];
+            gameState.ownedPets = Array.isArray(data.ownedPets) ? data.ownedPets : [];
             gameState.scrollCounts = data.scrollCounts || {};
             gameState.scrollSuccessCounts = data.scrollSuccessCounts || { ...gameState.scrollCounts };
             gameState.skillLevels = data.skillLevels || {};
-            gameState.hotbar = Array.isArray(data.hotbar) && data.hotbar.length === 6 ? data.hotbar : ['snail_throw', '', '', '', '', ''];
+            if (Array.isArray(data.hotbar) && data.hotbar.length >= 6) {
+                gameState.hotbar = [
+                    data.hotbar[0] || '',
+                    data.hotbar[1] || '',
+                    data.hotbar[2] || '',
+                    data.hotbar[3] || '',
+                    data.hotbar[4] || '',
+                    data.hotbar[5] || '',
+                    data.hotbar[6] || ''
+                ];
+            } else {
+                gameState.hotbar = ['snail_throw', '', '', '', '', '', ''];
+            }
             gameState.buffs = data.buffs || {};
             gameState.stageTimeSpent = data.stageTimeSpent || {};
             gameState.unlockedAchievements = data.unlockedAchievements || {};
