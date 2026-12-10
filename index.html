@@ -158,7 +158,7 @@
         <div class="relative z-10 w-full max-w-2xl flex flex-col items-center text-center my-auto">
             <div class="mb-1.5 sm:mb-2 inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-slate-900/85 border border-amber-400/80 text-amber-300 text-[11px] sm:text-xs font-black tracking-wider shadow-lg">
                 <span>🍁</span>
-                <span id="introVersionLabel">HUNTER STORY IDLE · v0.6.9</span>
+                <span id="introVersionLabel">HUNTER STORY IDLE · v0.7.0</span>
                 <button onclick="openChangelogModal()" class="ml-0.5 px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">
                     📢 更新公告
                 </button>
@@ -229,7 +229,7 @@
             <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between border-b-2 border-amber-500/80">
                 <div class="flex items-center gap-2">
                     <span class="text-lg">📢</span>
-                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.6.9</h2>
+                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.7.0</h2>
                 </div>
                 <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950">✕</button>
             </div>
@@ -316,10 +316,14 @@
                     </div>
                 </div>
 
-                <!-- 掛機、自動補水與倍速控制列 -->
-                <div class="grid grid-cols-4 sm:flex sm:flex-wrap items-center gap-1 sm:gap-1.5">
+                <!-- 掛機、自動刷BOSS、自動補水與倍速控制列 -->
+                <div class="grid grid-cols-5 sm:flex sm:flex-wrap items-center gap-1 sm:gap-1.5">
                     <button id="btnAutoBattle" onclick="toggleAutoBattle()" class="px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-950 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
                         🤖 戰鬥:開
+                    </button>
+
+                    <button id="btnAutoFarmBoss" onclick="toggleAutoFarmBoss()" title="開啟後，在已通關的 BOSS 關卡會直接無限重複召喚該關 BOSS" class="px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white border-2 border-slate-900 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
+                        👹 刷王:關
                     </button>
 
                     <div class="flex items-stretch rounded-xl shadow overflow-hidden">
@@ -509,9 +513,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（彈窗防卡頓優化、角色Lv.200上限與完整數值統計 => v0.6.9）
+        // 0. 版本號進位計算（自動刷BOSS開關與長時掛機防卡頓根治 => v0.7.1）
         // ============================================================================
-        const REVISION_COUNT = 69;
+        const REVISION_COUNT = 71;
         const MAX_CHARACTER_LEVEL = 200;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
@@ -524,9 +528,24 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.6.9',
+                ver: 'v0.7.1',
                 date: '當前最新版本',
                 highlight: true,
+                items: [
+                    '👹 在「🤖 戰鬥」開關右側新增「👹 刷王:開/關」自動刷 BOSS 開關：開啟後，在已通關的 BOSS 關卡將跳過小怪直接無限重複召喚該關 BOSS，快速農取 BOSS 經驗、楓幣與討伐成就！',
+                    '🚀 徹底根除「畫面放久嚴重卡頓」問題：修復每幀（60 FPS）重複重建等級方塊與 BUFF 欄 DOM 造成的瀏覽器記憶體／排版累積卡頓，並最佳化主角攻擊動作與技能動畫快取，長時間連續掛機依然絲滑流暢！'
+                ]
+            },
+            {
+                ver: 'v0.7.0',
+                date: '武器強化百分比乘算公式',
+                items: [
+                    '🏹 武器強化後攻擊力計算公式升級為：(原武器攻擊數值 + 強化攻擊數值) × (1 + 0.01 × 強化成功次數)，讓高階神弓強化後的攻擊成長更具威力！'
+                ]
+            },
+            {
+                ver: 'v0.6.9',
+                date: '彈窗防卡頓、Lv.200上限與完整數值統計',
                 items: [
                     '⚡ 徹底修復開啟商店或技能彈窗放置一段時間後，關閉彈窗回到關卡畫面會發生嚴重卡頓的問題：在彈窗遮罩開啟期間暫停背景技能精靈動畫、跳字與升級光柱特效累積，並於關閉彈窗時即時釋放冗餘特效節點！',
                     '🎖️ 正式設定角色等級上限為 Lv.200：達到 Lv.200 封頂後經驗條顯示 MAX 狀態，不再無限溢出等級！',
@@ -1293,6 +1312,7 @@
             bossSpawned: false,
             bossTimer: 60,
             autoBattle: true,
+            autoFarmBoss: false,
             autoAdvanceStage: true,
             autoBuyPots: false,
             autoBuyThreshold: 10,
@@ -1357,6 +1377,7 @@
         // ============================================================================
         let heroPose = 'stand1';
         let heroPoseTimer = null;
+        let lastHeroSpriteKey = '';
 
         function getHeroPaperdollUrls(poseOverride = null) {
             const job = JOB_TIERS[Math.min(4, gameState.jobIdx)] || JOB_TIERS[0];
@@ -1486,6 +1507,9 @@
 
         function refreshHeroSprite(poseOverride = null) {
             const urls = getHeroPaperdollUrls(poseOverride);
+            const spriteKey = urls[0];
+            if (spriteKey === lastHeroSpriteKey && !poseOverride) return;
+            lastHeroSpriteKey = spriteKey;
             const fb = getHeroFallbackSvg();
             const heroClass = 'w-auto h-auto max-w-none shrink-0 pixel-art pointer-events-none';
             mountImgWithFallback(document.getElementById('heroSpriteWrap'), urls, '主角弓箭手', fb, heroClass);
@@ -1709,7 +1733,8 @@
                 const w = EQUIP_DEFS.find(e => e.id === gameState.equippedWeapon);
                 if (w) {
                     const succ = gameState.scrollSuccessCounts[w.id] ?? (gameState.scrollCounts[w.id] || 0);
-                    atk += w.atk + succ * 5;
+                    const enhancedWeaponAtk = Math.round((w.atk + succ * 5) * (1 + 0.01 * succ));
+                    atk += enhancedWeaponAtk;
                     crit += w.crit;
                 }
             }
@@ -1987,14 +2012,18 @@
             }
         }
 
+        let lastRenderedLevelStr = '';
+        let lastRenderedBuffKey = '';
+        let lastRenderedClockStr = '';
+
         function updateHud() {
             const setText = (id, val) => {
                 const el = document.getElementById(id);
-                if (el) el.textContent = val;
+                if (el && el.textContent !== String(val)) el.textContent = val;
             };
             const setWidth = (id, pct) => {
                 const el = document.getElementById(id);
-                if (el) el.style.width = pct;
+                if (el && el.style.width !== pct) el.style.width = pct;
             };
 
             const st = getHeroStats();
@@ -2008,10 +2037,15 @@
             const hh = String(nowDate.getHours()).padStart(2, '0');
             const mm = String(nowDate.getMinutes()).padStart(2, '0');
             const ss = String(nowDate.getSeconds()).padStart(2, '0');
-            setText('uiRealTimeClock', `${hh}:${mm}:${ss}`);
+            const clockStr = `${hh}:${mm}:${ss}`;
+            if (clockStr !== lastRenderedClockStr) {
+                lastRenderedClockStr = clockStr;
+                setText('uiRealTimeClock', clockStr);
+            }
             const dot = document.getElementById('uiStageDot');
             if (dot) {
-                dot.className = `w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full border shrink-0 ${stage.isBossStage ? 'bg-rose-500 border-rose-200' : (stage.isSwarmStage ? 'bg-amber-400 border-amber-200' : 'bg-emerald-400 border-emerald-200')}`;
+                const dotCls = `w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full border shrink-0 ${stage.isBossStage ? 'bg-rose-500 border-rose-200' : (stage.isSwarmStage ? 'bg-amber-400 border-amber-200' : 'bg-emerald-400 border-emerald-200')}`;
+                if (dot.className !== dotCls) dot.className = dotCls;
             }
 
             const progressFillEl = document.getElementById('stageProgressFill');
@@ -2021,14 +2055,16 @@
                 const bossMaxHp = activeBoss ? Math.max(1, Math.ceil(activeBoss.maxHp)) : Math.round(stage.mobHp * 6.5);
                 const bossHpPct = Math.max(0, Math.min(100, (bossHp / bossMaxHp) * 100));
                 if (progressFillEl) {
-                    progressFillEl.className = 'h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500';
+                    const bossBarCls = 'h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500';
+                    if (progressFillEl.className !== bossBarCls) progressFillEl.className = bossBarCls;
                     progressFillEl.style.width = `${bossHpPct}%`;
                 }
                 setText('stageProgressText', `👑 ${stage.boss.name} · ${formatCompactNum(bossHp)}/${formatCompactNum(bossMaxHp)} (${bossHpPct.toFixed(1)}%)`);
             } else {
                 const pct = Math.min(100, Math.round((gameState.stageKills / stage.quota) * 100));
                 if (progressFillEl) {
-                    progressFillEl.className = 'h-full bg-gradient-to-r from-amber-500 to-yellow-300';
+                    const normBarCls = 'h-full bg-gradient-to-r from-amber-500 to-yellow-300';
+                    if (progressFillEl.className !== normBarCls) progressFillEl.className = normBarCls;
                     progressFillEl.style.width = `${pct}%`;
                 }
                 setText('stageProgressText', `擊殺進度: ${gameState.stageKills} / ${stage.quota}`);
@@ -2038,7 +2074,7 @@
             if (bossTimerEl) {
                 if (gameState.bossSpawned) {
                     bossTimerEl.classList.remove('hidden');
-                    bossTimerEl.textContent = `⏱️ ${Math.max(0, gameState.bossTimer).toFixed(1)}s`;
+                    setText('bossTimerBadge', `⏱️ ${Math.max(0, gameState.bossTimer).toFixed(1)}s`);
                 } else {
                     bossTimerEl.classList.add('hidden');
                 }
@@ -2046,7 +2082,7 @@
 
             const manualBossBtn = document.getElementById('btnManualBoss');
             if (manualBossBtn) {
-                if (stage.isBossStage && !gameState.bossSpawned && !gameState.autoAdvanceStage && gameState.stageKills >= stage.quota) {
+                if (stage.isBossStage && !gameState.bossSpawned && !gameState.autoAdvanceStage && !isAutoFarmBossActiveHere() && gameState.stageKills >= stage.quota) {
                     manualBossBtn.classList.remove('hidden');
                 } else {
                     manualBossBtn.classList.add('hidden');
@@ -2054,11 +2090,14 @@
             }
 
             const lvStr = String(gameState.level);
-            const lvTiles = document.getElementById('uiLevelTiles');
-            if (lvTiles) {
-                lvTiles.innerHTML = lvStr.split('').map(ch =>
-                    `<span class="ms-lv-tile w-3.5 h-4 sm:w-4 sm:h-5 rounded-[3px] flex items-center justify-center text-white font-black text-[10px] sm:text-xs">${ch}</span>`
-                ).join('');
+            if (lvStr !== lastRenderedLevelStr) {
+                lastRenderedLevelStr = lvStr;
+                const lvTiles = document.getElementById('uiLevelTiles');
+                if (lvTiles) {
+                    lvTiles.innerHTML = lvStr.split('').map(ch =>
+                        `<span class="ms-lv-tile w-3.5 h-4 sm:w-4 sm:h-5 rounded-[3px] flex items-center justify-center text-white font-black text-[10px] sm:text-xs">${ch}</span>`
+                    ).join('');
+                }
             }
             setText('uiJobName', job.name);
             setText('uiAtkVal', st.atk.toLocaleString());
@@ -2084,7 +2123,7 @@
             if (spBadge) {
                 if (gameState.skillPoints > 0) {
                     spBadge.classList.remove('hidden');
-                    spBadge.textContent = gameState.skillPoints > 99 ? '99+' : gameState.skillPoints;
+                    setText('badgeSkillPts', gameState.skillPoints > 99 ? '99+' : gameState.skillPoints);
                 } else {
                     spBadge.classList.add('hidden');
                 }
@@ -2095,7 +2134,7 @@
             if (achBadge) {
                 if (unclaimed > 0) {
                     achBadge.classList.remove('hidden');
-                    achBadge.textContent = unclaimed;
+                    setText('badgeAchievements', unclaimed);
                 } else {
                     achBadge.classList.add('hidden');
                 }
@@ -2113,9 +2152,16 @@
                 .filter(([, b]) => b && b.rem > 0)
                 .sort(([idA], [idB]) => (priorityOrder[idA] || 99) - (priorityOrder[idB] || 99));
             if (entries.length === 0) {
-                bar.innerHTML = '';
+                if (lastRenderedBuffKey !== '') {
+                    lastRenderedBuffKey = '';
+                    bar.innerHTML = '';
+                }
                 return;
             }
+            const nextKey = entries.map(([id, b]) => `${id}:${formatBuffRemaining(b.rem)}:${Math.round((b.rem / b.max) * 100)}`).join('|');
+            if (nextKey === lastRenderedBuffKey) return;
+            lastRenderedBuffKey = nextKey;
+
             bar.innerHTML = entries.map(([id, b]) => {
                 const def = SKILL_DEFS.find(s => s.id === id) || CONSUMABLE_BUFF_DEFS[id];
                 const pct = Math.max(0, Math.min(100, (b.rem / b.max) * 100));
@@ -2153,6 +2199,11 @@
         let spawnCooldown = 0;
         let basicAttackCooldown = 0;
 
+        function isAutoFarmBossActiveHere() {
+            const st = STAGES[gameState.stageIdx];
+            return !!(gameState.autoFarmBoss && st && st.isBossStage && gameState.stageIdx < gameState.maxUnlockedStage);
+        }
+
         function loadStage(stageIdx) {
             gameState.stageIdx = Math.max(0, Math.min(STAGES.length - 1, stageIdx));
             const st = STAGES[gameState.stageIdx];
@@ -2178,9 +2229,15 @@
             const skillSpritesLayer = document.getElementById('skillSpritesLayer');
             if (skillSpritesLayer) skillSpritesLayer.innerHTML = '';
 
-            const initialCount = st.isSwarmStage ? 4 : 3;
-            for (let i = 0; i < initialCount; i++) {
-                spawnMonster(false, i * 85);
+            if (isAutoFarmBossActiveHere()) {
+                gameState.bossSpawned = true;
+                gameState.bossTimer = getBossStageMaxSeconds();
+                spawnMonster(true, 20);
+            } else {
+                const initialCount = st.isSwarmStage ? 4 : 3;
+                for (let i = 0; i < initialCount; i++) {
+                    spawnMonster(false, i * 85);
+                }
             }
             updateHud();
         }
@@ -2448,10 +2505,19 @@
             }
 
             if (m.isBoss) {
-                advanceToNextStage();
+                if (isAutoFarmBossActiveHere()) {
+                    // 自動重複刷已通關 BOSS 關：直接原地連續召喚下一隻該關 BOSS
+                    recalcVitals(false);
+                    gameState.stageKills = 0;
+                    gameState.bossSpawned = true;
+                    gameState.bossTimer = getBossStageMaxSeconds();
+                    spawnMonster(true, 20);
+                } else {
+                    advanceToNextStage();
+                }
             } else if (gameState.stageKills >= st.quota) {
                 if (st.isBossStage) {
-                    if (!gameState.bossSpawned && gameState.autoAdvanceStage) {
+                    if (!gameState.bossSpawned && (gameState.autoAdvanceStage || isAutoFarmBossActiveHere())) {
                         spawnStageBoss();
                     }
                 } else if (gameState.autoAdvanceStage) {
@@ -2604,11 +2670,18 @@
             gameState.stageTimeSpent[gameState.stageIdx] = (gameState.stageTimeSpent[gameState.stageIdx] || 0) + rawDt;
 
             domCleanupTimer += rawDt;
-            if (domCleanupTimer >= 12) {
+            if (domCleanupTimer >= 6) {
                 domCleanupTimer = 0;
                 const sLayer = document.getElementById('skillSpritesLayer');
-                if (sLayer && sLayer.children.length > 16) {
-                    while (sLayer.children.length > 10) sLayer.firstElementChild.remove();
+                if (sLayer && sLayer.children.length > 12) {
+                    while (sLayer.children.length > 6) sLayer.firstElementChild.remove();
+                }
+                const mLayer = document.getElementById('monstersLayer');
+                if (mLayer && mLayer.children.length > gameState.monsters.length + 2) {
+                    const activeUids = new Set(gameState.monsters.map(m => `mob_${m.uid}`));
+                    Array.from(mLayer.children).forEach(node => {
+                        if (!activeUids.has(node.id)) node.remove();
+                    });
                 }
                 if (gameState.damageLog.length > 500) {
                     gameState.damageLog.splice(0, gameState.damageLog.length - 500);
@@ -2632,17 +2705,27 @@
             if (gameState.bossSpawned) {
                 gameState.bossTimer -= scaledDt;
                 if (gameState.bossTimer <= 0) {
-                    const retreatIdx = Math.max(0, gameState.stageIdx - 1);
                     const maxSec = getBossStageMaxSeconds();
-                    showToast(`⏰ ${maxSec} 秒內未擊敗魔王，挑戰失敗退回上一關！`);
-                    recalcVitals(true);
-                    loadStage(retreatIdx);
+                    if (isAutoFarmBossActiveHere()) {
+                        showToast(`⏰ ${maxSec} 秒內未擊敗魔王，自動刷王重新挑戰本關 BOSS！`);
+                        recalcVitals(true);
+                        loadStage(gameState.stageIdx);
+                    } else {
+                        const retreatIdx = Math.max(0, gameState.stageIdx - 1);
+                        showToast(`⏰ ${maxSec} 秒內未擊敗魔王，挑戰失敗退回上一關！`);
+                        recalcVitals(true);
+                        loadStage(retreatIdx);
+                    }
                     saveGameProgress(true);
                     return;
                 }
             }
 
             checkAutoBuyPotions();
+
+            if (isAutoFarmBossActiveHere() && !gameState.bossSpawned && gameState.monsters.length === 0) {
+                spawnStageBoss();
+            }
 
             if (gameState.autoBattle) {
                 if (gameState.hp < gameState.maxHp * 0.45 && gameState.hpPots > 0) usePotion('hp');
@@ -3297,6 +3380,12 @@
                 btnBattle.className = `px-1.5 sm:px-2.5 py-1.5 rounded-xl ${gameState.autoBattle ? 'bg-emerald-600 hover:bg-emerald-500 border-emerald-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-2 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap`;
             }
 
+            const btnFarmBoss = document.getElementById('btnAutoFarmBoss');
+            if (btnFarmBoss) {
+                btnFarmBoss.textContent = `👹 刷王:${gameState.autoFarmBoss ? '開' : '關'}`;
+                btnFarmBoss.className = `px-1.5 sm:px-2.5 py-1.5 rounded-xl ${gameState.autoFarmBoss ? 'bg-rose-600 hover:bg-rose-500 border-rose-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-2 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap`;
+            }
+
             const btnPot = document.getElementById('btnAutoBuyPot');
             if (btnPot) {
                 btnPot.textContent = `🧪 補水:${gameState.autoBuyPots ? '開' : '關'}`;
@@ -3326,70 +3415,24 @@
             saveGameProgress(true);
         }
 
-        function toggleAutoBuyPotions() {
-            gameState.autoBuyPots = !gameState.autoBuyPots;
+        function toggleAutoFarmBoss() {
+            gameState.autoFarmBoss = !gameState.autoFarmBoss;
+            if (gameState.autoFarmBoss && gameState.autoAdvanceStage) {
+                gameState.autoAdvanceStage = false;
+            }
             refreshControlButtonsUi();
             saveGameProgress(true);
-            showToast(gameState.autoBuyPots
-                ? `🧪 已開啟自動補水（紅/藍水低於 ${gameState.autoBuyThreshold} 瓶時各補買 10 瓶）`
-                : '🧪 已關閉自動補水');
-        }
 
-        function cycleAutoBuyThreshold() {
-            const presets = [5, 10, 15, 20, 30, 50];
-            const idx = presets.indexOf(gameState.autoBuyThreshold);
-            gameState.autoBuyThreshold = presets[(idx + 1) % presets.length];
-            refreshControlButtonsUi();
-            saveGameProgress(true);
-            showToast(`🧪 自動補水門檻設為：低於 ${gameState.autoBuyThreshold} 瓶`);
-        }
-
-        function setCustomAutoBuyThreshold(val) {
-            const n = Math.max(1, Math.min(98, parseInt(val, 10) || 10));
-            gameState.autoBuyThreshold = n;
-            refreshControlButtonsUi();
-            saveGameProgress(true);
-        }
-
-        function toggleAutoAdvance() {
-            gameState.autoAdvanceStage = !gameState.autoAdvanceStage;
-            refreshControlButtonsUi();
-            updateHud();
-            saveGameProgress(true);
-        }
-
-        function cycleGameSpeed() {
-            const speeds = [1, 2, 4, 8, 16];
-            const next = speeds[(speeds.indexOf(gameState.gameSpeed) + 1) % speeds.length];
-            gameState.gameSpeed = next;
-            refreshControlButtonsUi();
-        }
-
-        // ============================================================================
-        // 8. 通用視窗控制、世界地圖、技能書、商店、成就與統計視窗
-        // ============================================================================
-        let currentModalType = null;
-        function openModal(type) {
-            currentModalType = type;
-            const overlay = document.getElementById('modalOverlay');
-            const titleEl = document.getElementById('modalTitle');
-            overlay.classList.remove('hidden');
-
-            if (type === 'map') {
-                titleEl.textContent = '🗺️ 楓之谷世界地圖 · 85 道試煉關卡';
-                renderMapModal();
-            } else if (type === 'skills') {
-                titleEl.textContent = '📖 弓箭手職業技能書 (1～五轉)';
-                renderSkillModal();
-            } else if (type === 'shop') {
-                titleEl.textContent = '🏪 弓箭手村裝備、藥水與寵物商店';
-                renderShopModal();
-            } else if (type === 'achievements') {
-                titleEl.textContent = `🏆 冒險家成就殿堂 (${ACHIEVEMENT_DEFS.length} 項里程碑)`;
-                renderAchievementsModal();
-            } else if (type === 'stats') {
-                titleEl.textContent = '📊 獵人冒險家生涯統計數據';
-                renderStatsModal();
+            const st = STAGES[gameState.stageIdx];
+            if (gameState.autoFarmBoss) {
+                if (st && st.isBossStage && gameState.stageIdx < gameState.maxUnlockedStage) {
+                    loadStage(gameState.stageIdx);
+                    showToast(`👹 已開啟自動刷王！無限重複召喚【${st.boss.name}】！`);
+                } else {
+                    showToast('👹 已開啟自動刷王！請透過【🗺️ 地圖】傳送至任一已通關的 BOSS 關卡即可無限重複刷王！');
+                }
+            } else {
+                showToast('👹 已關閉自動刷王');
             }
         }
 
@@ -3510,6 +3553,73 @@
             renderHotbar();
             renderSkillModal();
             saveGameProgress(true);
+        }
+
+        function toggleAutoBuyPotions() {
+            gameState.autoBuyPots = !gameState.autoBuyPots;
+            refreshControlButtonsUi();
+            saveGameProgress(true);
+            showToast(gameState.autoBuyPots
+                ? `🧪 已開啟自動補水（紅/藍水低於 ${gameState.autoBuyThreshold} 瓶時各補買 10 瓶）`
+                : '🧪 已關閉自動補水');
+        }
+
+        function cycleAutoBuyThreshold() {
+            const presets = [5, 10, 15, 20, 30, 50];
+            const idx = presets.indexOf(gameState.autoBuyThreshold);
+            gameState.autoBuyThreshold = presets[(idx + 1) % presets.length];
+            refreshControlButtonsUi();
+            saveGameProgress(true);
+            showToast(`🧪 自動補水門檻設為：低於 ${gameState.autoBuyThreshold} 瓶`);
+        }
+
+        function setCustomAutoBuyThreshold(val) {
+            const n = Math.max(1, Math.min(98, parseInt(val, 10) || 10));
+            gameState.autoBuyThreshold = n;
+            refreshControlButtonsUi();
+            saveGameProgress(true);
+        }
+
+        function toggleAutoAdvance() {
+            gameState.autoAdvanceStage = !gameState.autoAdvanceStage;
+            if (gameState.autoAdvanceStage && gameState.autoFarmBoss) {
+                gameState.autoFarmBoss = false;
+            }
+            refreshControlButtonsUi();
+            updateHud();
+            saveGameProgress(true);
+        }
+
+        function cycleGameSpeed() {
+            const speeds = [1, 2, 4, 8, 16];
+            const next = speeds[(speeds.indexOf(gameState.gameSpeed) + 1) % speeds.length];
+            gameState.gameSpeed = next;
+            refreshControlButtonsUi();
+        }
+
+        let currentModalType = null;
+        function openModal(type) {
+            currentModalType = type;
+            const overlay = document.getElementById('modalOverlay');
+            const titleEl = document.getElementById('modalTitle');
+            overlay.classList.remove('hidden');
+
+            if (type === 'map') {
+                titleEl.textContent = '🗺️ 楓之谷世界地圖 · 85 道試煉關卡';
+                renderMapModal();
+            } else if (type === 'skills') {
+                titleEl.textContent = '📖 弓箭手職業技能書 (1～五轉)';
+                renderSkillModal();
+            } else if (type === 'shop') {
+                titleEl.textContent = '🏪 弓箭手村裝備、藥水與寵物商店';
+                renderShopModal();
+            } else if (type === 'achievements') {
+                titleEl.textContent = `🏆 冒險家成就殿堂 (${ACHIEVEMENT_DEFS.length} 項里程碑)`;
+                renderAchievementsModal();
+            } else if (type === 'stats') {
+                titleEl.textContent = '📊 獵人冒險家生涯統計數據';
+                renderStatsModal();
+            }
         }
 
         function upgradeSkill(skillId, addPts) {
@@ -3924,11 +4034,12 @@
 
             const parts = [];
             if (def.slot === 'weapon') {
-                const bonusAtk = scSucc * 5;
-                const totalAtk = (def.atk || 0) + bonusAtk;
+                const baseWithFlat = (def.atk || 0) + scSucc * 5;
+                const totalAtk = Math.round(baseWithFlat * (1 + 0.01 * scSucc));
+                const bonusAtk = totalAtk - (def.atk || 0);
                 parts.push(bonusAtk > 0
-                    ? `<span class="text-emerald-700 font-black">攻擊 +${totalAtk} (+${bonusAtk})</span>`
-                    : `攻擊 +${totalAtk}`);
+                    ? `<span class="text-emerald-700 font-black">攻擊 +${totalAtk.toLocaleString()} (+${bonusAtk.toLocaleString()})</span>`
+                    : `攻擊 +${totalAtk.toLocaleString()}`);
             } else if (def.slot === 'gloves') {
                 const bonusAtk = scSucc * 3;
                 const totalAtk = (def.atk || 0) + bonusAtk;
@@ -3963,7 +4074,7 @@
                 if (def.def) parts.push(`防禦 +${def.def}`);
             }
 
-            if (def.slot === 'weapon') parts.push('每+1: 攻+5');
+            if (def.slot === 'weapon') parts.push('每+1: (攻+5)×(1+1%×+數)');
             else if (def.slot === 'gloves') parts.push('每+1: 攻+3');
             else parts.push('每+1: 防+5/HP+30');
             parts.push(`上限${maxSlots}卷`);
@@ -4508,6 +4619,7 @@
                 stageIdx: gameState.stageIdx,
                 maxUnlockedStage: gameState.maxUnlockedStage,
                 autoBattle: gameState.autoBattle,
+                autoFarmBoss: gameState.autoFarmBoss,
                 autoAdvanceStage: gameState.autoAdvanceStage,
                 autoBuyPots: gameState.autoBuyPots,
                 autoBuyThreshold: gameState.autoBuyThreshold,
@@ -4777,6 +4889,7 @@
             gameState.maxUnlockedStage = Math.max(0, Math.min(STAGES.length - 1, data.maxUnlockedStage || 0));
             gameState.stageIdx = Math.max(0, Math.min(gameState.maxUnlockedStage, data.stageIdx || 0));
             gameState.autoBattle = data.autoBattle !== false;
+            gameState.autoFarmBoss = !!data.autoFarmBoss;
             gameState.autoAdvanceStage = data.autoAdvanceStage !== false;
             gameState.autoBuyPots = !!data.autoBuyPots;
             gameState.autoBuyThreshold = Math.max(1, Math.min(98, data.autoBuyThreshold || 10));
