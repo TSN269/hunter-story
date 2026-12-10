@@ -513,9 +513,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（刷王效率平衡與累計SP門檻調整 => v0.7.7）
+        // 0. 版本號進位計算（角色升級經驗曲線與同關卡等級遞減重構 => v0.7.9）
         // ============================================================================
-        const REVISION_COUNT = 77;
+        const REVISION_COUNT = 79;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -527,9 +527,33 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.7.7',
+                ver: 'v0.7.9',
                 date: '當前最新版本',
                 highlight: true,
+                items: [
+                    '📈 重構角色全等級升級所需經驗值曲線（Lv.1 ～ Lv.200）：一轉、二轉、三轉、四轉至 Lv.200 封頂採用更明確的階段式指數成長，高等級所需經驗顯著拉開差距！',
+                    '⚖️ 強化「同關卡等級壓制經驗遞減」：只要角色等級超過關卡建議等級（lv > recLv）即刻開始遞減經驗倍率（超等 10 級後大幅衰減，最低降至 1%），徹底解決停留在同一個低等關卡連升數十級卻感覺效率不變的問題！',
+                    '📊 經驗值進度條與統計新增精確經驗值顯示（目前 EXP / 升級所需 EXP），方便直觀掌握升級門檻變化。'
+                ]
+            },
+            {
+                ver: 'v0.7.8',
+                date: '關卡建議等級與經驗提示',
+                items: [
+                    '📉 新增「楓之谷等級壓制經驗遞減機制」與世界地圖「建議 Lv.X / 經驗倍率提示標籤」。'
+                ]
+            },
+            {
+                ver: 'v0.7.7',
+                date: '刷王效率平衡與累計SP門檻調整',
+                items: [
+                    '⚖️ 平衡「👹 刷王」重複刷已通關 BOSS 的經驗與楓幣效率：重複刷王調整為 1.5 倍並加入 0.65 秒重生過渡。',
+                    '📖 更新各轉職累計前置 SP 門檻：6 → 66 → 186 → 336 → 546 點！'
+                ]
+            },
+            {
+                ver: 'v0.7.7',
+                date: '刷王效率平衡與累計SP門檻調整',
                 items: [
                     '⚖️ 平衡「👹 刷王」重複刷已通關 BOSS 的經驗與楓幣效率：重複刷王不再給予首通級別的 4.5 倍經驗爆發（調整為 1.5 倍並加入 0.65 秒重生過渡），避免秒殺前期低等 BOSS 的練功效率與推進最高關卡持平，刷王將專注於快速累積 BOSS 討伐成就！',
                     '📖 更新各轉職累計前置 SP 門檻：一轉需【初心者】6 點 → 二轉需【初心者 ～ 一轉·弓箭手】累計 66 點 → 三轉需【初心者 ～ 二轉·獵人】累計 186 點 → 四轉需【初心者 ～ 三轉·遊俠】累計 336 點 → 五轉需【初心者 ～ 四轉·箭神】累計 546 點！'
@@ -848,15 +872,28 @@
         ];
 
         function getRequiredExpForLevel(lv) {
-            if (lv < 10) return Math.round(90 + lv * lv * 14);
-            if (lv < 30) return Math.round(1450 + Math.pow(lv - 9, 2.15) * 48);
-            if (lv < 70) return Math.round(28000 + Math.pow(lv - 29, 2.25) * 190);
-            if (lv < 120) return Math.round(520000 + Math.pow(lv - 69, 2.35) * 850);
-            return Math.round(6800000 + Math.pow(lv - 119, 2.45) * 3200);
+            const safeLv = Math.max(1, Math.floor(lv));
+            if (safeLv < 10) {
+                return Math.round(100 + Math.pow(safeLv, 2.2) * 22);
+            }
+            if (safeLv < 30) {
+                return Math.round(2800 + Math.pow(safeLv - 9, 2.35) * 145);
+            }
+            if (safeLv < 70) {
+                return Math.round(185000 + Math.pow(safeLv - 29, 2.48) * 1450);
+            }
+            if (safeLv < 120) {
+                return Math.round(14500000 + Math.pow(safeLv - 69, 2.62) * 24000);
+            }
+            if (safeLv < 160) {
+                return Math.round(680000000 + Math.pow(safeLv - 119, 2.75) * 420000);
+            }
+            return Math.round(12500000000 + Math.pow(safeLv - 159, 2.95) * 4800000);
         }
 
         function formatCompactNum(n) {
             const val = Math.max(0, Math.round(n));
+            if (val >= 1000000000000) return `${(val / 1000000000000).toFixed(2)}兆`;
             if (val >= 100000000) return `${(val / 100000000).toFixed(2)}億`;
             if (val >= 1000000) return `${(val / 10000).toFixed(1)}萬`;
             return val.toLocaleString();
@@ -881,6 +918,7 @@
                     const bossInfo = isBossStage
                         ? { name: cleanStageName, id: matchedBoss.id }
                         : matchedBoss;
+                    const recLv = Math.min(200, Math.max(1, Math.round(1 + idx * 2.38)));
                     STAGES.push({
                         idx,
                         num: idx + 1,
@@ -888,6 +926,7 @@
                         regionName: reg.name,
                         bgUrl: reg.bg,
                         name: cleanStageName,
+                        recLv,
                         isBossStage,
                         isSwarmStage,
                         quota: isBossStage ? 5 : (isSwarmStage ? 14 : 10),
@@ -902,6 +941,18 @@
                 });
             });
         })();
+
+        function getStageLevelExpMultiplier(stageOrIdx) {
+            const st = typeof stageOrIdx === 'number' ? (STAGES[stageOrIdx] || STAGES[0]) : (stageOrIdx || STAGES[0]);
+            const recLv = st.recLv || 1;
+            const lvDiff = gameState.level - recLv;
+            if (lvDiff <= 0) return 1.0;
+            if (lvDiff <= 10) {
+                return Math.max(0.45, +(1.0 - lvDiff * 0.055).toFixed(3));
+            }
+            const extraOver = lvDiff - 10;
+            return Math.max(0.01, +(0.45 * Math.pow(0.86, extraOver)).toFixed(3));
+        }
 
         // 完整初心者 + 1～4 轉 + 五轉·??? 技能樹
         const SKILL_DEFS = [
@@ -2063,7 +2114,7 @@
             setWidth('barMpFill', `${mpPct}%`);
             setText('barMpText', `[${formatCompactNum(Math.ceil(gameState.mp))}/${formatCompactNum(gameState.maxMp)}]`);
             setWidth('barExpFill', `${expPct}%`);
-            setText('barExpText', isMaxLv ? 'MAX (Lv.200)' : `${expPct.toFixed(1)}%`);
+            setText('barExpText', isMaxLv ? 'MAX (Lv.200)' : `${formatCompactNum(gameState.exp)}/${formatCompactNum(gameState.maxExp)} (${expPct.toFixed(1)}%)`);
 
             setText('uiHpPotCount', gameState.hpPots);
             setText('uiMpPotCount', gameState.mpPots);
@@ -2461,10 +2512,11 @@
             const isRepeatBossFarm = m.isBoss && isAutoFarmBossActiveHere();
             const hasExpCoupon = gameState.buffs.exp_coupon && gameState.buffs.exp_coupon.rem > 0;
             const fifthExpBonus = 1 + getFifthJobBonuses().expPct / 100;
-            const expMult = (hasExpCoupon ? 2.0 : 1.0) * fifthExpBonus;
+            const lvPenaltyMult = getStageLevelExpMultiplier(st);
+            const expMult = (hasExpCoupon ? 2.0 : 1.0) * fifthExpBonus * lvPenaltyMult;
             const bossExpFactor = isRepeatBossFarm ? 1.5 : 4.5;
             const bossMesoFactor = isRepeatBossFarm ? 1.5 : 5.0;
-            const expGain = Math.round((m.isBoss ? st.expReward * bossExpFactor : st.expReward) * expMult);
+            const expGain = Math.max(1, Math.round((m.isBoss ? st.expReward * bossExpFactor : st.expReward) * expMult));
             const mesoGain = m.isBoss ? Math.round(st.mesoReward * bossMesoFactor) : st.mesoReward;
 
             gameState.mesos += mesoGain;
@@ -3549,6 +3601,10 @@
                     ${pageStages.map(st => {
                         const unlocked = st.idx <= gameState.maxUnlockedStage;
                         const isCur = st.idx === gameState.stageIdx;
+                        const lvExpPct = Math.round(getStageLevelExpMultiplier(st) * 100);
+                        const lvEffBadge = lvExpPct < 100
+                            ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black">建議 Lv.${st.recLv} · 經驗 ${lvExpPct}%</span>`
+                            : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-black">建議 Lv.${st.recLv} · 經驗 100%</span>`;
                         const typeBadge = st.isBossStage
                             ? '<span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-black">BOSS 關</span>'
                             : (st.isSwarmStage ? '<span class="px-2 py-0.5 rounded bg-orange-500 text-white text-[10px] font-black">暴走關</span>' : '<span class="px-2 py-0.5 rounded bg-slate-700 text-white text-[10px] font-black">一般關</span>');
@@ -3558,9 +3614,10 @@
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <span class="font-black text-sm text-slate-900">第 ${st.num} 關 · ${st.name}</span>
                                         ${typeBadge}
+                                        ${lvEffBadge}
                                     </div>
                                     <div class="text-xs font-bold text-slate-600 mt-0.5">
-                                        地區：${st.regionName} · 登場怪物：${st.isBossStage ? st.boss.name : st.mob.name} · 怪物 HP: ${st.mobHp.toLocaleString()} · 經驗: +${st.expReward.toLocaleString()} · 楓幣: +${st.mesoReward.toLocaleString()}
+                                        地區：${st.regionName} · 登場怪物：${st.isBossStage ? st.boss.name : st.mob.name} · 怪物 HP: ${st.mobHp.toLocaleString()} · 基礎經驗: +${st.expReward.toLocaleString()} · 楓幣: +${st.mesoReward.toLocaleString()}
                                     </div>
                                 </div>
                                 <button onclick="selectStageFromMap(${st.idx})" ${unlocked ? '' : 'disabled'} class="px-3.5 py-1.5 rounded-xl text-xs font-black border shrink-0 ${isCur ? 'bg-emerald-600 text-white border-emerald-800' : (unlocked ? 'bg-blue-600 hover:bg-blue-500 text-white border-blue-800' : 'bg-slate-300 text-slate-500 border-slate-400')}">
@@ -4627,6 +4684,7 @@
 
             const charStatCards = [
                 { icon: '⚔️', label: '物理攻擊力 (ATK)', val: `${heroSt.atk.toLocaleString()} (五轉 +${fifth.atkPct}%)` },
+                { icon: '⭐', label: '當前等級經驗需求', val: gameState.level >= MAX_PLAYER_LEVEL ? 'MAX (Lv.200)' : `${formatCompactNum(gameState.exp)} / ${formatCompactNum(gameState.maxExp)}` },
                 { icon: '❤️', label: '最大生命值 (HP)', val: heroSt.maxHp.toLocaleString() },
                 { icon: '💧', label: '最大魔力值 (MP)', val: heroSt.maxMp.toLocaleString() },
                 { icon: '🛡️', label: '物理防禦力 (DEF)', val: heroSt.def.toLocaleString() },
@@ -4784,13 +4842,14 @@
             const st = STAGES[gameState.stageIdx] || STAGES[0];
             const heroSt = getHeroStats();
             const fifthExpBonus = 1 + getFifthJobBonuses().expPct / 100;
+            const lvPenaltyMult = getStageLevelExpMultiplier(st);
             const avgCritMult = 1 + (heroSt.critRate / 100) * (heroSt.critMult - 1);
             const effectiveDps = (heroSt.atk * avgCritMult) / Math.max(0.11, heroSt.attackInterval);
             const spd = Math.max(1, gameState.gameSpeed || 1);
 
             const simSecPerHour = 3600 * spd;
             const killsPer60m = Math.max(1, Math.floor((effectiveDps * simSecPerHour) / Math.max(1, st.mobHp)));
-            const expPer60m = Math.round(killsPer60m * st.expReward * fifthExpBonus);
+            const expPer60m = Math.max(1, Math.round(killsPer60m * st.expReward * fifthExpBonus * lvPenaltyMult));
             const mesoPer60m = Math.round(killsPer60m * st.mesoReward);
 
             const totalKills = killsPer60m * offlineHours;
@@ -5271,8 +5330,9 @@
                 const estKills = Math.floor((effectiveDps * scaledChunk) / avgMobHp);
                 if (estKills <= 0) continue;
 
-                const expMult = (hadExpCoupon ? 2.0 : 1.0) * fifthExpBonus;
-                const totalExpGain = Math.round(estKills * st.expReward * expMult);
+                const lvPenaltyMult = getStageLevelExpMultiplier(st);
+                const expMult = (hadExpCoupon ? 2.0 : 1.0) * fifthExpBonus * lvPenaltyMult;
+                const totalExpGain = Math.max(1, Math.round(estKills * st.expReward * expMult));
                 const totalMesoGain = Math.round(estKills * st.mesoReward);
 
                 gameState.stats.totalKills += estKills;
