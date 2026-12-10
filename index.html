@@ -229,7 +229,7 @@
             <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between border-b-2 border-amber-500/80">
                 <div class="flex items-center gap-2">
                     <span class="text-lg">📢</span>
-                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.7.3</h2>
+                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.7.5</h2>
                 </div>
                 <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950">✕</button>
             </div>
@@ -513,9 +513,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（五轉Lv.200限制、完整屬性卡片與商店楓幣即時更新 => v0.7.4）
+        // 0. 版本號進位計算（累計轉職前置SP條件完整對齊 => v0.7.6）
         // ============================================================================
-        const REVISION_COUNT = 74;
+        const REVISION_COUNT = 76;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -527,11 +527,25 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.7.4',
+                ver: 'v0.7.6',
                 date: '當前最新版本',
                 highlight: true,
                 items: [
-                    '🌌 調整「五轉·???」解鎖條件為：角色達到 Lv.200 且四轉投入滿 210 點 SP。',
+                    '📖 完整對齊各轉職技能累計 SP 解鎖規則（等級條件不變）：一轉需【初心者】6 點 → 二轉需【初心者 ～ 一轉·弓箭手】累計 60 點 → 三轉需【初心者 ～ 二轉·獵人】累計 120 點 → 四轉需【初心者 ～ 三轉·遊俠】累計 150 點 → 五轉需【初心者 ～ 四轉·箭神】累計 210 點！'
+                ]
+            },
+            {
+                ver: 'v0.7.5',
+                date: '累計轉職前置SP條件',
+                items: [
+                    '📖 調整各轉職技能前置 SP 條件為「初心者 ～ 前一轉累計投入點數」。'
+                ]
+            },
+            {
+                ver: 'v0.7.4',
+                date: '五轉Lv.200限制與完整屬性統計',
+                items: [
+                    '🌌 調整「五轉·???」解鎖條件為：角色達到 Lv.200 且累計投入滿 210 點 SP。',
                     '📊 「統計」完整戰鬥屬性補齊「⚔️ 物理攻擊力 (ATK)」明細與「🌟 五轉被動總加成」總覽卡片。',
                     '💰 「商店」持有楓幣與可購買／可強化按鈕改為即時動態更新，開啟商店掛機時金額與按鈕狀態會自動同步！'
                 ]
@@ -3546,21 +3560,32 @@
                 .reduce((sum, s) => sum + getSkillLv(s.id), 0);
         }
 
+        function getCumulativeSpentSpUpToTier(maxTier) {
+            return SKILL_DEFS
+                .filter(s => s.tier <= maxTier && s.type !== 'sealed')
+                .reduce((sum, s) => sum + getSkillLv(s.id), 0);
+        }
+
         function isSkillTierUnlocked(tier) {
             const j = JOB_TIERS[tier];
             if (!j) return false;
-            if (tier <= 4) return gameState.jobIdx >= tier;
-            return gameState.level >= j.reqLv && getSpentSpInTier(4) >= (j.reqPrevSp || 210);
+            const lvOk = tier <= 4 ? (gameState.jobIdx >= tier) : (gameState.level >= j.reqLv);
+            if (!lvOk) return false;
+            if (tier <= 0) return true;
+            return getCumulativeSpentSpUpToTier(tier - 1) >= (j.reqPrevSp || 0);
         }
 
         function getTierPrereqStatus(tier) {
-            if (tier <= 0) return { ok: true, prevName: '', spent: 0, req: 0 };
+            if (tier <= 0) return { ok: true, rangeLabel: '', spent: 0, req: 0 };
             const prevTier = tier - 1;
             const req = JOB_TIERS[tier].reqPrevSp || 0;
-            const spent = getSpentSpInTier(prevTier);
+            const spent = getCumulativeSpentSpUpToTier(prevTier);
+            const rangeLabel = prevTier === 0
+                ? JOB_TIERS[0].name
+                : `${JOB_TIERS[0].name} ～ ${JOB_TIERS[prevTier].name}`;
             return {
                 ok: spent >= req,
-                prevName: JOB_TIERS[prevTier].name,
+                rangeLabel,
                 spent,
                 req
             };
@@ -3595,7 +3620,7 @@
             }
             const prereq = getTierPrereqStatus(def.tier);
             if (!prereq.ok) {
-                showToast(`🔒 需先在【${prereq.prevName}】投入至少 ${prereq.req} 點 SP（目前 ${prereq.spent}/${prereq.req}）！`);
+                showToast(`🔒 需先在【${prereq.rangeLabel}】累計投入至少 ${prereq.req} 點 SP（目前 ${prereq.spent}/${prereq.req}）！`);
                 return;
             }
             const curLv = getSkillLv(skillId);
@@ -3666,12 +3691,12 @@
                             🔄 重置技能點數
                         </button>
                     </div>
-                    <span class="text-slate-600">前置規則：初心者滿 6 點 → 一轉滿 60 點 → 二轉滿 120 點 → 三轉滿 150 點 → 四轉滿 210 點 (Lv.200)</span>
+                    <span class="text-slate-600">累計前置：初心者 6 點 → 初心者～一轉 60 點 → 初心者～二轉 120 點 → 初心者～三轉 150 點 → 初心者～四轉 210 點 (Lv.200)</span>
                 </div>
                 <div class="flex flex-wrap gap-1.5">${tierTabs}</div>
                 ${(jobLocked || !prereq.ok) && gameState.skillTabTier > 0 ? `
                     <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-xs font-black text-rose-800 flex flex-wrap items-center justify-between gap-2">
-                        <span>🔒 解鎖條件：需達成 Lv.${tierMeta.reqLv} 且在【${prereq.prevName}】投入至少 ${prereq.req} 點 SP</span>
+                        <span>🔒 解鎖條件：需達成 Lv.${tierMeta.reqLv} 且在【${prereq.rangeLabel}】累計投入至少 ${prereq.req} 點 SP</span>
                         <span class="px-2 py-0.5 rounded bg-rose-600 text-white">Lv.${gameState.level}/${tierMeta.reqLv} · ${prereq.spent}/${prereq.req} 點</span>
                     </div>
                 ` : ''}
