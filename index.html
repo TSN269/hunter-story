@@ -513,9 +513,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（累計轉職前置SP條件完整對齊 => v0.7.6）
+        // 0. 版本號進位計算（刷王效率平衡與累計SP門檻調整 => v0.7.7）
         // ============================================================================
-        const REVISION_COUNT = 76;
+        const REVISION_COUNT = 77;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -527,11 +527,19 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.7.6',
+                ver: 'v0.7.7',
                 date: '當前最新版本',
                 highlight: true,
                 items: [
-                    '📖 完整對齊各轉職技能累計 SP 解鎖規則（等級條件不變）：一轉需【初心者】6 點 → 二轉需【初心者 ～ 一轉·弓箭手】累計 60 點 → 三轉需【初心者 ～ 二轉·獵人】累計 120 點 → 四轉需【初心者 ～ 三轉·遊俠】累計 150 點 → 五轉需【初心者 ～ 四轉·箭神】累計 210 點！'
+                    '⚖️ 平衡「👹 刷王」重複刷已通關 BOSS 的經驗與楓幣效率：重複刷王不再給予首通級別的 4.5 倍經驗爆發（調整為 1.5 倍並加入 0.65 秒重生過渡），避免秒殺前期低等 BOSS 的練功效率與推進最高關卡持平，刷王將專注於快速累積 BOSS 討伐成就！',
+                    '📖 更新各轉職累計前置 SP 門檻：一轉需【初心者】6 點 → 二轉需【初心者 ～ 一轉·弓箭手】累計 66 點 → 三轉需【初心者 ～ 二轉·獵人】累計 186 點 → 四轉需【初心者 ～ 三轉·遊俠】累計 336 點 → 五轉需【初心者 ～ 四轉·箭神】累計 546 點！'
+                ]
+            },
+            {
+                ver: 'v0.7.6',
+                date: '累計轉職前置SP條件對齊',
+                items: [
+                    '📖 完整對齊各轉職技能累計 SP 解鎖規則。'
                 ]
             },
             {
@@ -752,10 +760,10 @@
         const JOB_TIERS = [
             { tier: 0, name: '初心者', reqLv: 1, reqPrevSp: 0, bowId: 1452002, hatId: 1002010, topId: 1040036, bottomId: 1060026 },
             { tier: 1, name: '一轉·弓箭手', reqLv: 10, reqPrevSp: 6, bowId: 1452002, hatId: 1002016, topId: 1040046, bottomId: 1060035 },
-            { tier: 2, name: '二轉·獵人', reqLv: 30, reqPrevSp: 60, bowId: 1452016, hatId: 1002235, topId: 1040076, bottomId: 1060065 },
-            { tier: 3, name: '三轉·遊俠', reqLv: 70, reqPrevSp: 120, bowId: 1452019, hatId: 1002375, topId: 1050076, bottomId: null },
-            { tier: 4, name: '四轉·箭神', reqLv: 120, reqPrevSp: 150, bowId: 1452045, hatId: 1002553, topId: 1050126, bottomId: null },
-            { tier: 5, name: '五轉·???', reqLv: 200, reqPrevSp: 210, bowId: 1452269, hatId: 1005982, topId: 1042435, bottomId: 1062286 }
+            { tier: 2, name: '二轉·獵人', reqLv: 30, reqPrevSp: 66, bowId: 1452016, hatId: 1002235, topId: 1040076, bottomId: 1060065 },
+            { tier: 3, name: '三轉·遊俠', reqLv: 70, reqPrevSp: 186, bowId: 1452019, hatId: 1002375, topId: 1050076, bottomId: null },
+            { tier: 4, name: '四轉·箭神', reqLv: 120, reqPrevSp: 336, bowId: 1452045, hatId: 1002553, topId: 1050126, bottomId: null },
+            { tier: 5, name: '五轉·???', reqLv: 200, reqPrevSp: 546, bowId: 1452269, hatId: 1005982, topId: 1042435, bottomId: 1062286 }
         ];
 
         const MAP_REGIONS = [
@@ -2160,6 +2168,7 @@
         let monsterUidCounter = 1;
         let spawnCooldown = 0;
         let basicAttackCooldown = 0;
+        let bossRespawnDelay = 0;
 
         function isAutoFarmBossActiveHere() {
             const st = STAGES[gameState.stageIdx];
@@ -2173,6 +2182,7 @@
             gameState.stageKills = 0;
             gameState.bossSpawned = false;
             gameState.bossTimer = getBossStageMaxSeconds();
+            bossRespawnDelay = 0;
             gameState.arrows = [];
             gameState.monsters = [];
             gameState.drops = [];
@@ -2448,11 +2458,14 @@
             gameState.stats.totalKills += 1;
             if (m.isBoss) gameState.stats.bossKills += 1;
 
+            const isRepeatBossFarm = m.isBoss && isAutoFarmBossActiveHere();
             const hasExpCoupon = gameState.buffs.exp_coupon && gameState.buffs.exp_coupon.rem > 0;
             const fifthExpBonus = 1 + getFifthJobBonuses().expPct / 100;
             const expMult = (hasExpCoupon ? 2.0 : 1.0) * fifthExpBonus;
-            const expGain = Math.round((m.isBoss ? st.expReward * 4.5 : st.expReward) * expMult);
-            const mesoGain = m.isBoss ? Math.round(st.mesoReward * 5.0) : st.mesoReward;
+            const bossExpFactor = isRepeatBossFarm ? 1.5 : 4.5;
+            const bossMesoFactor = isRepeatBossFarm ? 1.5 : 5.0;
+            const expGain = Math.round((m.isBoss ? st.expReward * bossExpFactor : st.expReward) * expMult);
+            const mesoGain = m.isBoss ? Math.round(st.mesoReward * bossMesoFactor) : st.mesoReward;
 
             gameState.mesos += mesoGain;
             gameState.stats.totalMesosEarned += mesoGain;
@@ -2469,7 +2482,7 @@
                     gameState.stageKills = st.quota;
                     gameState.bossSpawned = true;
                     gameState.bossTimer = getBossStageMaxSeconds();
-                    spawnMonster(true, 20);
+                    bossRespawnDelay = 0.65;
                 } else {
                     advanceToNextStage();
                 }
@@ -2710,6 +2723,12 @@
 
             for (let step = 0; step < subSteps; step++) {
                 const st = STAGES[gameState.stageIdx] || STAGES[0];
+                if (bossRespawnDelay > 0) {
+                    bossRespawnDelay = Math.max(0, bossRespawnDelay - dt);
+                    if (bossRespawnDelay === 0 && gameState.bossSpawned && gameState.monsters.length === 0) {
+                        spawnMonster(true, 20);
+                    }
+                }
                 const maxMobs = st.isSwarmStage ? 6 : 4;
                 spawnCooldown -= dt;
                 if (spawnCooldown <= 0 && gameState.monsters.length < maxMobs && !gameState.bossSpawned) {
@@ -3691,7 +3710,7 @@
                             🔄 重置技能點數
                         </button>
                     </div>
-                    <span class="text-slate-600">累計前置：初心者 6 點 → 初心者～一轉 60 點 → 初心者～二轉 120 點 → 初心者～三轉 150 點 → 初心者～四轉 210 點 (Lv.200)</span>
+                    <span class="text-slate-600">累計前置：初心者 6 點 → 初心者～一轉 66 點 → 初心者～二轉 186 點 → 初心者～三轉 336 點 → 初心者～四轉 546 點 (Lv.200)</span>
                 </div>
                 <div class="flex flex-wrap gap-1.5">${tierTabs}</div>
                 ${(jobLocked || !prereq.ok) && gameState.skillTabTier > 0 ? `
