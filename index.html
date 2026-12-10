@@ -158,7 +158,7 @@
         <div class="relative z-10 w-full max-w-2xl flex flex-col items-center text-center my-auto">
             <div class="mb-1.5 sm:mb-2 inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-slate-900/85 border border-amber-400/80 text-amber-300 text-[11px] sm:text-xs font-black tracking-wider shadow-lg">
                 <span>🍁</span>
-                <span id="introVersionLabel">HUNTER STORY IDLE · v0.7.0</span>
+                <span id="introVersionLabel">HUNTER STORY IDLE · v0.7.3</span>
                 <button onclick="openChangelogModal()" class="ml-0.5 px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black transition">
                     📢 更新公告
                 </button>
@@ -168,7 +168,7 @@
                 楓之谷 · 獵人故事
             </h1>
             <p class="mt-1 text-[11px] sm:text-sm font-bold text-white ms-text-outline px-2">
-                弓箭手 1～五轉全技能 · 78 關冒險試煉 · 經典楓葉衝卷與寵物放置 RPG
+                弓箭手 1～4 轉與五轉奧義 · 85 關冒險試煉 · 經典楓葉衝卷與寵物放置 RPG
             </p>
 
             <div class="mt-3 sm:mt-4 w-full h-36 sm:h-52 rounded-2xl border-4 border-amber-400/90 bg-gradient-to-b from-sky-300/80 to-emerald-700/90 shadow-2xl relative overflow-hidden flex items-end justify-between px-4 sm:px-12 pb-5 sm:pb-6">
@@ -229,7 +229,7 @@
             <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between border-b-2 border-amber-500/80">
                 <div class="flex items-center gap-2">
                     <span class="text-lg">📢</span>
-                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.7.0</h2>
+                    <h2 id="changelogTitle" class="text-sm sm:text-base font-black text-amber-300">版本更新公告 · v0.7.3</h2>
                 </div>
                 <button onclick="closeChangelogModal()" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center border border-rose-950">✕</button>
             </div>
@@ -316,13 +316,13 @@
                     </div>
                 </div>
 
-                <!-- 掛機、自動刷BOSS、自動補水與倍速控制列 -->
+                <!-- 掛機、自動刷王、自動補水與倍速控制列 -->
                 <div class="grid grid-cols-5 sm:flex sm:flex-wrap items-center gap-1 sm:gap-1.5">
                     <button id="btnAutoBattle" onclick="toggleAutoBattle()" class="px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-950 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
                         🤖 戰鬥:開
                     </button>
 
-                    <button id="btnAutoFarmBoss" onclick="toggleAutoFarmBoss()" title="開啟後，在已通關的 BOSS 關卡會直接無限重複召喚該關 BOSS" class="px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white border-2 border-slate-900 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
+                    <button id="btnAutoFarmBoss" onclick="toggleAutoFarmBoss()" title="開啟後針對已通關的 BOSS 關卡直接無限重複刷王" class="px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white border-2 border-slate-900 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap">
                         👹 刷王:關
                     </button>
 
@@ -513,10 +513,9 @@
 
     <script>
         // ============================================================================
-        // 0. 版本號進位計算（自動刷BOSS開關與長時掛機防卡頓根治 => v0.7.1）
+        // 0. 版本號進位計算（五轉Lv.200限制、完整屬性卡片與商店楓幣即時更新 => v0.7.4）
         // ============================================================================
-        const REVISION_COUNT = 71;
-        const MAX_CHARACTER_LEVEL = 200;
+        const REVISION_COUNT = 74;
         function formatRevisionVersion(rev) {
             const safe = Math.max(1, Math.floor(rev));
             const major = Math.floor(safe / 100);
@@ -528,137 +527,66 @@
 
         const CHANGELOG_ENTRIES = [
             {
-                ver: 'v0.7.1',
+                ver: 'v0.7.4',
                 date: '當前最新版本',
                 highlight: true,
                 items: [
-                    '👹 在「🤖 戰鬥」開關右側新增「👹 刷王:開/關」自動刷 BOSS 開關：開啟後，在已通關的 BOSS 關卡將跳過小怪直接無限重複召喚該關 BOSS，快速農取 BOSS 經驗、楓幣與討伐成就！',
-                    '🚀 徹底根除「畫面放久嚴重卡頓」問題：修復每幀（60 FPS）重複重建等級方塊與 BUFF 欄 DOM 造成的瀏覽器記憶體／排版累積卡頓，並最佳化主角攻擊動作與技能動畫快取，長時間連續掛機依然絲滑流暢！'
+                    '🌌 調整「五轉·???」解鎖條件為：角色達到 Lv.200 且四轉投入滿 210 點 SP。',
+                    '📊 「統計」完整戰鬥屬性補齊「⚔️ 物理攻擊力 (ATK)」明細與「🌟 五轉被動總加成」總覽卡片。',
+                    '💰 「商店」持有楓幣與可購買／可強化按鈕改為即時動態更新，開啟商店掛機時金額與按鈕狀態會自動同步！'
+                ]
+            },
+            {
+                ver: 'v0.7.3',
+                date: '關卡長駐防卡頓與技能點即時更新',
+                items: [
+                    '🚀 徹底解決關卡畫面長駐放置時累積卡頓的問題：加入關卡視覺緩衝定時自動清理（flushStageVisualBuffers）與技能精靈動畫節流上限（最多同時 8 個圖層），無需點開再關閉彈窗即可長期維持流暢幀率！',
+                    '✨ 修復技能書視窗開啟期間「可用技能點數 (SP)」不會即時刷新的問題：開啟技能書掛機升級或領取成就獲得 SP 時，視窗內的可用點數與各技能加點按鈕會立即同步更新！'
+                ]
+            },
+            {
+                ver: 'v0.7.2',
+                date: '武器強化乘算公式更新',
+                items: [
+                    '🏹 調整武器強化後總攻擊計算公式為：(原武器攻擊數值 + (卷軸強化攻擊數值 × 強化成功次數)) × (1 + 0.01 × 強化成功次數)。'
+                ]
+            },
+            {
+                ver: 'v0.7.1',
+                date: '自動刷 BOSS 開關與效能優化',
+                items: [
+                    '👹 在「🤖 戰鬥」開關右側新增「👹 刷王:關/開」開關：開啟後針對已通關的 BOSS 關卡可直接無限重複刷該關 BOSS！',
+                    '⚡ 加入 HUD 狀態髒檢查（Dirty Check）與主迴圈重入防呆。'
                 ]
             },
             {
                 ver: 'v0.7.0',
-                date: '武器強化百分比乘算公式',
+                date: '武器強化百分比增幅公式',
                 items: [
-                    '🏹 武器強化後攻擊力計算公式升級為：(原武器攻擊數值 + 強化攻擊數值) × (1 + 0.01 × 強化成功次數)，讓高階神弓強化後的攻擊成長更具威力！'
+                    '🏹 武器強化攻擊力加入百分比成長係數，強化高階神弓威力大幅提升！'
                 ]
             },
             {
                 ver: 'v0.6.9',
-                date: '彈窗防卡頓、Lv.200上限與完整數值統計',
+                date: '等級上限 Lv.200 與完整屬性統計',
                 items: [
-                    '⚡ 徹底修復開啟商店或技能彈窗放置一段時間後，關閉彈窗回到關卡畫面會發生嚴重卡頓的問題：在彈窗遮罩開啟期間暫停背景技能精靈動畫、跳字與升級光柱特效累積，並於關閉彈窗時即時釋放冗餘特效節點！',
-                    '🎖️ 正式設定角色等級上限為 Lv.200：達到 Lv.200 封頂後經驗條顯示 MAX 狀態，不再無限溢出等級！',
-                    '📊 「統計」視窗新增【🧬 角色目前完整戰鬥屬性】總覽區塊：即時顯示 ATK、Max HP、Max MP、防禦力、爆擊率、爆傷加成率、無視防禦、攻擊速度（每秒攻擊次數／間隔）、經驗加成與 BOSS 關卡時限！'
+                    '⭐ 設定角色等級上限為 Lv.200。',
+                    '📊 「統計」視窗新增角色目前完整戰鬥屬性總覽（ATK / HP / MP / 防禦 / 爆擊率 / 爆傷倍率 / 無視防禦 / 攻速）。'
                 ]
             },
             {
                 ver: 'v0.6.8',
-                date: '長時掛機優化與五轉·???技能',
+                date: '五轉·??? 技能系統與長時掛機防卡頓',
                 items: [
-                    '🚀 長時間掛機防卡頓優化：限制傷害／經驗紀錄陣列上限並自動修剪過期資料、限制同屏最大箭矢數與殘留技能 DOM 節點，並強化背景定時器防重疊鎖定，長時間掛機依然流暢不卡頓！',
-                    '🌟 新增「五轉·???」職業分頁（需達 Lv.150 且四轉投入滿 210 點 SP）：包含第 1 項不可加點展示格（暫無開放 · 敬請期待），以及「∀·攻擊強化」（每點 +0.05% 攻擊，上限 20%）、「∀·破甲專精」（每點 +0.05% 無視防禦，上限 10%）、「∀·經驗增幅」（每點 +1% 經驗，上限 25%）與「∀·時空延展」（每點 BOSS 關卡時間 +1 秒，上限 20 秒）！'
+                    '🌌 新增「五轉·???」職業分頁（需達 Lv.150 且四轉投入滿 210 點 SP）：包含神秘五轉奧義（暫無開放 · 敬請期待）、∀·攻擊強化、∀·破甲專精、∀·經驗增幅與 ∀·時空延展！',
+                    '🚀 加入戰鬥與經驗紀錄陣列自動修剪與背景定時器防重疊鎖定。'
                 ]
             },
             {
                 ver: 'v0.6.7',
-                date: '修復前期小怪備援精靈圖',
+                date: '前期小怪精靈備援修復',
                 items: [
-                    '🐌 修復前期一般關卡小怪（如綠蝸牛、藍蝸牛、菇菇寶貝）在精靈圖載入備援時誤顯示巨大「魔王巴洛古」的問題：區分一般小怪與首領 BOSS 的備援精靈序列，前期小怪只會使用對應的可愛小怪備援圖！'
-                ]
-            },
-            {
-                ver: 'v0.6.6',
-                date: '高倍速血條與技能動畫修復',
-                items: [
-                    '⚡ 修復高倍速（8x / 16x）時血條與 BOSS 進度條卡頓或文字被裁切的問題：移除高頻刷新時的 CSS 過渡延遲並採用破億緊湊數值格式（如 7.93億 / 11.21億），任何倍速下血條皆即時流暢更新！',
-                    '🐉 修復闇黑龍王、混沌皮卡啾等高階關卡 BOSS 精靈圖隱形消失的問題：替換為可完整渲染的首領本體精靈 ID 並加入空白圖自動備援切換！',
-                    '🎬 徹底修復主動與輔助技能動畫不可見的問題：結合 MapleStory 原版技能精靈圖與高精細像素風連續幀技能動畫引擎，從 1x 到 16x 倍速下每一招主動技與 BUFF 皆 100% 清晰播放！'
-                ]
-            },
-            {
-                ver: 'v0.6.5',
-                date: '多幀技能動畫序列播放',
-                items: [
-                    '🎬 升級為「完整多幀原版技能動畫播放引擎」：自動解析 MapleStory.io 原版技能完整連續影格序列與召喚獸跟隨飛行動畫。'
-                ]
-            },
-            {
-                ver: 'v0.6.4',
-                date: '純正原版技能素材',
-                items: [
-                    '✨ 移除技能施放時的文字名稱徽章與手繪幾何光環，全面改用純正 MapleStory.io 原版技能精靈圖。'
-                ]
-            },
-            {
-                ver: 'v0.6.3',
-                date: '技能特效圖層與可見性優化',
-                items: [
-                    '✨ 提升技能特效圖層優先級並補全全職業主動技與輔助 BUFF 特效觸發。'
-                ]
-            },
-            {
-                ver: 'v0.6.2',
-                date: '精簡技能書快捷鍵配置',
-                items: [
-                    '📖 精簡「弓箭手職業技能書」介面：移除上方多餘的下拉選單式快捷鍵配置區塊，直接透過各技能卡片下方的「Q / W / E / A / S / D / Z」方塊按鈕快速配置，版面更清爽！'
-                ]
-            },
-            {
-                ver: 'v0.6.1',
-                date: '原版技能特效、寵物排序與金額反灰',
-                items: [
-                    '✨ 主動與輔助技能特效升級為「MapleStory 原版技能動畫精靈素材」（包含集中術、無形箭、斷魂箭、二連箭、炸裂箭、四連箭、箭雨、烈火箭、寒冰箭、銀鷹召喚、暴風神射、龍魂之箭、必殺狙擊與召喚鳳凰等原版光效）！',
-                    '🐾 商店寵物系統同步套用智慧排序：優先顯示「可購買新寵物 → 當前跟隨出戰中 → 剩餘寵物（依等級排序）」，與武器防具一致！',
-                    '💰 商店金額防呆優化：當持有楓幣不足以購買武器、防具、寵物、藥水、商城道具或執行強化時，對應的購買與強化按鈕皆會自動反灰顯示！'
-                ]
-            },
-            {
-                ver: 'v0.6.0',
-                date: '修復升級光柱對齊與全技能特效',
-                items: [
-                    '🌟 修復升級動畫（LEVEL UP! 光柱與腳底光環）與人物位置偏移問題：動態綁定主角中心錨點座標，金色聖光精準籠罩角色正中央！',
-                    '✨ 補齊所有主動與輔助技能視覺動畫。'
-                ]
-            },
-            {
-                ver: 'v0.5.9',
-                date: '修復人物攻擊位移與寵物精靈圖',
-                items: [
-                    '🏹 修復人物攻擊動畫與站位偏移問題：鎖定角色腳底錨點與名牌對齊基準，拉弓攻擊時高階武器特效不再造成人物左右位移或與寵物重疊！',
-                    '🐾 修復場上跟隨寵物精靈圖：改用楓之谷寵物活體動態渲染素材（stand0 / move），不再顯示商城寵物膠囊圖示，並與主角同向並肩跟隨！'
-                ]
-            },
-            {
-                ver: 'v0.5.8',
-                date: '商店全寬三欄、一鍵到頂與寵物成就',
-                items: [
-                    '🏪 修復商店版面配置：補全商城道具列容器，讓下方「🏹 弓箭武器舖」、「🛡️ 六大部位防具舖」與「🐾 寵物系統」三欄完整橫向佔滿紅藍水全寬！',
-                    '👑 武器與防具新增「👑 一鍵到頂」功能：自動反覆衝卷至該裝備滿卷上限（如 +7 / +5 / +10），並依實際產生的衝卷次數收取 1.2 倍楓幣！',
-                    '🐾 成就殿堂新增「寵物收藏與培育」系列成就，收集與解鎖高階寵物可領取豐厚楓幣與 SP 獎勵！'
-                ]
-            },
-            {
-                ver: 'v0.5.7',
-                date: 'Z 技能快捷鍵與 20 隻寵物系統',
-                items: [
-                    '⌨️ 底部技能快捷欄新增「Z」技能格（共 7 格：Q / W / E / A / S / D / Z）。',
-                    '🐾 商店右側新增「寵物系統」（共 20 隻寵物，Lv.10～Lv.200）：僅限裝備 1 隻跟隨，但凡購買過的寵物皆永久疊加攻擊力（+45～+50,000）與無視防禦（1%～20%，總上限 20%）。'
-                ]
-            },
-            {
-                ver: 'v0.5.6',
-                date: '技能冷卻進度動畫與方塊快捷鍵配置',
-                items: [
-                    '⏳ 修復底部技能快捷欄冷卻（CD）倒數遮罩進度動畫與剩餘秒數顯示。',
-                    '⌨️ 技能書卡片下方快捷鍵配置改為獨立圓角白底框與金橘色方塊按鍵列。'
-                ]
-            },
-            {
-                ver: 'v0.5.1',
-                date: '離線掛機收益系統',
-                items: [
-                    '🌙 新增離線掛機系統：依最後存檔關卡 60 分鐘標準掛機量結算離線收益（上限 12 小時，每 1 小時無條件捨去）。'
+                    '🐌 修復前期一般關卡小怪（如綠蝸牛、藍蝸牛、菇菇寶貝）在精靈圖載入備援時誤顯示巨大「魔王巴洛古」的問題。'
                 ]
             }
         ];
@@ -687,7 +615,7 @@
             { id: 'pet_20', name: '👑 創世·永恆聖靈龍', reqLv: 200, atk: 50000, ied: 20, price: 1000000000, itemId: 5000060 }
         ];
 
-        // 完整武器與六大部位防具（含炎盔、金勾帽及至 Lv.200 全系列擴充裝備）
+        // 完整武器與六大部位防具
         const EQUIP_DEFS = [
             // 武器 (16 把：Lv.1 ～ Lv.200)
             { id: 'w_short_bow', slot: 'weapon', name: '木製短弓', reqLv: 1, atk: 8, crit: 2, price: 150, itemId: 1452002 },
@@ -813,7 +741,7 @@
             { tier: 2, name: '二轉·獵人', reqLv: 30, reqPrevSp: 60, bowId: 1452016, hatId: 1002235, topId: 1040076, bottomId: 1060065 },
             { tier: 3, name: '三轉·遊俠', reqLv: 70, reqPrevSp: 120, bowId: 1452019, hatId: 1002375, topId: 1050076, bottomId: null },
             { tier: 4, name: '四轉·箭神', reqLv: 120, reqPrevSp: 150, bowId: 1452045, hatId: 1002553, topId: 1050126, bottomId: null },
-            { tier: 5, name: '五轉·???', reqLv: 150, reqPrevSp: 210, bowId: 1452269, hatId: 1005982, topId: 1042435, bottomId: 1062286 }
+            { tier: 5, name: '五轉·???', reqLv: 200, reqPrevSp: 210, bowId: 1452269, hatId: 1005982, topId: 1042435, bottomId: 1062286 }
         ];
 
         const MAP_REGIONS = [
@@ -953,11 +881,11 @@
             });
         })();
 
-        // 完整初心者 + 1～五轉經典弓箭手技能樹（附原版 MapleStory 技能動畫代碼 msSkillId）
+        // 完整初心者 + 1～4 轉 + 五轉·??? 技能樹
         const SKILL_DEFS = [
             { id: 'snail_throw', msSkillId: 1000, tier: 0, name: '嫩寶丟擲術', type: 'active', maxLv: 3, mpCost: 4, cd: 1.8, icon: '🐚', desc: '消耗 MP 投擲強力蝸牛殼造成固定高傷' },
             { id: 'recovery', msSkillId: 1001, tier: 0, name: '生命治癒', type: 'buff', maxLv: 3, mpCost: 12, cd: 10, icon: '💚', desc: '立即恢復大量 HP（最高恢復 45% 最大生命）' },
-            { id: 'nimble_feet', msSkillId: 1002, tier: 0, name: '疾風步', type: 'passive', maxLv: 3, mpCost: 0, cd: 0, icon: '👟', desc: '永久提升基礎攻撃速度與閃避能力' },
+            { id: 'nimble_feet', msSkillId: 1002, tier: 0, name: '疾風步', type: 'passive', maxLv: 3, mpCost: 0, cd: 0, icon: '👟', desc: '永久提升基礎攻擊速度與閃避能力' },
 
             { id: 'arrow_blow', msSkillId: 3001004, tier: 1, name: '斷魂箭', type: 'active', maxLv: 20, mpCost: 10, cd: 2.2, icon: '🏹', desc: '凝聚魔力射出強力一擊，最高造成 260% 傷害' },
             { id: 'double_shot', msSkillId: 3001005, tier: 1, name: '二連箭', type: 'active', maxLv: 20, mpCost: 14, cd: 2.6, icon: '⚡', desc: '連續射出兩支高速箭矢攻擊前方敵人' },
@@ -988,12 +916,12 @@
             { id: 'maple_warrior', msSkillId: 3121000, tier: 4, name: '楓葉祝福', type: 'passive', maxLv: 30, mpCost: 0, cd: 0, icon: '🍁', desc: '獲得楓葉女神祝福，全屬性攻擊與生命大幅提升' },
             { id: 'bow_expert', msSkillId: 3120005, tier: 4, name: '弓術精通', type: 'passive', maxLv: 30, mpCost: 0, cd: 0, icon: '🏆', desc: '弓箭手終極奧義，大幅增加物理攻擊力與射速' },
 
-            // 五轉·???（第 1 項不給點，第 2～5 項為被動增幅技能）
-            { id: 'v_mystery_locked', msSkillId: 400031000, tier: 5, name: '神秘五轉奧義', type: 'coming_soon', maxLv: 1, mpCost: 0, cd: 0, icon: '❓', desc: '暫無開放 · 敬請期待' },
-            { id: 'v_atk_boost', msSkillId: 400031001, tier: 5, name: '∀·攻擊強化', type: 'passive', maxLv: 400, mpCost: 0, cd: 0, icon: '⚔️', desc: '每點 1 點 SP 增加 0.05% 攻擊力（上限 20%）' },
-            { id: 'v_ied_boost', msSkillId: 400031002, tier: 5, name: '∀·破甲專精', type: 'passive', maxLv: 200, mpCost: 0, cd: 0, icon: '🛡️', desc: '每點 1 點 SP 增加 0.05% 無視防禦（上限 10%）' },
-            { id: 'v_exp_boost', msSkillId: 400031003, tier: 5, name: '∀·經驗增幅', type: 'passive', maxLv: 25, mpCost: 0, cd: 0, icon: '✨', desc: '每點 1 點 SP 增加 1% 經驗值獲得（上限 25%）' },
-            { id: 'v_boss_time', msSkillId: 400031004, tier: 5, name: '∀·時空延展', type: 'passive', maxLv: 20, mpCost: 0, cd: 0, icon: '⏳', desc: '每點 1 點 SP 增加 1 秒 BOSS 關卡挑戰時間（上限 20 秒）' }
+            // 五轉·??? 技能 (tier: 5)
+            { id: 'fifth_sealed', msSkillId: 400031000, tier: 5, name: '神秘五轉奧義', type: 'sealed', maxLv: 1, mpCost: 0, cd: 0, icon: '🔒', desc: '暫無開放 · 敬請期待' },
+            { id: 'fifth_atk_boost', msSkillId: 400031001, tier: 5, name: '∀·攻擊強化', type: 'passive', maxLv: 400, mpCost: 0, cd: 0, icon: '⚔️', desc: '每點 1 點 SP 增加 0.05% 攻擊力（上限 20%）' },
+            { id: 'fifth_ied_boost', msSkillId: 400031002, tier: 5, name: '∀·破甲專精', type: 'passive', maxLv: 200, mpCost: 0, cd: 0, icon: '🛡️', desc: '每點 1 點 SP 增加 0.05% 無視防禦（上限 10%）' },
+            { id: 'fifth_exp_boost', msSkillId: 400031003, tier: 5, name: '∀·經驗增幅', type: 'passive', maxLv: 25, mpCost: 0, cd: 0, icon: '✨', desc: '每點 1 點 SP 增加 1% 經驗值獲得（上限 25%）' },
+            { id: 'fifth_boss_time', msSkillId: 400031004, tier: 5, name: '∀·時空延展', type: 'passive', maxLv: 20, mpCost: 0, cd: 0, icon: '⏳', desc: '每點 1 點 SP 增加 1 秒 BOSS 關卡挑戰時間（上限 20 秒）' }
         ];
 
         const HOTBAR_KEYS = ['Q', 'W', 'E', 'A', 'S', 'D', 'Z'];
@@ -1007,7 +935,7 @@
             { id: 'cape', icon: '🧣', label: '披風' }
         ];
 
-        // 完整 206 項成就定義（各系列前 9 項不給 SP，第 10 項起由 +1 SP 平滑遞增至封頂 +5 SP）
+        // 完整 206 項成就定義
         const ACHIEVEMENT_DEFS = (() => {
             const list = [];
             const addSeries = (prefix, cat, icon, entries, getter) => {
@@ -1270,7 +1198,6 @@
                 [200000, '二十萬瓶藥水之王', '累計飲用 200,000 瓶紅藍藥水', 18000000, 5]
             ], s => s.potionsUsed || 0);
 
-            // 寵物收藏系列 (10 項)
             addSeries('pet', 'wealth', '🐾', [
                 [1, '第一隻毛茸茸夥伴', '領養第 1 隻寵物並獲得永久能力加成', 250000, 0],
                 [2, '雙寵相伴冒險', '累計領養 2 隻寵物', 600000, 0],
@@ -1290,6 +1217,8 @@
         // ============================================================================
         // 2. 遊戲核心狀態 (gameState)
         // ============================================================================
+        const MAX_PLAYER_LEVEL = 200;
+
         const gameState = {
             playerName: '獵人冒險家',
             level: 1,
@@ -1377,7 +1306,7 @@
         // ============================================================================
         let heroPose = 'stand1';
         let heroPoseTimer = null;
-        let lastHeroSpriteKey = '';
+        let lastHeroSpriteCacheKey = '';
 
         function getHeroPaperdollUrls(poseOverride = null) {
             const job = JOB_TIERS[Math.min(4, gameState.jobIdx)] || JOB_TIERS[0];
@@ -1507,9 +1436,11 @@
 
         function refreshHeroSprite(poseOverride = null) {
             const urls = getHeroPaperdollUrls(poseOverride);
-            const spriteKey = urls[0];
-            if (spriteKey === lastHeroSpriteKey && !poseOverride) return;
-            lastHeroSpriteKey = spriteKey;
+            const cacheKey = urls[0];
+            if (cacheKey === lastHeroSpriteCacheKey && document.getElementById('heroSpriteWrap')?.children.length > 0) {
+                return;
+            }
+            lastHeroSpriteCacheKey = cacheKey;
             const fb = getHeroFallbackSvg();
             const heroClass = 'w-auto h-auto max-w-none shrink-0 pixel-art pointer-events-none';
             mountImgWithFallback(document.getElementById('heroSpriteWrap'), urls, '主角弓箭手', fb, heroClass);
@@ -1625,7 +1556,7 @@
 
         function spawnDamagePopup(x, y, amount, isCrit, isMiss = false) {
             if (document.hidden || currentModalType !== null) return;
-            if (gameState.damagePopups.length >= 36) {
+            if (gameState.damagePopups.length >= 24) {
                 gameState.damagePopups.shift();
             }
             gameState.damagePopups.push({
@@ -1658,10 +1589,13 @@
 
         function triggerLevelUpEffect(newLv) {
             if (document.hidden || currentModalType !== null) return;
+            if (gameState.levelUpEffects.length >= 3) {
+                gameState.levelUpEffects.shift();
+            }
             const anchor = getHeroAnchorCoords();
 
             const sparks = [];
-            for (let i = 0; i < 32; i++) {
+            for (let i = 0; i < 24; i++) {
                 sparks.push({
                     ox: (Math.random() - 0.5) * 68,
                     oy: -Math.random() * 110,
@@ -1689,20 +1623,20 @@
         }
 
         function getFifthJobBonuses() {
-            const atkLv = Math.min(400, getSkillLv('v_atk_boost'));
-            const iedLv = Math.min(200, getSkillLv('v_ied_boost'));
-            const expLv = Math.min(25, getSkillLv('v_exp_boost'));
-            const timeLv = Math.min(20, getSkillLv('v_boss_time'));
+            const atkLv = Math.min(400, getSkillLv('fifth_atk_boost'));
+            const iedLv = Math.min(200, getSkillLv('fifth_ied_boost'));
+            const expLv = Math.min(25, getSkillLv('fifth_exp_boost'));
+            const bossSecLv = Math.min(20, getSkillLv('fifth_boss_time'));
             return {
-                atkPct: Math.min(20, +(atkLv * 0.05).toFixed(2)),
-                iedPct: Math.min(10, +(iedLv * 0.05).toFixed(2)),
-                expPct: Math.min(25, expLv * 1),
-                bossBonusSec: Math.min(20, timeLv * 1)
+                atkPct: +(atkLv * 0.05).toFixed(2),
+                iedPct: +(iedLv * 0.05).toFixed(2),
+                expPct: expLv * 1,
+                bossExtraSec: bossSecLv * 1
             };
         }
 
         function getBossStageMaxSeconds() {
-            return 60 + getFifthJobBonuses().bossBonusSec;
+            return 60 + getFifthJobBonuses().bossExtraSec;
         }
 
         function getPetBonusStats() {
@@ -1722,6 +1656,12 @@
             };
         }
 
+        function calcEnhancedWeaponTotalAtk(baseAtk, succCount) {
+            const s = Math.max(0, succCount || 0);
+            const scrollAtk = 5 * s;
+            return Math.round((baseAtk + scrollAtk) * (1 + 0.01 * s));
+        }
+
         function getEquipBonusStats() {
             let atk = 0;
             let crit = 0;
@@ -1733,8 +1673,7 @@
                 const w = EQUIP_DEFS.find(e => e.id === gameState.equippedWeapon);
                 if (w) {
                     const succ = gameState.scrollSuccessCounts[w.id] ?? (gameState.scrollCounts[w.id] || 0);
-                    const enhancedWeaponAtk = Math.round((w.atk + succ * 5) * (1 + 0.01 * succ));
-                    atk += enhancedWeaponAtk;
+                    atk += calcEnhancedWeaponTotalAtk(w.atk, succ);
                     crit += w.crit;
                 }
             }
@@ -1812,7 +1751,7 @@
 
         function getHeroStats() {
             const eq = getEquipBonusStats();
-            const v5 = getFifthJobBonuses();
+            const fifth = getFifthJobBonuses();
             const lv = gameState.level;
             const amazonLv = getSkillLv('amazon_blessing');
             const masteryLv = getSkillLv('bow_mastery');
@@ -1839,8 +1778,8 @@
                 def = Math.round(def * mult);
             }
 
-            if (v5.atkPct > 0) {
-                atk = Math.round(atk * (1 + v5.atkPct / 100));
+            if (fifth.atkPct > 0) {
+                atk = Math.round(atk * (1 + fifth.atkPct / 100));
             }
 
             if (gameState.buffs.focus && gameState.buffs.focus.rem > 0) {
@@ -1868,9 +1807,7 @@
                 def = Math.round(def * 1.2);
             }
 
-            // 寵物無視防禦 (最高 20%) + 五轉破甲專精 (最高 10%) 疊加破甲增傷
-            const petIed = Math.min(20, eq.ied || 0);
-            const totalIed = Math.min(30, +(petIed + v5.iedPct).toFixed(2));
+            const totalIed = Math.min(30, +(Math.min(20, eq.ied || 0) + fifth.iedPct).toFixed(2));
             if (totalIed > 0) {
                 atk = Math.round(atk * (1 + totalIed * 0.01));
             }
@@ -1911,17 +1848,10 @@
 
         function getCurrentDps() {
             const now = performance.now();
-            let writeIdx = 0;
-            let sum = 0;
-            for (let i = 0; i < gameState.damageLog.length; i++) {
-                const d = gameState.damageLog[i];
-                if (now - d.t <= 5000) {
-                    gameState.damageLog[writeIdx++] = d;
-                    sum += d.dmg;
-                }
-            }
-            gameState.damageLog.length = writeIdx;
-            return writeIdx === 0 ? 0 : sum / 5;
+            gameState.damageLog = gameState.damageLog.filter(d => now - d.t <= 5000);
+            if (gameState.damageLog.length === 0) return 0;
+            const sum = gameState.damageLog.reduce((acc, d) => acc + d.dmg, 0);
+            return sum / 5;
         }
 
         function recordExpGain(amount) {
@@ -1930,7 +1860,8 @@
             gameState.expLog.push({ t: now, exp: amount });
             if (gameState.expLog.length > 1000) {
                 const cutoff = now - 3600000;
-                gameState.expLog = gameState.expLog.filter(e => e.t >= cutoff).slice(-1000);
+                const filtered = gameState.expLog.filter(e => e.t >= cutoff);
+                gameState.expLog = filtered.length > 1000 ? filtered.slice(-1000) : filtered;
             }
         }
 
@@ -1938,28 +1869,26 @@
             const now = performance.now();
             const cutoff60 = now - 3600000;
             const cutoff10 = now - 600000;
-            let writeIdx = 0;
+            gameState.expLog = gameState.expLog.filter(e => e.t >= cutoff60);
+
             let exp10m = 0;
             let exp60m = 0;
             let oldestT = now;
 
-            for (let i = 0; i < gameState.expLog.length; i++) {
-                const item = gameState.expLog[i];
-                if (item.t >= cutoff60) {
-                    gameState.expLog[writeIdx++] = item;
-                    exp60m += item.exp;
-                    if (item.t >= cutoff10) exp10m += item.exp;
-                    if (item.t < oldestT) oldestT = item.t;
-                }
-            }
-            gameState.expLog.length = writeIdx;
+            gameState.expLog.forEach(item => {
+                exp60m += item.exp;
+                if (item.t >= cutoff10) exp10m += item.exp;
+                if (item.t < oldestT) oldestT = item.t;
+            });
 
             const elapsedSec = Math.max(1, (now - oldestT) / 1000);
             const expPerSec = exp60m > 0 ? (exp60m / elapsedSec) : 0;
             const remExp = Math.max(0, gameState.maxExp - gameState.exp);
 
             let etaText = '計算中...';
-            if (expPerSec > 0) {
+            if (gameState.level >= MAX_PLAYER_LEVEL) {
+                etaText = '已達上限 Lv.200';
+            } else if (expPerSec > 0) {
                 const etaSec = Math.ceil(remExp / expPerSec);
                 if (etaSec < 60) {
                     etaText = `${etaSec} 秒`;
@@ -2012,9 +1941,11 @@
             }
         }
 
-        let lastRenderedLevelStr = '';
-        let lastRenderedBuffKey = '';
-        let lastRenderedClockStr = '';
+        let lastRenderedLevelTilesStr = '';
+        let lastRenderedBuffBarHash = '';
+        let lastModalSyncedSp = -1;
+        let lastShopSyncedMesos = -1;
+        let lastShopSyncedLevel = -1;
 
         function updateHud() {
             const setText = (id, val) => {
@@ -2028,7 +1959,7 @@
 
             const st = getHeroStats();
             const stage = STAGES[gameState.stageIdx] || STAGES[0];
-            const job = JOB_TIERS[gameState.jobIdx] || JOB_TIERS[0];
+            const job = JOB_TIERS[Math.min(4, gameState.jobIdx)] || JOB_TIERS[0];
 
             setText('uiRegionName', stage.regionName);
             setText('uiStageBadge', `第 ${stage.num}/78 關`);
@@ -2037,15 +1968,11 @@
             const hh = String(nowDate.getHours()).padStart(2, '0');
             const mm = String(nowDate.getMinutes()).padStart(2, '0');
             const ss = String(nowDate.getSeconds()).padStart(2, '0');
-            const clockStr = `${hh}:${mm}:${ss}`;
-            if (clockStr !== lastRenderedClockStr) {
-                lastRenderedClockStr = clockStr;
-                setText('uiRealTimeClock', clockStr);
-            }
+            setText('uiRealTimeClock', `${hh}:${mm}:${ss}`);
             const dot = document.getElementById('uiStageDot');
             if (dot) {
-                const dotCls = `w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full border shrink-0 ${stage.isBossStage ? 'bg-rose-500 border-rose-200' : (stage.isSwarmStage ? 'bg-amber-400 border-amber-200' : 'bg-emerald-400 border-emerald-200')}`;
-                if (dot.className !== dotCls) dot.className = dotCls;
+                const nextDotCls = `w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full border shrink-0 ${stage.isBossStage ? 'bg-rose-500 border-rose-200' : (stage.isSwarmStage ? 'bg-amber-400 border-amber-200' : 'bg-emerald-400 border-emerald-200')}`;
+                if (dot.className !== nextDotCls) dot.className = nextDotCls;
             }
 
             const progressFillEl = document.getElementById('stageProgressFill');
@@ -2055,16 +1982,16 @@
                 const bossMaxHp = activeBoss ? Math.max(1, Math.ceil(activeBoss.maxHp)) : Math.round(stage.mobHp * 6.5);
                 const bossHpPct = Math.max(0, Math.min(100, (bossHp / bossMaxHp) * 100));
                 if (progressFillEl) {
-                    const bossBarCls = 'h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500';
-                    if (progressFillEl.className !== bossBarCls) progressFillEl.className = bossBarCls;
+                    const bossFillCls = 'h-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500';
+                    if (progressFillEl.className !== bossFillCls) progressFillEl.className = bossFillCls;
                     progressFillEl.style.width = `${bossHpPct}%`;
                 }
                 setText('stageProgressText', `👑 ${stage.boss.name} · ${formatCompactNum(bossHp)}/${formatCompactNum(bossMaxHp)} (${bossHpPct.toFixed(1)}%)`);
             } else {
                 const pct = Math.min(100, Math.round((gameState.stageKills / stage.quota) * 100));
                 if (progressFillEl) {
-                    const normBarCls = 'h-full bg-gradient-to-r from-amber-500 to-yellow-300';
-                    if (progressFillEl.className !== normBarCls) progressFillEl.className = normBarCls;
+                    const normFillCls = 'h-full bg-gradient-to-r from-amber-500 to-yellow-300';
+                    if (progressFillEl.className !== normFillCls) progressFillEl.className = normFillCls;
                     progressFillEl.style.width = `${pct}%`;
                 }
                 setText('stageProgressText', `擊殺進度: ${gameState.stageKills} / ${stage.quota}`);
@@ -2074,7 +2001,7 @@
             if (bossTimerEl) {
                 if (gameState.bossSpawned) {
                     bossTimerEl.classList.remove('hidden');
-                    setText('bossTimerBadge', `⏱️ ${Math.max(0, gameState.bossTimer).toFixed(1)}s`);
+                    bossTimerEl.textContent = `⏱️ ${Math.max(0, gameState.bossTimer).toFixed(1)}s`;
                 } else {
                     bossTimerEl.classList.add('hidden');
                 }
@@ -2082,7 +2009,7 @@
 
             const manualBossBtn = document.getElementById('btnManualBoss');
             if (manualBossBtn) {
-                if (stage.isBossStage && !gameState.bossSpawned && !gameState.autoAdvanceStage && !isAutoFarmBossActiveHere() && gameState.stageKills >= stage.quota) {
+                if (stage.isBossStage && !gameState.bossSpawned && !gameState.autoAdvanceStage && gameState.stageKills >= stage.quota) {
                     manualBossBtn.classList.remove('hidden');
                 } else {
                     manualBossBtn.classList.add('hidden');
@@ -2090,8 +2017,8 @@
             }
 
             const lvStr = String(gameState.level);
-            if (lvStr !== lastRenderedLevelStr) {
-                lastRenderedLevelStr = lvStr;
+            if (lvStr !== lastRenderedLevelTilesStr) {
+                lastRenderedLevelTilesStr = lvStr;
                 const lvTiles = document.getElementById('uiLevelTiles');
                 if (lvTiles) {
                     lvTiles.innerHTML = lvStr.split('').map(ch =>
@@ -2107,7 +2034,7 @@
 
             const hpPct = Math.max(0, Math.min(100, (gameState.hp / gameState.maxHp) * 100));
             const mpPct = Math.max(0, Math.min(100, (gameState.mp / gameState.maxMp) * 100));
-            const isMaxLv = gameState.level >= MAX_CHARACTER_LEVEL;
+            const isMaxLv = gameState.level >= MAX_PLAYER_LEVEL;
             const expPct = isMaxLv ? 100 : Math.max(0, Math.min(100, (gameState.exp / gameState.maxExp) * 100));
             setWidth('barHpFill', `${hpPct}%`);
             setText('barHpText', `[${formatCompactNum(Math.ceil(gameState.hp))}/${formatCompactNum(gameState.maxHp)}]`);
@@ -2123,9 +2050,32 @@
             if (spBadge) {
                 if (gameState.skillPoints > 0) {
                     spBadge.classList.remove('hidden');
-                    setText('badgeSkillPts', gameState.skillPoints > 99 ? '99+' : gameState.skillPoints);
+                    spBadge.textContent = gameState.skillPoints > 99 ? '99+' : gameState.skillPoints;
                 } else {
                     spBadge.classList.add('hidden');
+                }
+            }
+
+            if (currentModalType === 'skills' && lastModalSyncedSp !== gameState.skillPoints) {
+                lastModalSyncedSp = gameState.skillPoints;
+                const spLabelEl = document.getElementById('skillModalSpValue');
+                if (spLabelEl) {
+                    spLabelEl.textContent = gameState.skillPoints;
+                } else {
+                    renderSkillModal();
+                }
+            }
+
+            if (currentModalType === 'shop') {
+                const curFloorMesos = Math.floor(gameState.mesos);
+                if (lastShopSyncedMesos !== curFloorMesos || lastShopSyncedLevel !== gameState.level) {
+                    lastShopSyncedMesos = curFloorMesos;
+                    lastShopSyncedLevel = gameState.level;
+                    const shopMesoEl = document.getElementById('shopModalMesosValue');
+                    const shopLvEl = document.getElementById('shopModalLevelValue');
+                    if (shopMesoEl) shopMesoEl.textContent = curFloorMesos.toLocaleString();
+                    if (shopLvEl) shopLvEl.textContent = `Lv.${gameState.level}`;
+                    syncShopModalButtonsState();
                 }
             }
 
@@ -2134,7 +2084,7 @@
             if (achBadge) {
                 if (unclaimed > 0) {
                     achBadge.classList.remove('hidden');
-                    setText('badgeAchievements', unclaimed);
+                    achBadge.textContent = unclaimed;
                 } else {
                     achBadge.classList.add('hidden');
                 }
@@ -2151,17 +2101,15 @@
             const entries = Object.entries(gameState.buffs)
                 .filter(([, b]) => b && b.rem > 0)
                 .sort(([idA], [idB]) => (priorityOrder[idA] || 99) - (priorityOrder[idB] || 99));
+
+            const hash = entries.map(([id, b]) => `${id}:${formatBuffRemaining(b.rem)}`).join('|');
+            if (hash === lastRenderedBuffBarHash) return;
+            lastRenderedBuffBarHash = hash;
+
             if (entries.length === 0) {
-                if (lastRenderedBuffKey !== '') {
-                    lastRenderedBuffKey = '';
-                    bar.innerHTML = '';
-                }
+                bar.innerHTML = '';
                 return;
             }
-            const nextKey = entries.map(([id, b]) => `${id}:${formatBuffRemaining(b.rem)}:${Math.round((b.rem / b.max) * 100)}`).join('|');
-            if (nextKey === lastRenderedBuffKey) return;
-            lastRenderedBuffKey = nextKey;
-
             bar.innerHTML = entries.map(([id, b]) => {
                 const def = SKILL_DEFS.find(s => s.id === id) || CONSUMABLE_BUFF_DEFS[id];
                 const pct = Math.max(0, Math.min(100, (b.rem / b.max) * 100));
@@ -2226,10 +2174,10 @@
             if (monstersLayer) monstersLayer.innerHTML = '';
             const dropsLayer = document.getElementById('dropsLayer');
             if (dropsLayer) dropsLayer.innerHTML = '';
-            const skillSpritesLayer = document.getElementById('skillSpritesLayer');
-            if (skillSpritesLayer) skillSpritesLayer.innerHTML = '';
+            flushStageVisualBuffers();
 
             if (isAutoFarmBossActiveHere()) {
+                gameState.stageKills = st.quota;
                 gameState.bossSpawned = true;
                 gameState.bossTimer = getBossStageMaxSeconds();
                 spawnMonster(true, 20);
@@ -2321,15 +2269,14 @@
             const st = STAGES[gameState.stageIdx];
             if (!st || !st.isBossStage || gameState.bossSpawned) return;
             gameState.bossSpawned = true;
-            const maxSec = getBossStageMaxSeconds();
-            gameState.bossTimer = maxSec;
+            const maxBossSec = getBossStageMaxSeconds();
+            gameState.bossTimer = maxBossSec;
             spawnMonster(true, 20);
-            showToast(`⚠️ 魔王【${st.boss.name}】現身！限時 ${maxSec} 秒內擊敗！`);
+            showToast(`⚠️ 魔王【${st.boss.name}】現身！限時 ${maxBossSec} 秒內擊敗！`);
             updateHud();
         }
 
         function triggerHeroShootAnim() {
-            if (document.hidden || currentModalType !== null) return;
             const el = document.getElementById('heroSpriteWrap');
             if (!el) return;
             const hasBow = gameState.jobIdx > 0 || !!gameState.equippedWeapon;
@@ -2351,15 +2298,13 @@
         }
 
         function fireProjectile(opts) {
+            if (gameState.arrows.length >= 65) return;
             const stageEl = document.getElementById('battleStage');
             const stageH = stageEl ? stageEl.clientHeight : window.innerHeight;
             const isMobile = window.innerWidth < 640;
             const anchor = getHeroAnchorCoords();
             const startX = anchor.x + (isMobile ? 16 : 24);
             const startY = stageH - (isMobile ? 64 : 82) + (opts.offsetY || 0);
-            if (gameState.arrows.length >= 80) {
-                gameState.arrows.splice(0, gameState.arrows.length - 79);
-            }
             gameState.arrows.push({
                 x: startX,
                 y: startY,
@@ -2384,7 +2329,7 @@
             const def = SKILL_DEFS.find(s => s.id === skillId);
             if (!def) return false;
             const lv = getSkillLv(skillId);
-            if (lv <= 0 || def.type === 'passive' || def.type === 'coming_soon') return false;
+            if (lv <= 0 || def.type === 'passive' || def.type === 'sealed') return false;
             if ((gameState.cooldowns[skillId] || 0) > 0) return false;
             if (gameState.mp < def.mpCost) return false;
 
@@ -2490,8 +2435,8 @@
             if (m.isBoss) gameState.stats.bossKills += 1;
 
             const hasExpCoupon = gameState.buffs.exp_coupon && gameState.buffs.exp_coupon.rem > 0;
-            const v5 = getFifthJobBonuses();
-            const expMult = (hasExpCoupon ? 2.0 : 1.0) * (1 + v5.expPct / 100);
+            const fifthExpBonus = 1 + getFifthJobBonuses().expPct / 100;
+            const expMult = (hasExpCoupon ? 2.0 : 1.0) * fifthExpBonus;
             const expGain = Math.round((m.isBoss ? st.expReward * 4.5 : st.expReward) * expMult);
             const mesoGain = m.isBoss ? Math.round(st.mesoReward * 5.0) : st.mesoReward;
 
@@ -2506,9 +2451,8 @@
 
             if (m.isBoss) {
                 if (isAutoFarmBossActiveHere()) {
-                    // 自動重複刷已通關 BOSS 關：直接原地連續召喚下一隻該關 BOSS
-                    recalcVitals(false);
-                    gameState.stageKills = 0;
+                    recalcVitals(true);
+                    gameState.stageKills = st.quota;
                     gameState.bossSpawned = true;
                     gameState.bossTimer = getBossStageMaxSeconds();
                     spawnMonster(true, 20);
@@ -2552,15 +2496,15 @@
         }
 
         function gainExp(amount) {
-            if (gameState.level >= MAX_CHARACTER_LEVEL) {
-                gameState.level = MAX_CHARACTER_LEVEL;
+            if (gameState.level >= MAX_PLAYER_LEVEL) {
+                gameState.level = MAX_PLAYER_LEVEL;
                 gameState.exp = 0;
                 return;
             }
             gameState.exp += amount;
             let leveledUp = false;
             let spEarned = 0;
-            while (gameState.exp >= gameState.maxExp && gameState.level < MAX_CHARACTER_LEVEL) {
+            while (gameState.level < MAX_PLAYER_LEVEL && gameState.exp >= gameState.maxExp) {
                 gameState.exp -= gameState.maxExp;
                 gameState.level += 1;
                 const gainSp = gameState.level < 10 ? 1 : 3;
@@ -2569,7 +2513,7 @@
                 gameState.maxExp = getRequiredExpForLevel(gameState.level);
                 leveledUp = true;
 
-                for (let i = JOB_TIERS.length - 1; i >= 0; i--) {
+                for (let i = 4; i >= 0; i--) {
                     if (gameState.level >= JOB_TIERS[i].reqLv && gameState.jobIdx < i) {
                         gameState.jobIdx = i;
                         gameState.skillTabTier = i;
@@ -2580,17 +2524,19 @@
                     }
                 }
             }
-            if (gameState.level >= MAX_CHARACTER_LEVEL) {
-                gameState.level = MAX_CHARACTER_LEVEL;
+            if (gameState.level >= MAX_PLAYER_LEVEL) {
+                gameState.level = MAX_PLAYER_LEVEL;
                 gameState.exp = 0;
             }
             if (leveledUp) {
                 triggerLevelUpEffect(gameState.level);
                 recalcVitals(true);
-                showToast(gameState.level >= MAX_CHARACTER_LEVEL
-                    ? `👑 恭喜達成最高封頂等級 Lv.${MAX_CHARACTER_LEVEL}！獲得 +${spEarned} SP！`
-                    : `🌟 升級達成 Lv.${gameState.level}！獲得 +${spEarned} SP 並補滿 HP/MP！`);
+                showToast(`🌟 升級達成 Lv.${gameState.level}！獲得 +${spEarned} SP 並補滿 HP/MP！`);
                 if (currentModalType === 'shop') renderShopModal();
+                if (currentModalType === 'skills') {
+                    lastModalSyncedSp = gameState.skillPoints;
+                    renderSkillModal();
+                }
             }
         }
 
@@ -2664,31 +2610,39 @@
         }
 
         let domCleanupTimer = 0;
+
+        function flushStageVisualBuffers() {
+            const monstersLayer = document.getElementById('monstersLayer');
+            if (monstersLayer && monstersLayer.children.length > gameState.monsters.length) {
+                const activeUids = new Set(gameState.monsters.map(m => `mob_${m.uid}`));
+                Array.from(monstersLayer.children).forEach(node => {
+                    if (!activeUids.has(node.id)) node.remove();
+                });
+            }
+            const skillLayer = document.getElementById('skillSpritesLayer');
+            if (skillLayer && skillLayer.children.length > 0) {
+                skillLayer.innerHTML = '';
+            }
+            if (gameState.damagePopups.length > 16) {
+                gameState.damagePopups = gameState.damagePopups.slice(-16);
+            }
+            if (gameState.levelUpEffects.length > 2) {
+                gameState.levelUpEffects = gameState.levelUpEffects.slice(-2);
+            }
+            if (gameState.arrows.length > 45) {
+                gameState.arrows = gameState.arrows.slice(-45);
+            }
+        }
+
         function updateGame(rawDt, deferHud = false) {
             const scaledDt = Math.min(0.25, rawDt) * gameState.gameSpeed;
             gameState.stats.playTimeSec += rawDt;
             gameState.stageTimeSpent[gameState.stageIdx] = (gameState.stageTimeSpent[gameState.stageIdx] || 0) + rawDt;
 
             domCleanupTimer += rawDt;
-            if (domCleanupTimer >= 6) {
+            if (domCleanupTimer >= 3.5) {
                 domCleanupTimer = 0;
-                const sLayer = document.getElementById('skillSpritesLayer');
-                if (sLayer && sLayer.children.length > 12) {
-                    while (sLayer.children.length > 6) sLayer.firstElementChild.remove();
-                }
-                const mLayer = document.getElementById('monstersLayer');
-                if (mLayer && mLayer.children.length > gameState.monsters.length + 2) {
-                    const activeUids = new Set(gameState.monsters.map(m => `mob_${m.uid}`));
-                    Array.from(mLayer.children).forEach(node => {
-                        if (!activeUids.has(node.id)) node.remove();
-                    });
-                }
-                if (gameState.damageLog.length > 500) {
-                    gameState.damageLog.splice(0, gameState.damageLog.length - 500);
-                }
-                if (gameState.expLog.length > 1000) {
-                    gameState.expLog.splice(0, gameState.expLog.length - 1000);
-                }
+                flushStageVisualBuffers();
             }
 
             Object.keys(gameState.cooldowns).forEach(k => {
@@ -2705,14 +2659,14 @@
             if (gameState.bossSpawned) {
                 gameState.bossTimer -= scaledDt;
                 if (gameState.bossTimer <= 0) {
-                    const maxSec = getBossStageMaxSeconds();
+                    const maxBossSec = getBossStageMaxSeconds();
                     if (isAutoFarmBossActiveHere()) {
-                        showToast(`⏰ ${maxSec} 秒內未擊敗魔王，自動刷王重新挑戰本關 BOSS！`);
+                        showToast(`⏰ ${maxBossSec} 秒內未擊敗魔王，自動刷王模式重新召喚 BOSS！`);
                         recalcVitals(true);
                         loadStage(gameState.stageIdx);
                     } else {
                         const retreatIdx = Math.max(0, gameState.stageIdx - 1);
-                        showToast(`⏰ ${maxSec} 秒內未擊敗魔王，挑戰失敗退回上一關！`);
+                        showToast(`⏰ ${maxBossSec} 秒內未擊敗魔王，挑戰失敗退回上一關！`);
                         recalcVitals(true);
                         loadStage(retreatIdx);
                     }
@@ -2722,10 +2676,6 @@
             }
 
             checkAutoBuyPotions();
-
-            if (isAutoFarmBossActiveHere() && !gameState.bossSpawned && gameState.monsters.length === 0) {
-                spawnStageBoss();
-            }
 
             if (gameState.autoBattle) {
                 if (gameState.hp < gameState.maxHp * 0.45 && gameState.hpPots > 0) usePotion('hp');
@@ -3074,11 +3024,18 @@
             })));
         }
 
-        async function spawnOriginalMapleSkillSprite(msSkillId, x, bottomPx, isHit = false, flipToRight = true, skillId = 'focus') {
+        const skillSpriteThrottleMap = {};
+        function spawnOriginalMapleSkillSprite(msSkillId, x, bottomPx, isHit = false, flipToRight = true, skillId = 'focus') {
+            if (document.hidden || currentModalType !== null) return;
             const layer = document.getElementById('skillSpritesLayer');
             if (!layer) return;
 
-            while (layer.children.length >= 16) {
+            const nowMs = performance.now();
+            const throttleKey = `${skillId}_${isHit ? 'h' : 'e'}`;
+            if (nowMs - (skillSpriteThrottleMap[throttleKey] || 0) < 110) return;
+            skillSpriteThrottleMap[throttleKey] = nowMs;
+
+            while (layer.children.length >= 8) {
                 layer.firstElementChild.remove();
             }
 
@@ -3196,7 +3153,7 @@
             );
 
             if (isAoe || skillId === 'snipe' || skillId === 'arrow_bomb' || skillId === 'dragon_pulse' || skillId === 'strafe') {
-                const hitTargets = isAoe ? targets.slice(0, 5) : targets.slice(0, 1);
+                const hitTargets = isAoe ? targets.slice(0, 4) : targets.slice(0, 1);
                 hitTargets.forEach(t => {
                     spawnOriginalMapleSkillSprite(msSkillId, t.x, groundBottomPx, true, false, skillId);
                 });
@@ -3204,6 +3161,7 @@
         }
 
         function renderFxCanvas() {
+            if (document.hidden || currentModalType !== null) return;
             const canvas = document.getElementById('fxCanvas');
             if (!canvas) return;
             const parent = canvas.parentElement;
@@ -3380,16 +3338,16 @@
                 btnBattle.className = `px-1.5 sm:px-2.5 py-1.5 rounded-xl ${gameState.autoBattle ? 'bg-emerald-600 hover:bg-emerald-500 border-emerald-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-2 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap`;
             }
 
-            const btnFarmBoss = document.getElementById('btnAutoFarmBoss');
-            if (btnFarmBoss) {
-                btnFarmBoss.textContent = `👹 刷王:${gameState.autoFarmBoss ? '開' : '關'}`;
-                btnFarmBoss.className = `px-1.5 sm:px-2.5 py-1.5 rounded-xl ${gameState.autoFarmBoss ? 'bg-rose-600 hover:bg-rose-500 border-rose-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-2 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap`;
+            const btnBossFarm = document.getElementById('btnAutoFarmBoss');
+            if (btnBossFarm) {
+                btnBossFarm.textContent = `👹 刷王:${gameState.autoFarmBoss ? '開' : '關'}`;
+                btnBossFarm.className = `px-1.5 sm:px-2.5 py-1.5 rounded-xl ${gameState.autoFarmBoss ? 'bg-rose-600 hover:bg-rose-500 border-rose-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-2 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap`;
             }
 
             const btnPot = document.getElementById('btnAutoBuyPot');
             if (btnPot) {
                 btnPot.textContent = `🧪 補水:${gameState.autoBuyPots ? '開' : '關'}`;
-                btnPot.className = `px-1.5 sm:px-2.5 py-1.5 rounded-l-xl ${gameState.autoBuyPots ? 'bg-teal-600 hover:bg-teal-500 border-teal-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-y-2 border-l-2 text-[10px] sm:text-xs font-black shadow active:scale-95 whitespace-nowrap`;
+                btnPot.className = `flex-1 px-1.5 sm:px-2 py-1.5 ${gameState.autoBuyPots ? 'bg-teal-600 hover:bg-teal-500 border-teal-950' : 'bg-slate-700 hover:bg-slate-600 border-slate-900'} text-white border-y-2 border-l-2 text-[10px] sm:text-xs font-black active:scale-95 whitespace-nowrap`;
             }
 
             const btnThresh = document.getElementById('btnAutoBuyThreshold');
@@ -3417,36 +3375,102 @@
 
         function toggleAutoFarmBoss() {
             gameState.autoFarmBoss = !gameState.autoFarmBoss;
-            if (gameState.autoFarmBoss && gameState.autoAdvanceStage) {
-                gameState.autoAdvanceStage = false;
-            }
-            refreshControlButtonsUi();
-            saveGameProgress(true);
-
-            const st = STAGES[gameState.stageIdx];
             if (gameState.autoFarmBoss) {
+                gameState.autoAdvanceStage = false;
+                const st = STAGES[gameState.stageIdx];
                 if (st && st.isBossStage && gameState.stageIdx < gameState.maxUnlockedStage) {
                     loadStage(gameState.stageIdx);
                     showToast(`👹 已開啟自動刷王！無限重複召喚【${st.boss.name}】！`);
                 } else {
-                    showToast('👹 已開啟自動刷王！請透過【🗺️ 地圖】傳送至任一已通關的 BOSS 關卡即可無限重複刷王！');
+                    showToast('👹 已開啟自動刷王！前往任一「已通關的 BOSS 關卡」即可無限重複刷王！');
                 }
             } else {
                 showToast('👹 已關閉自動刷王');
+            }
+            refreshControlButtonsUi();
+            updateHud();
+            saveGameProgress(true);
+        }
+
+        function toggleAutoBuyPotions() {
+            gameState.autoBuyPots = !gameState.autoBuyPots;
+            refreshControlButtonsUi();
+            saveGameProgress(true);
+            showToast(gameState.autoBuyPots
+                ? `🧪 已開啟自動補水（紅/藍水低於 ${gameState.autoBuyThreshold} 瓶時各補買 10 瓶）`
+                : '🧪 已關閉自動補水');
+        }
+
+        function cycleAutoBuyThreshold() {
+            const presets = [5, 10, 15, 20, 30, 50];
+            const idx = presets.indexOf(gameState.autoBuyThreshold);
+            gameState.autoBuyThreshold = presets[(idx + 1) % presets.length];
+            refreshControlButtonsUi();
+            saveGameProgress(true);
+            showToast(`🧪 自動補水門檻設為：低於 ${gameState.autoBuyThreshold} 瓶`);
+        }
+
+        function setCustomAutoBuyThreshold(val) {
+            const n = Math.max(1, Math.min(98, parseInt(val, 10) || 10));
+            gameState.autoBuyThreshold = n;
+            refreshControlButtonsUi();
+            saveGameProgress(true);
+        }
+
+        function toggleAutoAdvance() {
+            gameState.autoAdvanceStage = !gameState.autoAdvanceStage;
+            if (gameState.autoAdvanceStage && gameState.autoFarmBoss) {
+                gameState.autoFarmBoss = false;
+            }
+            refreshControlButtonsUi();
+            updateHud();
+            saveGameProgress(true);
+        }
+
+        function cycleGameSpeed() {
+            const speeds = [1, 2, 4, 8, 16];
+            const next = speeds[(speeds.indexOf(gameState.gameSpeed) + 1) % speeds.length];
+            gameState.gameSpeed = next;
+            refreshControlButtonsUi();
+        }
+
+        // ============================================================================
+        // 8. 通用視窗控制、世界地圖、技能書、商店、成就與統計視窗
+        // ============================================================================
+        let currentModalType = null;
+        function openModal(type) {
+            currentModalType = type;
+            const overlay = document.getElementById('modalOverlay');
+            const titleEl = document.getElementById('modalTitle');
+            overlay.classList.remove('hidden');
+
+            if (type === 'map') {
+                titleEl.textContent = '🗺️ 楓之谷世界地圖 · 85 道試煉關卡';
+                renderMapModal();
+            } else if (type === 'skills') {
+                lastModalSyncedSp = gameState.skillPoints;
+                titleEl.textContent = '📖 弓箭手職業技能書 (1～4轉 & 五轉·???)';
+                renderSkillModal();
+            } else if (type === 'shop') {
+                titleEl.textContent = '🏪 弓箭手村裝備、藥水與寵物商店';
+                renderShopModal();
+            } else if (type === 'achievements') {
+                titleEl.textContent = `🏆 冒險家成就殿堂 (${ACHIEVEMENT_DEFS.length} 項里程碑)`;
+                renderAchievementsModal();
+            } else if (type === 'stats') {
+                titleEl.textContent = '📊 獵人冒險家完整屬性與生涯統計';
+                renderStatsModal();
             }
         }
 
         function closeModal() {
             currentModalType = null;
+            lastModalSyncedSp = -1;
+            lastShopSyncedMesos = -1;
+            lastShopSyncedLevel = -1;
             document.getElementById('modalOverlay').classList.add('hidden');
-            // 關閉彈窗時清理積累的視覺特效與殘留節點，確保回到戰鬥畫面即刻滿幀流暢
-            gameState.damagePopups = [];
-            gameState.levelUpEffects = [];
-            const sLayer = document.getElementById('skillSpritesLayer');
-            if (sLayer) sLayer.innerHTML = '';
+            flushStageVisualBuffers();
             lastFrameTime = performance.now();
-            updateHud();
-            renderFxCanvas();
         }
 
         function selectMapPage(p) {
@@ -3518,8 +3542,15 @@
 
         function getSpentSpInTier(tier) {
             return SKILL_DEFS
-                .filter(s => s.tier === tier && s.type !== 'coming_soon')
+                .filter(s => s.tier === tier && s.type !== 'sealed')
                 .reduce((sum, s) => sum + getSkillLv(s.id), 0);
+        }
+
+        function isSkillTierUnlocked(tier) {
+            const j = JOB_TIERS[tier];
+            if (!j) return false;
+            if (tier <= 4) return gameState.jobIdx >= tier;
+            return gameState.level >= j.reqLv && getSpentSpInTier(4) >= (j.reqPrevSp || 210);
         }
 
         function getTierPrereqStatus(tier) {
@@ -3555,78 +3586,11 @@
             saveGameProgress(true);
         }
 
-        function toggleAutoBuyPotions() {
-            gameState.autoBuyPots = !gameState.autoBuyPots;
-            refreshControlButtonsUi();
-            saveGameProgress(true);
-            showToast(gameState.autoBuyPots
-                ? `🧪 已開啟自動補水（紅/藍水低於 ${gameState.autoBuyThreshold} 瓶時各補買 10 瓶）`
-                : '🧪 已關閉自動補水');
-        }
-
-        function cycleAutoBuyThreshold() {
-            const presets = [5, 10, 15, 20, 30, 50];
-            const idx = presets.indexOf(gameState.autoBuyThreshold);
-            gameState.autoBuyThreshold = presets[(idx + 1) % presets.length];
-            refreshControlButtonsUi();
-            saveGameProgress(true);
-            showToast(`🧪 自動補水門檻設為：低於 ${gameState.autoBuyThreshold} 瓶`);
-        }
-
-        function setCustomAutoBuyThreshold(val) {
-            const n = Math.max(1, Math.min(98, parseInt(val, 10) || 10));
-            gameState.autoBuyThreshold = n;
-            refreshControlButtonsUi();
-            saveGameProgress(true);
-        }
-
-        function toggleAutoAdvance() {
-            gameState.autoAdvanceStage = !gameState.autoAdvanceStage;
-            if (gameState.autoAdvanceStage && gameState.autoFarmBoss) {
-                gameState.autoFarmBoss = false;
-            }
-            refreshControlButtonsUi();
-            updateHud();
-            saveGameProgress(true);
-        }
-
-        function cycleGameSpeed() {
-            const speeds = [1, 2, 4, 8, 16];
-            const next = speeds[(speeds.indexOf(gameState.gameSpeed) + 1) % speeds.length];
-            gameState.gameSpeed = next;
-            refreshControlButtonsUi();
-        }
-
-        let currentModalType = null;
-        function openModal(type) {
-            currentModalType = type;
-            const overlay = document.getElementById('modalOverlay');
-            const titleEl = document.getElementById('modalTitle');
-            overlay.classList.remove('hidden');
-
-            if (type === 'map') {
-                titleEl.textContent = '🗺️ 楓之谷世界地圖 · 85 道試煉關卡';
-                renderMapModal();
-            } else if (type === 'skills') {
-                titleEl.textContent = '📖 弓箭手職業技能書 (1～五轉)';
-                renderSkillModal();
-            } else if (type === 'shop') {
-                titleEl.textContent = '🏪 弓箭手村裝備、藥水與寵物商店';
-                renderShopModal();
-            } else if (type === 'achievements') {
-                titleEl.textContent = `🏆 冒險家成就殿堂 (${ACHIEVEMENT_DEFS.length} 項里程碑)`;
-                renderAchievementsModal();
-            } else if (type === 'stats') {
-                titleEl.textContent = '📊 獵人冒險家生涯統計數據';
-                renderStatsModal();
-            }
-        }
-
         function upgradeSkill(skillId, addPts) {
             const def = SKILL_DEFS.find(s => s.id === skillId);
-            if (!def || def.type === 'coming_soon') return;
-            if (gameState.jobIdx < def.tier) {
-                showToast(`🔒 需先達成【${JOB_TIERS[def.tier].name}】才可學習！`);
+            if (!def || def.type === 'sealed') return;
+            if (!isSkillTierUnlocked(def.tier)) {
+                showToast(`🔒 需先達成【${JOB_TIERS[def.tier].name}】前置條件才可學習！`);
                 return;
             }
             const prereq = getTierPrereqStatus(def.tier);
@@ -3648,12 +3612,13 @@
 
             recalcVitals(false);
             renderHotbar();
+            lastModalSyncedSp = gameState.skillPoints;
             renderSkillModal();
             saveGameProgress(true);
         }
 
         function resetAllSkills() {
-            const spentTotal = SKILL_DEFS.reduce((sum, s) => sum + (s.type === 'coming_soon' ? 0 : getSkillLv(s.id)), 0);
+            const spentTotal = SKILL_DEFS.filter(s => s.type !== 'sealed').reduce((sum, s) => sum + getSkillLv(s.id), 0);
             if (spentTotal <= 0) {
                 showToast('📖 目前尚未配置任何技能點數！');
                 return;
@@ -3664,6 +3629,7 @@
             gameState.buffs = {};
             recalcVitals(false);
             renderHotbar();
+            lastModalSyncedSp = gameState.skillPoints;
             renderSkillModal();
             saveGameProgress(true);
             showToast(`🔄 已重置全部技能並返還 ${spentTotal} 點 SP！`);
@@ -3672,9 +3638,10 @@
         function renderSkillModal() {
             const body = document.getElementById('modalBody');
             if (!body) return;
+            lastModalSyncedSp = gameState.skillPoints;
 
             const tierTabs = JOB_TIERS.map(j => {
-                const unlocked = gameState.jobIdx >= j.tier;
+                const unlocked = isSkillTierUnlocked(j.tier);
                 const active = gameState.skillTabTier === j.tier;
                 const spent = getSpentSpInTier(j.tier);
                 return `
@@ -3686,49 +3653,51 @@
 
             const skills = SKILL_DEFS.filter(s => s.tier === gameState.skillTabTier);
             const prereq = getTierPrereqStatus(gameState.skillTabTier);
-            const jobLocked = gameState.jobIdx < gameState.skillTabTier;
+            const tierMeta = JOB_TIERS[gameState.skillTabTier] || JOB_TIERS[0];
+            const jobLocked = gameState.skillTabTier <= 4
+                ? (gameState.jobIdx < gameState.skillTabTier)
+                : (gameState.level < tierMeta.reqLv);
 
             body.innerHTML = `
                 <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs font-black">
                     <div class="flex items-center gap-2">
-                        <span>可用技能點數 (SP)：<span class="text-rose-600 text-sm">${gameState.skillPoints}</span> 點</span>
+                        <span>可用技能點數 (SP)：<span id="skillModalSpValue" class="text-rose-600 text-sm">${gameState.skillPoints}</span> 點</span>
                         <button onclick="resetAllSkills()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] font-black border border-slate-950 shadow-xs">
                             🔄 重置技能點數
                         </button>
                     </div>
-                    <span class="text-slate-600">前置規則：初心者滿 6 點 → 一轉滿 60 點 → 二轉滿 120 點 → 三轉滿 150 點 → 四轉滿 210 點</span>
+                    <span class="text-slate-600">前置規則：初心者滿 6 點 → 一轉滿 60 點 → 二轉滿 120 點 → 三轉滿 150 點 → 四轉滿 210 點 (Lv.200)</span>
                 </div>
                 <div class="flex flex-wrap gap-1.5">${tierTabs}</div>
-                ${!jobLocked && !prereq.ok ? `
-                    <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-xs font-black text-rose-800 flex items-center justify-between">
-                        <span>🔒 前置條件未達成：需先在【${prereq.prevName}】投入至少 ${prereq.req} 點 SP 才能學習本轉技能</span>
-                        <span class="px-2 py-0.5 rounded bg-rose-600 text-white">${prereq.spent} / ${prereq.req} 點</span>
+                ${(jobLocked || !prereq.ok) && gameState.skillTabTier > 0 ? `
+                    <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-300 text-xs font-black text-rose-800 flex flex-wrap items-center justify-between gap-2">
+                        <span>🔒 解鎖條件：需達成 Lv.${tierMeta.reqLv} 且在【${prereq.prevName}】投入至少 ${prereq.req} 點 SP</span>
+                        <span class="px-2 py-0.5 rounded bg-rose-600 text-white">Lv.${gameState.level}/${tierMeta.reqLv} · ${prereq.spent}/${prereq.req} 點</span>
                     </div>
                 ` : ''}
                 <div class="space-y-2">
                     ${skills.map(sk => {
-                        if (sk.type === 'coming_soon') {
+                        if (sk.type === 'sealed') {
                             return `
-                                <div class="p-3 rounded-xl border border-slate-300 bg-slate-100/90 flex items-center justify-between gap-2">
+                                <div class="p-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-100/90 flex items-center justify-between gap-2 opacity-80">
                                     <div class="flex items-center gap-2.5 min-w-0">
-                                        <div class="w-10 h-10 rounded-xl bg-slate-700 border-2 border-slate-900 text-amber-300 flex items-center justify-center text-xl shrink-0">
+                                        <div class="w-10 h-10 rounded-xl bg-slate-700 border-2 border-slate-800 flex items-center justify-center text-xl shrink-0">
                                             ${sk.icon}
                                         </div>
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1.5 flex-wrap">
                                                 <span class="font-black text-xs sm:text-sm text-slate-700">${sk.name}</span>
-                                                <span class="px-1.5 py-0.5 rounded bg-slate-300 text-slate-700 text-[10px] font-black">未開放</span>
+                                                <span class="px-2 py-0.5 rounded bg-slate-700 text-amber-300 text-[10px] font-black">暫無開放</span>
                                             </div>
-                                            <div class="text-[11px] font-bold text-slate-500 mt-0.5">暫無開放 · 敬請期待</div>
+                                            <div class="text-xs font-black text-slate-500 mt-0.5">暫無開放 · 敬請期待</div>
                                         </div>
                                     </div>
-                                    <span class="px-3 py-1.5 rounded-xl bg-slate-200 border border-slate-300 text-slate-500 text-xs font-black shrink-0">
-                                        🔒 暫無開放 · 敬請期待
+                                    <span class="px-3 py-1.5 rounded-lg bg-slate-300 text-slate-600 border border-slate-400 text-xs font-black shrink-0">
+                                        敬請期待
                                     </span>
                                 </div>
                             `;
                         }
-
                         const lv = getSkillLv(sk.id);
                         const locked = jobLocked || !prereq.ok;
                         const canUp = !locked && gameState.skillPoints > 0 && lv < sk.maxLv;
@@ -4034,12 +4003,11 @@
 
             const parts = [];
             if (def.slot === 'weapon') {
-                const baseWithFlat = (def.atk || 0) + scSucc * 5;
-                const totalAtk = Math.round(baseWithFlat * (1 + 0.01 * scSucc));
-                const bonusAtk = totalAtk - (def.atk || 0);
+                const totalAtk = calcEnhancedWeaponTotalAtk(def.atk || 0, scSucc);
+                const bonusAtk = Math.max(0, totalAtk - (def.atk || 0));
                 parts.push(bonusAtk > 0
-                    ? `<span class="text-emerald-700 font-black">攻擊 +${totalAtk.toLocaleString()} (+${bonusAtk.toLocaleString()})</span>`
-                    : `攻擊 +${totalAtk.toLocaleString()}`);
+                    ? `<span class="text-emerald-700 font-black">攻擊 +${totalAtk} (+${bonusAtk})</span>`
+                    : `攻擊 +${totalAtk}`);
             } else if (def.slot === 'gloves') {
                 const bonusAtk = scSucc * 3;
                 const totalAtk = (def.atk || 0) + bonusAtk;
@@ -4074,7 +4042,7 @@
                 if (def.def) parts.push(`防禦 +${def.def}`);
             }
 
-            if (def.slot === 'weapon') parts.push('每+1: (攻+5)×(1+1%×+數)');
+            if (def.slot === 'weapon') parts.push('每+1: (原攻+5×次)×(1+1%×次)');
             else if (def.slot === 'gloves') parts.push('每+1: 攻+3');
             else parts.push('每+1: 防+5/HP+30');
             parts.push(`上限${maxSlots}卷`);
@@ -4097,18 +4065,18 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-1 pt-1 border-t border-slate-200">
-                        <button onclick="buyOrEquipGear('${def.id}')" ${buyBtnDisabled ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-black border ${equipped ? 'bg-emerald-600 hover:bg-rose-600 text-white border-emerald-800' : (owned ? 'bg-blue-600 hover:bg-blue-500 text-white border-blue-800' : (locked ? 'bg-slate-300 text-slate-500 border-slate-400 cursor-not-allowed' : (canAffordBuy ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-800' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed')))}">
+                        <button data-shop-gear-buy="${def.id}" onclick="buyOrEquipGear('${def.id}')" ${buyBtnDisabled ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-black border ${equipped ? 'bg-emerald-600 hover:bg-rose-600 text-white border-emerald-800' : (owned ? 'bg-blue-600 hover:bg-blue-500 text-white border-blue-800' : (locked ? 'bg-slate-300 text-slate-500 border-slate-400 cursor-not-allowed' : (canAffordBuy ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-800' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed')))}">
                             ${equipped ? '卸下裝備' : (owned ? '裝備' : (locked ? `🔒 Lv.${def.reqLv} 解鎖` : `💰 ${def.price.toLocaleString()}`))}
                         </button>
                         ${owned ? `
                             <div class="flex flex-wrap items-center gap-1">
-                                <button onclick="scrollGear('${def.id}', false)" ${canAffordScroll ? '' : 'disabled'} title="60%卷軸強化一次 (${scrollCost.toLocaleString()} 楓幣 · 剩餘 ${remSlots} 次)" class="px-2 py-1 rounded-full text-[10px] font-black border shadow-2xs transition ${canAffordScroll ? 'bg-purple-600 hover:bg-purple-500 text-white border-purple-900' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
+                                <button data-shop-scroll-one="${def.id}" onclick="scrollGear('${def.id}', false)" ${canAffordScroll ? '' : 'disabled'} title="60%卷軸強化一次 (${scrollCost.toLocaleString()} 楓幣 · 剩餘 ${remSlots} 次)" class="px-2 py-1 rounded-full text-[10px] font-black border shadow-2xs transition ${canAffordScroll ? 'bg-purple-600 hover:bg-purple-500 text-white border-purple-900' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
                                     📜 60% (${remSlots}/${maxSlots})
                                 </button>
-                                <button onclick="scrollGear('${def.id}', true)" ${canAffordScroll ? '' : 'disabled'} title="一鍵強化到底" class="px-2 py-1 rounded-full text-[10px] font-black border shadow-2xs transition ${canAffordScroll ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-900' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
+                                <button data-shop-scroll-all="${def.id}" onclick="scrollGear('${def.id}', true)" ${canAffordScroll ? '' : 'disabled'} title="一鍵強化到底" class="px-2 py-1 rounded-full text-[10px] font-black border shadow-2xs transition ${canAffordScroll ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-900' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
                                     ⚡ 一鍵強化
                                 </button>
-                                <button onclick="scrollGearToMax('${def.id}')" ${canScrollToTop ? '' : 'disabled'} title="自動反覆強化直到達成 +${maxSlots} 上限（需支付實際強化次數 1.2x 楓幣）" class="px-2 py-1 rounded-full text-[10px] font-black border shadow-2xs transition ${canScrollToTop ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-900' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
+                                <button data-shop-scroll-top="${def.id}" onclick="scrollGearToMax('${def.id}')" ${canScrollToTop ? '' : 'disabled'} title="自動反覆強化直到達成 +${maxSlots} 上限（需支付實際強化次數 1.2x 楓幣）" class="px-2 py-1 rounded-full text-[10px] font-black border shadow-2xs transition ${canScrollToTop ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-900' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
                                     👑 一鍵到頂
                                 </button>
                                 ${scUsed > 0 ? `
@@ -4204,7 +4172,7 @@
                         </div>
                     </div>
                     <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-200">
-                        <button onclick="buyOrEquipPet('${def.id}')" ${buyBtnDisabled ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-black border ${equipped ? 'bg-emerald-600 hover:bg-rose-600 text-white border-emerald-800' : (owned ? 'bg-blue-600 hover:bg-blue-500 text-white border-blue-800' : (locked ? 'bg-slate-300 text-slate-500 border-slate-400 cursor-not-allowed' : (canAffordBuy ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-800' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed')))}">
+                        <button data-shop-pet-buy="${def.id}" onclick="buyOrEquipPet('${def.id}')" ${buyBtnDisabled ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-black border ${equipped ? 'bg-emerald-600 hover:bg-rose-600 text-white border-emerald-800' : (owned ? 'bg-blue-600 hover:bg-blue-500 text-white border-blue-800' : (locked ? 'bg-slate-300 text-slate-500 border-slate-400 cursor-not-allowed' : (canAffordBuy ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-800' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed')))}">
                             ${equipped ? '收回跟隨' : (owned ? '跟隨出戰' : (locked ? `🔒 Lv.${def.reqLv} 解鎖` : `💰 ${def.price.toLocaleString()}`))}
                         </button>
                         <span class="text-[10px] font-black ${owned ? 'text-emerald-700' : 'text-slate-400'}">
@@ -4213,6 +4181,93 @@
                     </div>
                 </div>
             `;
+        }
+
+        function syncShopModalButtonsState() {
+            const body = document.getElementById('modalBody');
+            if (!body) return;
+
+            const canBuyHp5 = gameState.hpPots < 99 && gameState.mesos >= Math.min(5, 99 - gameState.hpPots) * 30;
+            const canBuyHp20 = gameState.hpPots < 99 && gameState.mesos >= Math.min(20, 99 - gameState.hpPots) * 30;
+            const canBuyMp5 = gameState.mpPots < 99 && gameState.mesos >= Math.min(5, 99 - gameState.mpPots) * 40;
+            const canBuyMp20 = gameState.mpPots < 99 && gameState.mesos >= Math.min(20, 99 - gameState.mpPots) * 40;
+            const canBuyExpCoupon = gameState.mesos >= 200000;
+            const canBuySnowflake = gameState.mesos >= 200000;
+
+            const hpCountEl = document.getElementById('shopHpPotCountText');
+            if (hpCountEl) hpCountEl.textContent = `🧪 紅色藥水 (${gameState.hpPots}/99)`;
+            const mpCountEl = document.getElementById('shopMpPotCountText');
+            if (mpCountEl) mpCountEl.textContent = `💧 藍色藥水 (${gameState.mpPots}/99)`;
+
+            const setQuickBtn = (id, enabled, activeCls, disabledCls) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.disabled = !enabled;
+                btn.className = enabled ? activeCls : disabledCls;
+            };
+            setQuickBtn('btnShopHp5', canBuyHp5, 'px-2 py-1 rounded text-[11px] font-black bg-rose-500 hover:bg-rose-400 text-white', 'px-2 py-1 rounded text-[11px] font-black bg-slate-200 text-slate-400 cursor-not-allowed');
+            setQuickBtn('btnShopHp20', canBuyHp20, 'px-2 py-1 rounded text-[11px] font-black bg-rose-700 hover:bg-rose-600 text-white', 'px-2 py-1 rounded text-[11px] font-black bg-slate-200 text-slate-400 cursor-not-allowed');
+            setQuickBtn('btnShopMp5', canBuyMp5, 'px-2 py-1 rounded text-[11px] font-black bg-sky-500 hover:bg-sky-400 text-white', 'px-2 py-1 rounded text-[11px] font-black bg-slate-200 text-slate-400 cursor-not-allowed');
+            setQuickBtn('btnShopMp20', canBuyMp20, 'px-2 py-1 rounded text-[11px] font-black bg-sky-700 hover:bg-sky-600 text-white', 'px-2 py-1 rounded text-[11px] font-black bg-slate-200 text-slate-400 cursor-not-allowed');
+            setQuickBtn('btnShopExpCoupon', canBuyExpCoupon, 'px-2.5 py-1.5 rounded-lg border text-[11px] font-black shrink-0 shadow-xs bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-800', 'px-2.5 py-1.5 rounded-lg border text-[11px] font-black shrink-0 shadow-xs bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed');
+            setQuickBtn('btnShopSnowflake', canBuySnowflake, 'px-2.5 py-1.5 rounded-lg border text-[11px] font-black shrink-0 shadow-xs bg-sky-500 hover:bg-sky-400 text-white border-sky-900', 'px-2.5 py-1.5 rounded-lg border text-[11px] font-black shrink-0 shadow-xs bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed');
+
+            body.querySelectorAll('[data-shop-gear-buy]').forEach(btn => {
+                const def = EQUIP_DEFS.find(e => e.id === btn.dataset.shopGearBuy);
+                if (!def) return;
+                const ownedList = def.slot === 'weapon' ? gameState.ownedWeapons : gameState.ownedArmors;
+                const owned = ownedList.includes(def.id);
+                if (owned) return;
+                const locked = gameState.level < def.reqLv;
+                const canAfford = !locked && gameState.mesos >= def.price;
+                btn.disabled = !canAfford;
+                btn.textContent = locked ? `🔒 Lv.${def.reqLv} 解鎖` : `💰 ${def.price.toLocaleString()}`;
+                btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-black border ${locked ? 'bg-slate-300 text-slate-500 border-slate-400 cursor-not-allowed' : (canAfford ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-800' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed')}`;
+            });
+
+            body.querySelectorAll('[data-shop-scroll-one]').forEach(btn => {
+                const def = EQUIP_DEFS.find(e => e.id === btn.dataset.shopScrollOne);
+                if (!def) return;
+                const maxSlots = getMaxScrollSlots(def);
+                const remSlots = Math.max(0, maxSlots - (gameState.scrollCounts[def.id] || 0));
+                const scrollCost = Math.max(200, Math.round(def.price * 0.12));
+                const ok = remSlots > 0 && gameState.mesos >= scrollCost;
+                btn.disabled = !ok;
+                btn.className = `px-2 py-1 rounded-full text-[10px] font-black border shadow-2xs transition ${ok ? 'bg-purple-600 hover:bg-purple-500 text-white border-purple-900' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`;
+            });
+
+            body.querySelectorAll('[data-shop-scroll-all]').forEach(btn => {
+                const def = EQUIP_DEFS.find(e => e.id === btn.dataset.shopScrollAll);
+                if (!def) return;
+                const maxSlots = getMaxScrollSlots(def);
+                const remSlots = Math.max(0, maxSlots - (gameState.scrollCounts[def.id] || 0));
+                const scrollCost = Math.max(200, Math.round(def.price * 0.12));
+                const ok = remSlots > 0 && gameState.mesos >= scrollCost;
+                btn.disabled = !ok;
+                btn.className = `px-2 py-1 rounded-full text-[10px] font-black border shadow-2xs transition ${ok ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-900' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`;
+            });
+
+            body.querySelectorAll('[data-shop-scroll-top]').forEach(btn => {
+                const def = EQUIP_DEFS.find(e => e.id === btn.dataset.shopScrollTop);
+                if (!def) return;
+                const maxSlots = getMaxScrollSlots(def);
+                const scSucc = gameState.scrollSuccessCounts[def.id] ?? (gameState.scrollCounts[def.id] || 0);
+                const scrollCost = Math.max(200, Math.round(def.price * 0.12));
+                const ok = scSucc < maxSlots && gameState.mesos >= Math.round(scrollCost * 1.2);
+                btn.disabled = !ok;
+                btn.className = `px-2 py-1 rounded-full text-[10px] font-black border shadow-2xs transition ${ok ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-900' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}`;
+            });
+
+            body.querySelectorAll('[data-shop-pet-buy]').forEach(btn => {
+                const def = PET_DEFS.find(p => p.id === btn.dataset.shopPetBuy);
+                if (!def) return;
+                if ((gameState.ownedPets || []).includes(def.id)) return;
+                const locked = gameState.level < def.reqLv;
+                const canAfford = !locked && gameState.mesos >= def.price;
+                btn.disabled = !canAfford;
+                btn.textContent = locked ? `🔒 Lv.${def.reqLv} 解鎖` : `💰 ${def.price.toLocaleString()}`;
+                btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-black border ${locked ? 'bg-slate-300 text-slate-500 border-slate-400 cursor-not-allowed' : (canAfford ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-800' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed')}`;
+            });
         }
 
         function sortShopPetList(list) {
@@ -4236,6 +4291,8 @@
         function renderShopModal() {
             const body = document.getElementById('modalBody');
             if (!body) return;
+            lastShopSyncedMesos = Math.floor(gameState.mesos);
+            lastShopSyncedLevel = gameState.level;
             const weapons = sortShopEquipList(EQUIP_DEFS.filter(e => e.slot === 'weapon'));
             const allArmors = EQUIP_DEFS.filter(e => e.slot !== 'weapon');
             const filteredArmors = sortShopEquipList(
@@ -4265,27 +4322,27 @@
 
             body.innerHTML = `
                 <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-xs font-black">
-                    <span>持有楓幣：<span class="text-amber-700 text-sm">${Math.floor(gameState.mesos).toLocaleString()}</span></span>
+                    <span>持有楓幣：<span id="shopModalMesosValue" class="text-amber-700 text-sm">${Math.floor(gameState.mesos).toLocaleString()}</span></span>
                     <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-lg border border-amber-300">
                         <span class="text-[11px] text-slate-700">🧪 自動補水門檻：低於</span>
                         <input type="number" min="1" max="98" value="${gameState.autoBuyThreshold}" onchange="setCustomAutoBuyThreshold(this.value)" class="w-12 px-1 py-0.5 text-center rounded border border-slate-300 font-black text-xs text-slate-900" />
                         <span class="text-[11px] text-slate-700">瓶各買10瓶</span>
                     </div>
-                    <span>角色等級：Lv.${gameState.level}</span>
+                    <span>角色等級：<span id="shopModalLevelValue">Lv.${gameState.level}</span></span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div class="p-2.5 rounded-xl bg-white border border-slate-300 flex items-center justify-between">
-                        <div class="text-xs font-black">🧪 紅色藥水 (${gameState.hpPots}/99)</div>
+                        <div id="shopHpPotCountText" class="text-xs font-black">🧪 紅色藥水 (${gameState.hpPots}/99)</div>
                         <div class="flex gap-1">
-                            <button onclick="buyPotion('hp', 5)" ${canBuyHp5 ? '' : 'disabled'} class="px-2 py-1 rounded text-[11px] font-black ${canBuyHp5 ? 'bg-rose-500 hover:bg-rose-400 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">+5 (150)</button>
-                            <button onclick="buyPotion('hp', 20)" ${canBuyHp20 ? '' : 'disabled'} class="px-2 py-1 rounded text-[11px] font-black ${canBuyHp20 ? 'bg-rose-700 hover:bg-rose-600 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">+20 (600)</button>
+                            <button id="btnShopHp5" onclick="buyPotion('hp', 5)" ${canBuyHp5 ? '' : 'disabled'} class="px-2 py-1 rounded text-[11px] font-black ${canBuyHp5 ? 'bg-rose-500 hover:bg-rose-400 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">+5 (150)</button>
+                            <button id="btnShopHp20" onclick="buyPotion('hp', 20)" ${canBuyHp20 ? '' : 'disabled'} class="px-2 py-1 rounded text-[11px] font-black ${canBuyHp20 ? 'bg-rose-700 hover:bg-rose-600 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">+20 (600)</button>
                         </div>
                     </div>
                     <div class="p-2.5 rounded-xl bg-white border border-slate-300 flex items-center justify-between">
-                        <div class="text-xs font-black">💧 藍色藥水 (${gameState.mpPots}/99)</div>
+                        <div id="shopMpPotCountText" class="text-xs font-black">💧 藍色藥水 (${gameState.mpPots}/99)</div>
                         <div class="flex gap-1">
-                            <button onclick="buyPotion('mp', 5)" ${canBuyMp5 ? '' : 'disabled'} class="px-2 py-1 rounded text-[11px] font-black ${canBuyMp5 ? 'bg-sky-500 hover:bg-sky-400 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">+5 (200)</button>
-                            <button onclick="buyPotion('mp', 20)" ${canBuyMp20 ? '' : 'disabled'} class="px-2 py-1 rounded text-[11px] font-black ${canBuyMp20 ? 'bg-sky-700 hover:bg-sky-600 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">+20 (800)</button>
+                            <button id="btnShopMp5" onclick="buyPotion('mp', 5)" ${canBuyMp5 ? '' : 'disabled'} class="px-2 py-1 rounded text-[11px] font-black ${canBuyMp5 ? 'bg-sky-500 hover:bg-sky-400 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">+5 (200)</button>
+                            <button id="btnShopMp20" onclick="buyPotion('mp', 20)" ${canBuyMp20 ? '' : 'disabled'} class="px-2 py-1 rounded text-[11px] font-black ${canBuyMp20 ? 'bg-sky-700 hover:bg-sky-600 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">+20 (800)</button>
                         </div>
                     </div>
                 </div>
@@ -4295,7 +4352,7 @@
                             <div class="text-xs font-black text-amber-900">🎫 經驗加倍券 (10分)</div>
                             <div class="text-[10px] font-bold text-slate-600">打怪經驗 2 倍 · 時間可疊加至 60 分</div>
                         </div>
-                        <button onclick="buyBuffItem('exp_coupon')" ${canBuyExpCoupon ? '' : 'disabled'} class="px-2.5 py-1.5 rounded-lg border text-[11px] font-black shrink-0 shadow-xs ${canBuyExpCoupon ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-800' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
+                        <button id="btnShopExpCoupon" onclick="buyBuffItem('exp_coupon')" ${canBuyExpCoupon ? '' : 'disabled'} class="px-2.5 py-1.5 rounded-lg border text-[11px] font-black shrink-0 shadow-xs ${canBuyExpCoupon ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-800' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
                             💰 200,000
                         </button>
                     </div>
@@ -4304,7 +4361,7 @@
                             <div class="text-xs font-black text-sky-900">❄️ 雪花祝福 (5分)</div>
                             <div class="text-[10px] font-bold text-slate-600">HP/MP/防禦/ATK +20% · 疊加至 30 分</div>
                         </div>
-                        <button onclick="buyBuffItem('snowflake')" ${canBuySnowflake ? '' : 'disabled'} class="px-2.5 py-1.5 rounded-lg border text-[11px] font-black shrink-0 shadow-xs ${canBuySnowflake ? 'bg-sky-500 hover:bg-sky-400 text-white border-sky-900' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
+                        <button id="btnShopSnowflake" onclick="buyBuffItem('snowflake')" ${canBuySnowflake ? '' : 'disabled'} class="px-2.5 py-1.5 rounded-lg border text-[11px] font-black shrink-0 shadow-xs ${canBuySnowflake ? 'bg-sky-500 hover:bg-sky-400 text-white border-sky-900' : 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'}">
                             💰 200,000
                         </button>
                     </div>
@@ -4499,18 +4556,16 @@
             if (!body) return;
             const s = gameState.stats;
             const heroSt = getHeroStats();
-            const job = JOB_TIERS[gameState.jobIdx] || JOB_TIERS[0];
+            const fifth = getFifthJobBonuses();
+            const petBonus = getPetBonusStats();
             const hrs = Math.floor(s.playTimeSec / 3600);
             const mins = Math.floor((s.playTimeSec % 3600) / 60);
             const secs = Math.floor(s.playTimeSec % 60);
             const scrollRate = s.scrollsUsed > 0 ? ((s.scrollsSuccess / s.scrollsUsed) * 100).toFixed(1) + '%' : '0.0%';
             const expInfo = getExpTelemetry();
-            const petBonus = getPetBonusStats();
-            const v5 = getFifthJobBonuses();
-            const totalIed = Math.min(30, +(petBonus.ied + v5.iedPct).toFixed(2));
-            const hasExpCoupon = !!(gameState.buffs.exp_coupon && gameState.buffs.exp_coupon.rem > 0);
-            const totalExpBonusPct = Math.round(((hasExpCoupon ? 2.0 : 1.0) * (1 + v5.expPct / 100) - 1) * 100);
-            const aps = (1 / Math.max(0.11, heroSt.attackInterval)).toFixed(2);
+            const atkPerSec = (1 / Math.max(0.11, heroSt.attackInterval)).toFixed(2);
+            const hasExpCoupon = gameState.buffs.exp_coupon && gameState.buffs.exp_coupon.rem > 0;
+            const totalExpBonusPct = Math.round(((hasExpCoupon ? 2.0 : 1.0) * (1 + fifth.expPct / 100) - 1) * 100);
 
             let longestStageText = '尚無紀錄';
             let maxStageSec = 0;
@@ -4527,28 +4582,27 @@
             });
 
             const charStatCards = [
-                { icon: '🪪', label: '角色職業 / 等級', val: `${job.name} · Lv.${gameState.level}/${MAX_CHARACTER_LEVEL}` },
-                { icon: '⚔️', label: '物理攻擊力 (ATK)', val: heroSt.atk.toLocaleString() },
-                { icon: '❤️', label: '最大生命值 (Max HP)', val: heroSt.maxHp.toLocaleString() },
-                { icon: '💧', label: '最大魔力值 (Max MP)', val: heroSt.maxMp.toLocaleString() },
+                { icon: '⚔️', label: '物理攻擊力 (ATK)', val: `${heroSt.atk.toLocaleString()} (五轉 +${fifth.atkPct}%)` },
+                { icon: '❤️', label: '最大生命值 (HP)', val: heroSt.maxHp.toLocaleString() },
+                { icon: '💧', label: '最大魔力值 (MP)', val: heroSt.maxMp.toLocaleString() },
                 { icon: '🛡️', label: '物理防禦力 (DEF)', val: heroSt.def.toLocaleString() },
                 { icon: '🎯', label: '爆擊機率 (Crit Rate)', val: `${heroSt.critRate.toFixed(1)}%` },
-                { icon: '💥', label: '爆傷加成率 (Crit DMG)', val: `${Math.round(heroSt.critMult * 100)}% (+${Math.round((heroSt.critMult - 1) * 100)}%)` },
-                { icon: '穿透', label: '無視防禦總和 (IED)', val: `${totalIed}% (寵物${petBonus.ied}% + 五轉${v5.iedPct}%)` },
-                { icon: '⚡', label: '攻擊速度 / 射擊間隔', val: `${aps} 次/秒 (${heroSt.attackInterval.toFixed(2)}s)` },
-                { icon: '✨', label: '總經驗值加成', val: `+${totalExpBonusPct}%` },
-                { icon: '⏳', label: 'BOSS 關卡挑戰時限', val: `${getBossStageMaxSeconds()} 秒 (基礎60s +${v5.bossBonusSec}s)` },
-                { icon: '🌟', label: '五轉被動總加成', val: `攻+${v5.atkPct}% / 破甲+${v5.iedPct}% / 經驗+${v5.expPct}%` }
+                { icon: '💥', label: '爆擊傷害倍率', val: `${(heroSt.critMult * 100).toFixed(0)}% (+${Math.round((heroSt.critMult - 1) * 100)}%)` },
+                { icon: '🗡️', label: '無視防禦總和', val: `${heroSt.ied}% (寵物${petBonus.ied}% + 五轉${fifth.iedPct}%)` },
+                { icon: '⚡', label: '攻擊速度 / 間隔', val: `${atkPerSec} 次/秒 (${heroSt.attackInterval.toFixed(2)}s)` },
+                { icon: '✨', label: '總經驗值加成', val: `+${totalExpBonusPct}% (五轉 +${fifth.expPct}%)` },
+                { icon: '⏳', label: 'BOSS 關卡時限', val: `${getBossStageMaxSeconds()} 秒 (基礎60s +${fifth.bossExtraSec}s)` },
+                { icon: '🌟', label: '五轉被動總加成', val: `攻+${fifth.atkPct}% · 破甲+${fifth.iedPct}% · 經驗+${fifth.expPct}% · 時限+${fifth.bossExtraSec}s` }
             ];
 
             const cards = [
                 { icon: '⚡', label: '目前即時 DPS', val: Math.round(getCurrentDps()).toLocaleString() },
                 { icon: '⏱️', label: '累計遊玩時間', val: `${hrs}時 ${mins}分 ${secs}秒` },
-                { icon: '⏳', label: '預估升等時間', val: gameState.level >= MAX_CHARACTER_LEVEL ? '已達 Lv.200 封頂' : expInfo.etaText },
+                { icon: '⏳', label: '預估升等時間', val: expInfo.etaText },
                 { icon: '📈', label: '10分鐘經驗獲取量', val: Math.round(expInfo.exp10m).toLocaleString() },
                 { icon: '📊', label: '60分鐘經驗獲取量', val: Math.round(expInfo.exp60m).toLocaleString() },
                 { icon: '📍', label: '待最久關卡', val: longestStageText },
-                { icon: '🐾', label: '寵物收藏 / 總無視防禦', val: `${(gameState.ownedPets || []).length}/${PET_DEFS.length}隻 (總破甲 ${totalIed}%)` },
+                { icon: '🐾', label: '寵物收藏進度', val: `${(gameState.ownedPets || []).length}/${PET_DEFS.length}隻` },
                 { icon: '💥', label: '最高單擊傷害', val: s.highestHit.toLocaleString() },
                 { icon: '🗡️', label: '累計總輸出傷害', val: s.totalDamage.toLocaleString() },
                 { icon: '👾', label: '擊殺怪物總數', val: s.totalKills.toLocaleString() },
@@ -4565,25 +4619,23 @@
 
             body.innerHTML = `
                 <div class="space-y-2">
-                    <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-xs font-black text-amber-900 flex items-center justify-between">
-                        <span>🧬 角色目前完整戰鬥屬性（含裝備、寵物、被動與即時 BUFF）</span>
-                        <span class="text-[11px] text-slate-600">等級上限 Lv.${MAX_CHARACTER_LEVEL}</span>
+                    <div class="text-xs font-black text-slate-800 px-1 flex items-center justify-between">
+                        <span>🧬 角色目前完整戰鬥屬性</span>
+                        <span class="text-blue-700">Lv.${gameState.level} / ${MAX_PLAYER_LEVEL}</span>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         ${charStatCards.map(c => `
-                            <div class="p-2.5 rounded-xl bg-gradient-to-b from-white to-slate-50 border border-amber-300/80 flex flex-col gap-0.5 shadow-2xs">
-                                <div class="text-[11px] font-bold text-slate-500 flex items-center gap-1">
-                                    <span>${c.icon === '穿透' ? '🗡️' : c.icon}</span><span>${c.label}</span>
+                            <div class="p-2.5 rounded-xl bg-gradient-to-br from-slate-50 to-blue-50/70 border border-blue-200 flex flex-col gap-0.5 shadow-2xs">
+                                <div class="text-[11px] font-bold text-slate-600 flex items-center gap-1">
+                                    <span>${c.icon}</span><span>${c.label}</span>
                                 </div>
-                                <div class="text-xs sm:text-sm font-black text-slate-900 break-words">${c.val}</div>
+                                <div class="text-xs sm:text-sm font-black text-slate-950 break-words">${c.val}</div>
                             </div>
                         `).join('')}
                     </div>
                 </div>
-                <div class="space-y-2 pt-1">
-                    <div class="px-3 py-1.5 rounded-xl bg-slate-200/80 border border-slate-300 text-xs font-black text-slate-800">
-                        📈 生涯冒險紀錄與掛機效率統計
-                    </div>
+                <div class="space-y-2 pt-2 border-t border-slate-300">
+                    <div class="text-xs font-black text-slate-800 px-1">📈 冒險生涯數據統計</div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         ${cards.map(c => `
                             <div class="p-2.5 rounded-xl bg-white border border-slate-300 flex flex-col gap-0.5 shadow-2xs">
@@ -4687,14 +4739,14 @@
 
             const st = STAGES[gameState.stageIdx] || STAGES[0];
             const heroSt = getHeroStats();
-            const v5 = getFifthJobBonuses();
+            const fifthExpBonus = 1 + getFifthJobBonuses().expPct / 100;
             const avgCritMult = 1 + (heroSt.critRate / 100) * (heroSt.critMult - 1);
             const effectiveDps = (heroSt.atk * avgCritMult) / Math.max(0.11, heroSt.attackInterval);
             const spd = Math.max(1, gameState.gameSpeed || 1);
 
             const simSecPerHour = 3600 * spd;
             const killsPer60m = Math.max(1, Math.floor((effectiveDps * simSecPerHour) / Math.max(1, st.mobHp)));
-            const expPer60m = Math.round(killsPer60m * st.expReward * (1 + v5.expPct / 100));
+            const expPer60m = Math.round(killsPer60m * st.expReward * fifthExpBonus);
             const mesoPer60m = Math.round(killsPer60m * st.mesoReward);
 
             const totalKills = killsPer60m * offlineHours;
@@ -4877,10 +4929,10 @@
         function applySavePayload(data) {
             if (!data || typeof data !== 'object') return false;
             gameState.playerName = data.playerName || '獵人冒險家';
-            gameState.level = Math.max(1, Math.min(MAX_CHARACTER_LEVEL, data.level || 1));
+            gameState.level = Math.max(1, Math.min(MAX_PLAYER_LEVEL, data.level || 1));
             gameState.maxExp = getRequiredExpForLevel(gameState.level);
-            gameState.exp = gameState.level >= MAX_CHARACTER_LEVEL ? 0 : Math.min(gameState.maxExp - 1, Math.max(0, data.exp || 0));
-            gameState.jobIdx = Math.max(0, Math.min(JOB_TIERS.length - 1, data.jobIdx || 0));
+            gameState.exp = gameState.level >= MAX_PLAYER_LEVEL ? 0 : Math.min(gameState.maxExp - 1, Math.max(0, data.exp || 0));
+            gameState.jobIdx = Math.max(0, Math.min(4, data.jobIdx || 0));
             gameState.skillTabTier = gameState.jobIdx;
             gameState.skillPoints = Math.max(0, data.skillPoints ?? 1);
             gameState.hpPots = Math.min(99, Math.max(0, data.hpPots ?? 5));
@@ -4890,7 +4942,7 @@
             gameState.stageIdx = Math.max(0, Math.min(gameState.maxUnlockedStage, data.stageIdx || 0));
             gameState.autoBattle = data.autoBattle !== false;
             gameState.autoFarmBoss = !!data.autoFarmBoss;
-            gameState.autoAdvanceStage = data.autoAdvanceStage !== false;
+            gameState.autoAdvanceStage = gameState.autoFarmBoss ? false : (data.autoAdvanceStage !== false);
             gameState.autoBuyPots = !!data.autoBuyPots;
             gameState.autoBuyThreshold = Math.max(1, Math.min(98, data.autoBuyThreshold || 10));
             gameState.equippedWeapon = data.equippedWeapon || null;
@@ -5076,6 +5128,7 @@
                 recalcVitals(true);
                 saveGameProgress(true);
             }
+            lastFrameTime = performance.now();
         }
 
         function initIntroScreen() {
@@ -5145,6 +5198,7 @@
 
             const chunks = Math.min(24, Math.max(1, Math.ceil(totalRealSec / 15)));
             const realChunk = totalRealSec / chunks;
+            const fifthExpBonus = 1 + getFifthJobBonuses().expPct / 100;
 
             for (let c = 0; c < chunks; c++) {
                 const scaledChunk = realChunk * gameState.gameSpeed;
@@ -5165,7 +5219,6 @@
                 if (!gameState.autoBattle) continue;
 
                 const heroSt = getHeroStats();
-                const v5 = getFifthJobBonuses();
                 const st = STAGES[gameState.stageIdx] || STAGES[0];
                 const avgCritMult = 1 + (heroSt.critRate / 100) * (heroSt.critMult - 1);
                 const effectiveDps = (heroSt.atk * avgCritMult) / Math.max(0.11, heroSt.attackInterval);
@@ -5174,7 +5227,7 @@
                 const estKills = Math.floor((effectiveDps * scaledChunk) / avgMobHp);
                 if (estKills <= 0) continue;
 
-                const expMult = (hadExpCoupon ? 2.0 : 1.0) * (1 + v5.expPct / 100);
+                const expMult = (hadExpCoupon ? 2.0 : 1.0) * fifthExpBonus;
                 const totalExpGain = Math.round(estKills * st.expReward * expMult);
                 const totalMesoGain = Math.round(estKills * st.mesoReward);
 
@@ -5228,7 +5281,7 @@
                 }
 
                 let remaining = totalElapsedSec;
-                const maxSteps = 25;
+                const maxSteps = 12;
                 let steps = 0;
 
                 while (remaining > 0.0005 && steps < maxSteps) {
@@ -5246,13 +5299,14 @@
 
                 updateHud();
 
-                if (!isBackgroundTick && currentModalType === null) {
+                if (!isBackgroundTick) {
                     renderFxCanvas();
-                } else if (!isBackgroundTick && currentModalType === 'stats') {
-                    statsRefreshTimer += totalElapsedSec;
-                    if (statsRefreshTimer >= 0.6) {
-                        statsRefreshTimer = 0;
-                        renderStatsModal();
+                    if (currentModalType === 'stats') {
+                        statsRefreshTimer += totalElapsedSec;
+                        if (statsRefreshTimer >= 0.45) {
+                            statsRefreshTimer = 0;
+                            renderStatsModal();
+                        }
                     }
                 }
             } finally {
@@ -5269,7 +5323,7 @@
         }
 
         setInterval(() => {
-            if (document.hidden && !isSimulatingStep) {
+            if (document.hidden) {
                 const now = performance.now();
                 const elapsedSec = Math.max(0, (now - lastFrameTime) / 1000);
                 if (elapsedSec >= 1.5) {
